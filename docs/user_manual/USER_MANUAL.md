@@ -131,3 +131,25 @@ Telemetry: `{"type":"telemetry","t":1234,"roll":29.5,"pitch":44.8,"yaw":89.2,"st
 | Simulation / Hardware / Mission / CSV / Graphs / Calibration | ✅ ใช้งานได้ (ทดสอบอัตโนมัติกับ fake device และ host build ของ filter) |
 | ทดสอบกับฮาร์ดแวร์จริง (Servo + MPU9250) | ⚠ ยังไม่ได้ทดสอบกับกลไกของผู้ใช้ — ต้องทำ Calibration และทดสอบเองตามคู่มือ |
 | NRF24L01 / ESP32 #2 | ⏳ ยังไม่รองรับ (แสดงสถานะ "reserved" ในโปรแกรม) |
+
+## 9. หน้า Orbit Simulation (เว็บ: `/orbit.html`)
+
+จำลองดาวเทียมโคจรรอบโลกพร้อมสถานีภาคพื้นดิน (ปุ่ม **🌍 Orbit** บนหน้าหลัก)
+
+| ส่วน | รายละเอียด |
+|---|---|
+| โลก | พื้นผิว NASA Blue/Black Marble (กลางวัน/กลางคืนตามดวงอาทิตย์จริงของเวลา UTC ปัจจุบัน), บรรยากาศ, หมุนตามเวลาจริง (GMST) |
+| วงโคจร | วงกลมแบบ Kepler (2-body) ปรับ Altitude / Inclination / RAAN ได้ · แสดงคาบ ความเร็ว Ground track พื้นที่ครอบคลุม |
+| Ground Station | เลือกเมือง (Bangkok, Chiang Mai, Tokyo, Svalbard, Kennedy, Sydney) · จานรับสัญญาณหันตามดาวเทียม · Az/El/Range/Range-rate · ช่วง pass ถัดไป (AOS/LOS/Max el) |
+| ลิงก์วิทยุ | UHF 437 MHz: FSPL, กำลังรับ, SNR, margin, **Doppler** คำนวณจากสูตรจริง · คลื่นทรงกลมและ packet ที่วิ่งระหว่างดาวเทียม↔สถานี (เห็นเมื่อ **AOS** เท่านั้น ใต้ขอบฟ้า = ไม่มีลิงก์) |
+| Uplink | เลือกคำสั่ง (NADIR / SUN / SPIN / RIG) แล้วกด 📡 Uplink — ต้องมีลิงก์; ดาวเทียมรับแล้วทำตาม และส่ง ACK ทาง downlink |
+| กล้อง | Earth · Follow Sat · Ground Station (มองจากพื้น) |
+| RIG | โหมด RIG ให้ดาวเทียมหมุนตามท่าทางจากหน้า Ground Rig (เปิดอีกแท็บ): แสดงป้าย **SIMULATION** หรือ **HARDWARE (IMU จริง)** ชัดเจน ไม่ปะปนกัน |
+
+ข้อควรรู้: ขนาดดาวเทียม/สถานีขยายเพื่อให้มองเห็น · ตัวเลขเป็นผลจำลองตามสูตร (ไม่ใช่ข้อมูลดาวเทียมจริง) · พื้นผิวโลกมาจากโครงการ three-globe (MIT) / NASA
+
+## 10. เวอร์ชันและจำนวนรอบการพัฒนา
+
+ทุกหน้า (เว็บ + Desktop) แสดง `v<major.minor>.<build> · รอบที่ <build>` โดย **build = จำนวน commit ทั้งหมด** (= จำนวนรอบที่พัฒนา)
+อัปเดตอัตโนมัติ: Vercel รัน `tools/gen_version.mjs` ทุกครั้งที่ deploy (นับจาก git / GitHub API) และ `.githooks/pre-commit` อัปเดตไฟล์ `web/version.json` ทุกครั้งที่ commit (เปิดใช้ครั้งเดียว: `tools/setup_hooks.sh`)
+เปลี่ยน major.minor ได้ที่ไฟล์ `VERSION`

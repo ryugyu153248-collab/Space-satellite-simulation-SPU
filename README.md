@@ -7,7 +7,7 @@ Ground Control Station สำหรับจำลองและควบคุ
 |---|---|---|
 | 🖥️ Desktop App | [`desktop/`](desktop) | Python 3 · PySide6 · pyqtgraph(OpenGL) · PySerial · Matplotlib |
 | 🔌 ESP32 Firmware | [`firmware/`](firmware) | Arduino framework · Wire · ESP32Servo · ArduinoJson |
-| 🌐 Web version (Vercel) | [`web/`](web) | three.js · Web Serial API (Chrome/Edge) — โปรโตคอลเดียวกับ Desktop |
+| 🌐 Web version (Vercel) | [`web/`](web) | three.js · Web Serial API (Chrome/Edge) — โปรโตคอลเดียวกับ Desktop · มีหน้า **Orbit** (`orbit.html`) จำลองดาวเทียมโคจร + ลิงก์วิทยุกับ Ground Station |
 | 📚 Docs | [`docs/`](docs) | Wiring diagram · Installation · User manual |
 
 ## Modes
@@ -46,3 +46,6 @@ Connect → **Servo Calibration (Confirm)** → **ARM** จึงจะสั่
 
 ## Deploy (Vercel)
 `vercel.json` ตั้ง `outputDirectory = web` (static, ไม่มี build) · Web Serial ต้องใช้ HTTPS (Vercel ให้อยู่แล้ว)
+
+## Version
+เวอร์ชัน/จำนวนรอบการพัฒนาอัปเดตอัตโนมัติ (`tools/gen_version.mjs` → `web/version.json`, ดูคู่มือข้อ 10)

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const $ = (id) => document.getElementById(id);
+fetch('version.json', { cache: 'no-store' }).then((r) => r.json()).then((v) => { const e = document.getElementById('ver'); e.textContent = `v${v.version} · รอบที่ ${v.build} · ${String(v.sha || '').slice(0, 7)}`; e.title = `${v.message || ''}\nbuild ${v.date || ''}`; }).catch(() => { document.getElementById('ver').textContent = 'v?'; });
 const AXN = ['roll', 'pitch', 'yaw'];
 const AXT = ['ROLL (X-Axis)', 'PITCH (Y-Axis)', 'YAW (Z-Axis)'];
 const AXC = ['#ff5f5f', '#4be07a', '#5b95ff'];
@@ -440,7 +441,7 @@ function tag(parent, text, pos, color = '#bfe9ff') {
   g.fillStyle = 'rgba(5,12,24,.8)'; g.fillRect(0, 8, 640, 56); g.strokeStyle = color; g.lineWidth = 2; g.strokeRect(1, 9, 638, 54);
   g.font = 'bold 27px sans-serif'; g.fillStyle = color; g.textAlign = 'center'; g.fillText(text, 320, 45);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true }));
-  s.scale.set(4.2, 0.47, 1); s.position.set(...pos); s.renderOrder = 10; parent.add(s); hwLabels.push(s); return s;
+  s.scale.set(3.2, 0.36, 1); s.position.set(...pos); s.renderOrder = 10; parent.add(s); hwLabels.push(s); return s;
 }
 function servo(parent, pos, rot) {          // MG996R, output shaft along local +z, horn offset +0.4 in local x
   const g = new THREE.Group(); g.position.set(...pos); g.rotation.set(...rot);
@@ -628,6 +629,7 @@ $('btnRec').onclick = () => {
 };
 $('btnDl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rec.csv()], { type: 'text/csv' })); a.download = `run_${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}.csv`; a.click(); };
 $('btnResetView').onclick = resetCamera;
+$('btnFs').onclick = () => { const w = $('viewWrap'); if (document.fullscreenElement) document.exitFullscreen(); else w.requestFullscreen && w.requestFullscreen(); };
 $('clearGraph').onclick = () => graph.clear();
 $('pauseGraph').onchange = (e) => { graph.paused = e.target.checked; };
 document.querySelectorAll('.tab').forEach((b) => (b.onclick = () => {
@@ -647,5 +649,8 @@ function frame(now) {
   uiT += dt; if (uiT > 0.1) { uiT = 0; refreshUI(); graph.draw(); }
   render3d(); requestAnimationFrame(frame);
 }
+// share the attitude with the Orbit page (same browser, other tab): source is labelled SIM / HW, never mixed
+let bc = null; try { bc = new BroadcastChannel('sat-adcs'); } catch (e) { /* unsupported */ }
+setInterval(() => { const a = actual(); if (bc) bc.postMessage({ mode: S.mode, actual: a, target: S.target, t: Date.now() }); }, 100);
 requestAnimationFrame(frame);
 window.__sat = { S, link, mission, setMode, setTargets };   // for tests / console debugging

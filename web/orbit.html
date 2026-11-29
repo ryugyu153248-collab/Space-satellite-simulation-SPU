@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAT-ADCS Orbit Simulation</title>
+<meta name="description" content="Satellite in orbit around Earth with a ground station and RF link simulation">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%231e6fd9'/%3E%3Ccircle cx='24' cy='8' r='3' fill='%23f2b830'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="orbit.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.js",
+  "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<header id="topbar">
+  <div class="title">SAT-ADCS · ORBIT <span class="tag">SIM</span></div>
+  <a class="navlink" href="./">← Ground Rig · ชุดทดสอบ 3 แกน</a>
+  <div class="seg" id="camSeg">
+    <button class="mode active" data-cam="earth">🌍 Earth</button>
+    <button class="mode" data-cam="follow">🛰 Follow Sat</button>
+    <button class="mode" data-cam="ground">📡 Ground Station</button>
+  </div>
+  <div class="modeNote" style="color:#7fd6ff">● ORBIT SIMULATION — คำนวณตามฟิสิกส์วงโคจร (ไม่ใช่ดาวเทียมจริง)</div>
+  <div class="grow"></div>
+  <span id="ver" class="verpill" title="เวอร์ชัน/จำนวนรอบการพัฒนา (อัปเดตอัตโนมัติทุกครั้งที่ deploy)">v…</span>
+</header>
+
+<main class="orbitMain">
+  <section class="col left">
+    <div class="card">
+      <h3>Time · เวลาจำลอง (UTC)</h3>
+      <div id="clock" class="clock">--</div>
+      <div class="row gap">
+        <label>Warp <select id="warp"><option>1</option><option>5</option><option selected>10</option><option>30</option><option>60</option><option>120</option><option>300</option><option>600</option></select>×</label>
+        <button id="btnPause">⏸ Pause</button>
+        <button id="btnNow">Now</button>
+      </div>
+      <button id="btnPass" class="primary full">⏭ ข้ามไปก่อนดาวเทียมผ่านหัว (next pass)</button>
+    </div>
+    <div class="card">
+      <h3>Orbit · วงโคจร (วงกลม)</h3>
+      <table class="sens kv">
+        <tr><td>Altitude [km]</td><td><input class="num" id="oAlt" type="number" value="550" min="300" max="2000" step="10"></td></tr>
+        <tr><td>Inclination [°]</td><td><input class="num" id="oInc" type="number" value="97.6" min="0" max="180" step="0.1"></td></tr>
+        <tr><td>RAAN [°]</td><td><input class="num" id="oRaan" type="number" value="40" min="0" max="360" step="1"></td></tr>
+      </table>
+      <table class="sens kv" id="orbOut"></table>
+    </div>
+    <div class="card">
+      <h3>Ground Station · สถานีภาคพื้นดิน</h3>
+      <div class="row gap"><select id="gsSel"></select><label>Mask <input class="num" id="gsMask" type="number" value="5" min="0" max="30" style="width:56px">°</label></div>
+      <div id="gsInfo" class="dim"></div>
+    </div>
+  </section>
+
+  <section class="col center">
+    <div id="viewWrap" class="orbView">
+      <canvas id="view3d"></canvas>
+      <div id="badge" class="badge">ORBIT SIM</div>
+      <div id="readout" class="readout"></div>
+      <div class="viewHint">ลากเมาส์ = หมุนกล้อง · ล้อเมาส์ = ซูม · ขนาดดาวเทียม/สถานีขยายเพื่อให้มองเห็น</div>
+      <button id="btnFs" class="small viewFs" style="top:10px">⛶ เต็มจอ</button>
+    </div>
+    <div class="row gap viewOpts">
+      <span class="dim">แสดง / Show:</span>
+      <label class="chk"><input type="checkbox" id="oWaves" checked> คลื่นวิทยุ</label>
+      <label class="chk"><input type="checkbox" id="oFoot" checked> พื้นที่ครอบคลุม</label>
+      <label class="chk"><input type="checkbox" id="oPath" checked> เส้นวงโคจร</label>
+      <label class="chk"><input type="checkbox" id="oTrack" checked> Ground track</label>
+      <label class="chk"><input type="checkbox" id="oLabels" checked> ป้ายชื่อ</label>
+      <label class="grow ta-right">ขนาดดาวเทียม ×<input id="oScale" type="range" min="1" max="8" step="0.5" value="3" style="width:110px"></label>
+    </div>
+  </section>
+
+  <section class="col right">
+    <div class="card">
+      <h3>RF Link · ลิงก์วิทยุ (UHF 437 MHz)</h3>
+      <div class="row gap"><span id="linkPill" class="pill off">LOS</span><span id="sunPill" class="pill off">--</span><span class="grow"></span><span id="linkNote" class="dim small"></span></div>
+      <table class="sens kv" id="linkOut"></table>
+      <div class="bar"><div id="snrBar"></div><span id="snrTxt">SNR --</span></div>
+    </div>
+    <div class="card">
+      <h3>Pass · ช่วงที่ผ่าน Ground Station</h3>
+      <table class="sens kv" id="passOut"></table>
+    </div>
+    <div class="card">
+      <h3>Satellite · ท่าทาง &amp; คำสั่ง (Uplink)</h3>
+      <table class="sens kv" id="attOut"></table>
+      <div class="row gap"><select id="cmdSel" class="grow" style="width:auto">
+        <option value="NADIR">NADIR · ชี้ลงโลก</option><option value="SUN">SUN · ชี้ดวงอาทิตย์</option>
+        <option value="SPIN">SPIN · หมุนรอบแกน nadir 20°/s</option><option value="RIG">RIG · ตามชุดทดสอบ 3 แกน (แท็บ Ground Rig)</option></select>
+        <button id="btnCmd" class="primary">📡 Uplink</button></div>
+      <div id="cmdStat" class="dim small"></div>
+    </div>
+    <div class="card">
+      <h3>Telemetry / Command log</h3>
+      <div id="cnt" class="dim small"></div>
+      <pre id="log" class="orbLog"></pre>
+    </div>
+  </section>
+</main>
+<footer>Orbit simulation · วงโคจรวงกลมแบบ Kepler (2-body) · พื้นผิวโลก NASA Blue/Black Marble ผ่าน three-globe (MIT) · ตัวเลข Doppler/FSPL/SNR คำนวณจริงตามสูตร แต่ข้อมูลทั้งหมดเป็นการจำลอง</footer>
+<script type="module" src="orbit.js"></script>
+</body>
+</html>

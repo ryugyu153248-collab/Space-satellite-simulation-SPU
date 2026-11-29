@@ -11,6 +11,7 @@ from controllers.attitude_controller import HW, SIM, AttitudeController
 from controllers.mission import MissionRunner
 from data.csv_logger import CsvLogger
 from visualization.satellite_view import SatelliteView
+from version import version_label, version_tooltip
 from . import theme
 from .attitude_panel import AttitudePanel
 from .connection_panel import ConnectionPanel
@@ -34,7 +35,7 @@ def _scroll(w: QWidget, width: int) -> QScrollArea:
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Satellite Attitude Simulator · Ground Control Station")
+        self.setWindowTitle(f"Satellite Attitude Simulator · Ground Control Station · {version_label()}")
         self.resize(1560, 940)
         self.setMinimumSize(1180, 720)
 
@@ -66,7 +67,7 @@ class MainWindow(QMainWindow):
         ll.addWidget(self.att)
         ll.addWidget(self.conn)
         ll.addStretch()
-        body.addWidget(_scroll(left, 480))
+        body.addWidget(_scroll(left, 430))
 
         # center
         self.view = SatelliteView()
@@ -80,7 +81,7 @@ class MainWindow(QMainWindow):
         split.addWidget(tabs)
         split.setStretchFactor(0, 3)
         split.setStretchFactor(1, 2)
-        split.setSizes([600, 320])
+        split.setSizes([700, 250])
         body.addWidget(split, 1)
 
         # right column
@@ -94,7 +95,7 @@ class MainWindow(QMainWindow):
         rl.addWidget(self.hwp)
         rl.addWidget(self.miss)
         rl.addStretch()
-        body.addWidget(_scroll(right, 410))
+        body.addWidget(_scroll(right, 380))
 
         # status bar
         self.msg = QLabel("Ready")
@@ -139,6 +140,11 @@ class MainWindow(QMainWindow):
         self.lbl_top.setObjectName("big")
         h.addWidget(self.lbl_top)
         h.addStretch()
+        self.lbl_ver = QLabel(version_label())
+        self.lbl_ver.setStyleSheet("color:#2ee6a0;border:1px solid #0b6b44;background:#06301f;border-radius:10px;padding:2px 10px;font-family:Consolas,monospace;")
+        self.lbl_ver.setToolTip(version_tooltip())
+        h.addWidget(self.lbl_ver)
+        h.addSpacing(12)
         self.btn_estop = QPushButton("⛔  EMERGENCY STOP  (Esc)")
         self.btn_estop.setObjectName("estop")
         self.btn_estop.clicked.connect(self.ctrl.emergency_stop)

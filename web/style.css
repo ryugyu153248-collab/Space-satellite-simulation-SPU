@@ -1,11 +1,11 @@
 :root{--bg:#060c18;--panel:#0c1a2d;--panel2:#112540;--border:#1d3a5c;--text:#d6e6f5;--dim:#7f9bb8;--cyan:#19d3ff;--blue:#1e6fd9;--green:#2ee6a0;--amber:#ffb020;--red:#ff3b4e}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font:13px/1.4 'Segoe UI','Noto Sans Thai','Leelawadee UI',Tahoma,system-ui,sans-serif}
-#topbar{display:flex;align-items:center;gap:14px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--border);flex-wrap:wrap;position:sticky;top:0;z-index:5}
+#topbar{display:flex;align-items:center;gap:14px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--border);flex-wrap:nowrap;position:sticky;top:0;z-index:5}
 .title{font-weight:800;letter-spacing:2px;color:var(--cyan);font-size:15px}
 .tag{font-size:10px;border:1px solid var(--cyan);padding:1px 5px;border-radius:4px;margin-left:6px}
 .seg{display:flex;gap:6px}
-.modeNote{font-weight:700}
+.modeNote{font-weight:700;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .grow{flex:1}.ta-right{text-align:right}.full{width:100%}.small{font-size:11px}
 button,select,input{font:inherit;color:var(--text)}
 button{background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:6px 10px;cursor:pointer}
@@ -20,7 +20,7 @@ button.estop:hover{background:#ff6071!important}
 input.num,select{background:#081322;border:1px solid var(--border);border-radius:5px;padding:3px 6px;width:78px}
 select{width:auto}
 input[type=range]{width:100%;accent-color:var(--cyan)}
-main{display:grid;grid-template-columns:minmax(320px,430px) minmax(420px,1fr) minmax(300px,380px);gap:10px;padding:10px}
+main{display:grid;grid-template-columns:minmax(300px,350px) minmax(0,1fr) minmax(290px,340px);gap:10px;padding:10px}
 .col{display:flex;flex-direction:column;gap:10px;min-width:0}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:7px}
 .card h3{margin:0;color:var(--cyan);font-size:11px;letter-spacing:1px;text-transform:uppercase}
@@ -32,13 +32,13 @@ main{display:grid;grid-template-columns:minmax(320px,430px) minmax(420px,1fr) mi
 #serialWarn{margin:8px 14px 0}
 .axis{display:flex;flex-direction:column;gap:3px;border-bottom:1px solid #16304f;padding-bottom:7px}
 .axis:last-child{border:none}
-.axis .head{display:flex;justify-content:space-between;font-weight:800;letter-spacing:1px}
-.axis .vals{font-family:Consolas,'DejaVu Sans Mono',monospace;font-weight:400;font-size:12px;display:flex;gap:10px}
+.axis .head{display:flex;justify-content:space-between;font-weight:800;letter-spacing:0;font-size:12px;gap:6px;white-space:nowrap}
+.axis .vals{font-family:Consolas,'DejaVu Sans Mono',monospace;font-weight:400;font-size:11px;display:flex;gap:6px}
 .axis .ctl{display:flex;gap:6px;align-items:center}
 .axis .ctl button.step{width:30px;padding:3px;font-weight:800}
 .led{width:12px;height:12px;border-radius:6px;background:#33465c;display:inline-block}
 .led.ok{background:var(--green)}.led.busy{background:var(--cyan)}.led.warn{background:var(--amber)}.led.bad{background:var(--red)}
-#viewWrap{position:relative;height:min(58vh,560px);min-height:340px;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:#050a14}
+#viewWrap{position:relative;height:calc(100vh - 150px);min-height:520px;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:#050a14}
 #view3d{width:100%;height:100%;display:block}
 .badge{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.65);padding:4px 10px;border-radius:4px;font-weight:700}
 .readout{position:absolute;left:10px;bottom:28px;background:rgba(0,0,0,.6);padding:6px 10px;border-radius:4px;font-family:Consolas,'DejaVu Sans Mono',monospace;white-space:pre}
@@ -72,3 +72,9 @@ table.hw td.st{text-align:right}
 .pill.warn{color:var(--amber);border-color:#6b4a0b;background:#3a2a05}
 .pill.off{color:var(--dim);border-color:#243d5a;background:#0a1626}
 .mono{font-family:Consolas,'DejaVu Sans Mono',monospace;font-size:12px}
+.navlink{color:var(--cyan);text-decoration:none;border:1px solid var(--border);border-radius:6px;padding:7px 12px;font-weight:700;background:var(--panel2)}
+.navlink:hover{border-color:var(--cyan)}
+.viewFs{position:absolute;right:10px;top:46px}
+#viewWrap:fullscreen{height:100vh}
+.verpill{font:700 12px Consolas,'DejaVu Sans Mono',monospace;color:var(--green);border:1px solid #0b6b44;background:#06301f;border-radius:12px;padding:3px 10px;white-space:nowrap}
+@media(max-width:1250px){#topbar{flex-wrap:wrap}}
