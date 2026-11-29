@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAT-ADCS Ground Control (Web)</title>
+<meta name="description" content="3-Axis Satellite Attitude Simulator & ESP32 hardware control via Web Serial">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='10' y='10' width='12' height='12' fill='%23f2b830'/%3E%3Crect x='1' y='13' width='8' height='6' fill='%231e6fd9'/%3E%3Crect x='23' y='13' width='8' height='6' fill='%231e6fd9'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.js",
+  "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<header id="topbar">
+  <div class="title">SAT-ADCS · GROUND CONTROL <span class="tag">WEB</span></div>
+  <div class="seg">
+    <button id="btnSim" class="mode active">SIMULATION · จำลอง</button>
+    <button id="btnHw" class="mode">HARDWARE · ฮาร์ดแวร์</button>
+  </div>
+  <div id="modeNote" class="modeNote"></div>
+  <div class="grow"></div>
+  <button id="btnEstop" class="estop">⛔ EMERGENCY STOP (Esc)</button>
+</header>
+
+<div id="serialWarn" class="banner warn" hidden>
+  เบราว์เซอร์นี้ไม่รองรับ Web Serial — ใช้ Chrome / Edge บนคอมพิวเตอร์ (HTTPS) เพื่อเชื่อมต่อ ESP32 ·
+  Simulation Mode ยังใช้งานได้ปกติ · หรือใช้โปรแกรม Desktop (Python)
+</div>
+
+<main>
+  <section class="col left">
+    <div class="card">
+      <h3>3-Axis Attitude Control · ควบคุมการหมุน</h3>
+      <div id="blockBanner" class="banner warn" hidden></div>
+      <div id="axes"></div>
+      <div class="row gap">
+        <label class="chk"><input type="checkbox" id="auto" checked> Auto-apply (สั่งทันที)</label>
+        <label class="grow ta-right">Step <input type="number" id="step" value="5" min="0.5" max="45" step="0.5" class="num"></label>
+      </div>
+      <div class="row gap">
+        <button id="btnApply" class="primary" disabled>APPLY ALL · พร้อมกัน</button>
+        <button id="btnHome">HOME ALL · กลับ 0°</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Hardware Connection · เชื่อมต่อ ESP32</h3>
+      <div class="row gap">
+        <label>Baud
+          <select id="baud"><option>9600</option><option>57600</option><option selected>115200</option><option>230400</option><option>460800</option><option>921600</option></select>
+        </label>
+        <button id="btnConnect" class="primary grow">CONNECT · เลือก COM Port</button>
+      </div>
+      <div class="row"><span id="led" class="led"></span><b id="connState">Disconnected</b></div>
+      <div id="devInfo" class="dim">Device: -</div>
+      <div id="connMsg" class="dim"></div>
+      <div id="linkStats" class="dim"></div>
+      <div class="row gap">
+        <button id="btnArm">ARM SERVOS</button><button id="btnDisarm">DISARM</button>
+      </div>
+      <button id="btnServoCal" class="full">Servo Calibration… · ตั้งค่า/Calibrate Servo</button>
+      <div class="row gap">
+        <button id="calGyro" title="วางบอร์ดนิ่ง ~4 วินาที">Cal Gyro</button>
+        <button id="calMag" title="หมุนบอร์ดรูปเลข 8 นาน 20 วินาที">Cal Mag</button>
+        <button id="calZero" title="ตั้งทิศปัจจุบันเป็น Yaw = 0">Set Zero</button>
+      </div>
+      <div class="dim small">Wireless NRF24L01 (ESP32 #2): ยังไม่รองรับ / reserved for future</div>
+    </div>
+  </section>
+
+  <section class="col center">
+    <div id="viewWrap">
+      <canvas id="view3d"></canvas>
+      <div id="badge" class="badge">SIMULATION</div>
+      <div id="readout" class="readout"></div>
+      <div class="viewHint">ลากเมาส์ = หมุนกล้อง · ล้อเมาส์ = ซูม · ● ทึบ = Actual · ◌ ฟ้า = Target</div>
+      <button id="btnResetView" class="small viewReset">Reset view</button>
+    </div>
+    <div class="card tabsCard">
+      <div class="tabs"><button class="tab active" data-tab="graphs">Telemetry Graphs</button><button class="tab" data-tab="console">Serial Console</button></div>
+      <div id="tab-graphs" class="tabBody">
+        <div class="row gap">
+          <label>Window <select id="win"><option>10</option><option selected>30</option><option>60</option><option>120</option></select> s</label>
+          <label class="chk"><input type="checkbox" id="pauseGraph"> Pause (หยุดบันทึกกราฟ)</label>
+          <button id="clearGraph" class="small">Clear</button>
+          <span class="grow ta-right dim" id="graphSrc"></span>
+        </div>
+        <canvas id="graph"></canvas>
+      </div>
+      <div id="tab-console" class="tabBody" hidden><pre id="console"></pre></div>
+    </div>
+  </section>
+
+  <section class="col right">
+    <div class="card">
+      <h3>Sensor Monitor · MPU9250</h3>
+      <div id="sensNote" class="dim"></div>
+      <table class="sens">
+        <tr><th></th><th>X</th><th>Y</th><th>Z</th></tr>
+        <tr><td>Accel [g]</td><td id="acc0">--</td><td id="acc1">--</td><td id="acc2">--</td></tr>
+        <tr><td>Gyro [°/s]</td><td id="gyr0">--</td><td id="gyr1">--</td><td id="gyr2">--</td></tr>
+        <tr><td>Mag [µT]</td><td id="mag0">--</td><td id="mag1">--</td><td id="mag2">--</td></tr>
+        <tr><td>Roll/Pitch/Yaw</td><td id="ang0">--</td><td id="ang1">--</td><td id="ang2">--</td></tr>
+      </table>
+      <div id="flags" class="flags"></div>
+    </div>
+
+    <div class="card">
+      <h3>Mission Control · ภารกิจหมุนอัตโนมัติ</h3>
+      <table class="sens">
+        <tr><th>Axis</th><th>Start °</th><th>End °</th></tr>
+        <tr><td>Roll (X)</td><td><input class="num" id="s0" type="number" value="-30"></td><td><input class="num" id="e0" type="number" value="30"></td></tr>
+        <tr><td>Pitch (Y)</td><td><input class="num" id="s1" type="number" value="-30"></td><td><input class="num" id="e1" type="number" value="30"></td></tr>
+        <tr><td>Yaw (Z)</td><td><input class="num" id="s2" type="number" value="-30"></td><td><input class="num" id="e2" type="number" value="30"></td></tr>
+      </table>
+      <div class="row gap"><label>Speed °/s <input class="num" id="mSpeed" type="number" value="20" min="1" max="180"></label>
+        <label>Repeat <input class="num" id="mRep" type="number" value="1" min="1" max="50"></label></div>
+      <div class="row gap"><button id="mX">Rotate X</button><button id="mY">Rotate Y</button><button id="mZ">Rotate Z</button></div>
+      <div class="row gap"><button id="mFull" class="primary">Full 3-Axis</button><button id="mHome">Return Home</button></div>
+      <button id="mStop" class="danger full">STOP ALL MOTORS · หยุดมอเตอร์ทั้งหมด</button>
+      <div id="mProg" class="dim">Mission: idle</div>
+      <div class="row gap"><button id="btnRec">● Record CSV</button><button id="btnDl" disabled>Download CSV</button></div>
+      <div id="recInfo" class="dim">CSV: not recording</div>
+    </div>
+  </section>
+</main>
+
+<dialog id="calDlg">
+  <form method="dialog">
+    <h3>Servo Calibration · ตั้งค่า Servo</h3>
+    <div class="banner warn small">
+      1) ใช้ไฟเลี้ยง Servo ภายนอก 5–6 V (GND ร่วมกับ ESP32) และถอดโหลดอันตรายก่อนทดสอบ ·
+      2) หา Offset (มุม Servo ที่กลไกอยู่ตรงกลาง) ด้วย Test slider · 3) กลับทิศด้วย Direction = −1 ·
+      4) ตั้ง Limit ตามระยะหมุนจริง (MG996R ≈ 120° ไม่ใช่ 360°) · 5) Send แล้ว Confirm — บอร์ดจึงยอมให้ ARM
+    </div>
+    <table class="sens" id="calTable"></table>
+    <div class="row gap"><label>Max speed °/s <input class="num" id="cVmax" type="number" value="40"></label>
+      <label>Max accel °/s² <input class="num" id="cAmax" type="number" value="120"></label></div>
+    <label class="chk"><input type="checkbox" id="cUnderstand"> ฉันเข้าใจว่า Servo จะขยับทันที · I understand the servos will move</label>
+    <div id="calStatus" class="dim"></div>
+    <div class="row gap">
+      <button type="button" id="cSend">Send config (ยังไม่ยืนยัน)</button>
+      <button type="button" id="cConfirm" class="primary">Confirm &amp; Save · ยืนยัน</button>
+      <span class="grow"></span>
+      <button value="close">Close</button>
+    </div>
+  </form>
+</dialog>
+
+<footer>Ground control (web) · ใช้โปรโตคอล JSON เดียวกับโปรแกรม Desktop · Simulation และ Hardware ไม่ปะปนกัน</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

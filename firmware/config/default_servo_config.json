@@ -1,0 +1,11 @@
+{
+  "_comment": "Example of the SET_CONFIG payload (the same values the firmware boots with). Edit through Servo Calibration in the app; the board stores the confirmed values in flash (NVS).",
+  "axes": [
+    {"name": "roll",  "dir": 1, "offset": 90, "min_us": 600, "max_us": 2400, "lim_min": -45, "lim_max": 45},
+    {"name": "pitch", "dir": 1, "offset": 90, "min_us": 600, "max_us": 2400, "lim_min": -45, "lim_max": 45},
+    {"name": "yaw",   "dir": 1, "offset": 90, "min_us": 600, "max_us": 2400, "lim_min": -45, "lim_max": 45}
+  ],
+  "max_speed": 40,
+  "max_accel": 120,
+  "confirm": false
+}

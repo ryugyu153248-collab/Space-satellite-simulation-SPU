@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+desktop/data/logs/
+.vercel/
+.DS_Store

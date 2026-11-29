@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 860" width="1220" height="860">
+<rect width="1220" height="860" fill="#07101e"/>
+<text x="30" y="40" font-size="24" fill="#19d3ff" text-anchor="start" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">Wiring Diagram — 3-Axis Satellite Attitude Simulator</text>
+<text x="30" y="64" font-size="14" fill="#7f9bb8" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">ESP32 DevKit V1 #1 (main) · MPU9250 · 3× MG996R · external servo supply</text>
+<rect x="470" y="110" width="210" height="430" rx="8" fill="#0e2238" stroke="#19d3ff" stroke-width="2"/>
+<text x="575" y="138" font-size="16" fill="#19d3ff" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">ESP32 DevKit V1 #1</text>
+<text x="575" y="158" font-size="12" fill="#7f9bb8" text-anchor="middle" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">(main: servo + IMU)</text>
+<circle cx="470" cy="200" r="5" fill="#ffd24a"/>
+<text x="484" y="205" font-size="13" fill="#e8f1fa" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">3V3</text>
+<circle cx="470" cy="240" r="5" fill="#ffd24a"/>
+<text x="484" y="245" font-size="13" fill="#e8f1fa" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GND</text>
+<circle cx="470" cy="280" r="5" fill="#ffd24a"/>
+<text x="484" y="285" font-size="13" fill="#e8f1fa" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GPIO21 (SDA)</text>
+<circle cx="470" cy="320" r="5" fill="#ffd24a"/>
+<text x="484" y="325" font-size="13" fill="#e8f1fa" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GPIO22 (SCL)</text>
+<circle cx="680" cy="200" r="5" fill="#ffd24a"/>
+<text x="666" y="205" font-size="13" fill="#e8f1fa" text-anchor="end" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GPIO25</text>
+<circle cx="680" cy="260" r="5" fill="#ffd24a"/>
+<text x="666" y="265" font-size="13" fill="#e8f1fa" text-anchor="end" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GPIO26</text>
+<circle cx="680" cy="320" r="5" fill="#ffd24a"/>
+<text x="666" y="325" font-size="13" fill="#e8f1fa" text-anchor="end" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GPIO27</text>
+<circle cx="680" cy="400" r="5" fill="#ffd24a"/>
+<text x="666" y="405" font-size="13" fill="#e8f1fa" text-anchor="end" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GND</text>
+<circle cx="680" cy="500" r="5" fill="#ffd24a"/>
+<text x="666" y="505" font-size="13" fill="#e8f1fa" text-anchor="end" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">USB (power + serial)</text>
+<rect x="60" y="170" width="220" height="190" rx="8" fill="#102a3f" stroke="#2ee6a0" stroke-width="2"/>
+<text x="170" y="198" font-size="15" fill="#2ee6a0" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">MPU9250 (GY-9250)</text>
+<circle cx="280" cy="200" r="5" fill="#ffd24a"/>
+<text x="266" y="205" font-size="13" fill="#e8f1fa" text-anchor="end" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">VCC</text>
+<circle cx="280" cy="240" r="5" fill="#ffd24a"/>
+<text x="266" y="245" font-size="13" fill="#e8f1fa" text-anchor="end" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GND</text>
+<circle cx="280" cy="280" r="5" fill="#ffd24a"/>
+<text x="266" y="285" font-size="13" fill="#e8f1fa" text-anchor="end" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">SDA</text>
+<circle cx="280" cy="320" r="5" fill="#ffd24a"/>
+<text x="266" y="325" font-size="13" fill="#e8f1fa" text-anchor="end" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">SCL</text>
+<text x="170" y="345" font-size="11" fill="#7f9bb8" text-anchor="middle" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">AD0 → GND (addr 0x68) · INT: not used</text>
+<polyline fill="none" stroke="#ff5a5a" stroke-width="3" stroke-linejoin="round" points="280,200 470,200"/>
+<text x="375" y="192" font-size="11" fill="#ff9a9a" text-anchor="middle" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">3.3 V</text>
+<polyline fill="none" stroke="#9aa7b5" stroke-width="3" stroke-linejoin="round" points="280,240 470,240"/>
+<text x="375" y="232" font-size="11" fill="#c0cad6" text-anchor="middle" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GND</text>
+<polyline fill="none" stroke="#3aa0ff" stroke-width="3" stroke-linejoin="round" points="280,280 470,280"/>
+<text x="375" y="272" font-size="11" fill="#8ec6ff" text-anchor="middle" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">SDA</text>
+<polyline fill="none" stroke="#ffd24a" stroke-width="3" stroke-linejoin="round" points="280,320 470,320"/>
+<text x="375" y="312" font-size="11" fill="#ffe38a" text-anchor="middle" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">SCL</text>
+<rect x="860" y="100" width="260" height="120" rx="8" fill="#1a2234" stroke="#ffb020" stroke-width="2"/>
+<text x="990" y="126" font-size="14" fill="#ffb020" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">MG996R Servo 1 — ROLL (X)</text>
+<text x="876" y="155" font-size="12" fill="#e8f1fa" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">Signal (orange)</text>
+<text x="876" y="176" font-size="12" fill="#e8f1fa" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">V+ = red wire</text>
+<text x="876" y="197" font-size="12" fill="#e8f1fa" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GND = brown wire</text>
+<circle cx="860" cy="151" r="5" fill="#ff9a1f"/>
+<circle cx="1120" cy="172" r="5" fill="#ff4040"/>
+<circle cx="1120" cy="193" r="5" fill="#8b5a2b"/>
+<text x="1104" y="176" font-size="11" fill="#e8f1fa" text-anchor="end" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">V+</text>
+<text x="1104" y="197" font-size="11" fill="#e8f1fa" text-anchor="end" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GND</text>
+<polyline fill="none" stroke="#ff9a1f" stroke-width="3" stroke-linejoin="round" points="680,200 770,200 770,151 860,151"/>
+<text x="780" y="194" font-size="11" fill="#ffc77a" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GPIO25</text>
+<rect x="860" y="250" width="260" height="120" rx="8" fill="#1a2234" stroke="#ffb020" stroke-width="2"/>
+<text x="990" y="276" font-size="14" fill="#ffb020" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">MG996R Servo 2 — PITCH (Y)</text>
+<text x="876" y="305" font-size="12" fill="#e8f1fa" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">Signal (orange)</text>
+<text x="876" y="326" font-size="12" fill="#e8f1fa" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">V+ = red wire</text>
+<text x="876" y="347" font-size="12" fill="#e8f1fa" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GND = brown wire</text>
+<circle cx="860" cy="301" r="5" fill="#ff9a1f"/>
+<circle cx="1120" cy="322" r="5" fill="#ff4040"/>
+<circle cx="1120" cy="343" r="5" fill="#8b5a2b"/>
+<text x="1104" y="326" font-size="11" fill="#e8f1fa" text-anchor="end" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">V+</text>
+<text x="1104" y="347" font-size="11" fill="#e8f1fa" text-anchor="end" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GND</text>
+<polyline fill="none" stroke="#ff9a1f" stroke-width="3" stroke-linejoin="round" points="680,260 790,260 790,301 860,301"/>
+<text x="800" y="254" font-size="11" fill="#ffc77a" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GPIO26</text>
+<rect x="860" y="400" width="260" height="120" rx="8" fill="#1a2234" stroke="#ffb020" stroke-width="2"/>
+<text x="990" y="426" font-size="14" fill="#ffb020" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">MG996R Servo 3 — YAW (Z)</text>
+<text x="876" y="455" font-size="12" fill="#e8f1fa" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">Signal (orange)</text>
+<text x="876" y="476" font-size="12" fill="#e8f1fa" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">V+ = red wire</text>
+<text x="876" y="497" font-size="12" fill="#e8f1fa" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GND = brown wire</text>
+<circle cx="860" cy="451" r="5" fill="#ff9a1f"/>
+<circle cx="1120" cy="472" r="5" fill="#ff4040"/>
+<circle cx="1120" cy="493" r="5" fill="#8b5a2b"/>
+<text x="1104" y="476" font-size="11" fill="#e8f1fa" text-anchor="end" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">V+</text>
+<text x="1104" y="497" font-size="11" fill="#e8f1fa" text-anchor="end" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GND</text>
+<polyline fill="none" stroke="#ff9a1f" stroke-width="3" stroke-linejoin="round" points="680,320 810,320 810,451 860,451"/>
+<text x="820" y="314" font-size="11" fill="#ffc77a" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GPIO27</text>
+<rect x="740" y="620" width="380" height="150" rx="8" fill="#1b1b2b" stroke="#ff5a5a" stroke-width="2"/>
+<text x="930" y="648" font-size="15" fill="#ff7a7a" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">External servo supply 5–6 V, ≥ 5 A</text>
+<text x="930" y="670" font-size="11" fill="#7f9bb8" text-anchor="middle" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">(3× MG996R: stall current up to ~2.5 A each — size the supply with margin)</text>
+<polyline fill="none" stroke="#ff4040" stroke-width="3" stroke-linejoin="round" points="1120,172 1160,172"/>
+<polyline fill="none" stroke="#8b5a2b" stroke-width="3" stroke-linejoin="round" points="1120,193 1190,193"/>
+<polyline fill="none" stroke="#ff4040" stroke-width="3" stroke-linejoin="round" points="1120,322 1160,322"/>
+<polyline fill="none" stroke="#8b5a2b" stroke-width="3" stroke-linejoin="round" points="1120,343 1190,343"/>
+<polyline fill="none" stroke="#ff4040" stroke-width="3" stroke-linejoin="round" points="1120,472 1160,472"/>
+<polyline fill="none" stroke="#8b5a2b" stroke-width="3" stroke-linejoin="round" points="1120,493 1190,493"/>
+<polyline fill="none" stroke="#ff4040" stroke-width="3" stroke-linejoin="round" points="1160,172 1160,690 1120,690"/>
+<polyline fill="none" stroke="#8b5a2b" stroke-width="3" stroke-linejoin="round" points="1190,193 1190,730 1120,730"/>
+<circle cx="1160" cy="322" r="5" fill="#ff4040"/>
+<circle cx="1160" cy="472" r="5" fill="#ff4040"/>
+<circle cx="1190" cy="343" r="5" fill="#8b5a2b"/>
+<circle cx="1190" cy="493" r="5" fill="#8b5a2b"/>
+<circle cx="1120" cy="690" r="5" fill="#ff4040"/>
+<text x="1108" y="694" font-size="13" fill="#e8f1fa" text-anchor="end" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">+ 5–6 V</text>
+<circle cx="1120" cy="730" r="5" fill="#9aa7b5"/>
+<text x="1108" y="734" font-size="13" fill="#e8f1fa" text-anchor="end" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">− GND</text>
+<polyline fill="none" stroke="#9aa7b5" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6,4" points="680,400 712,400 712,730 740,730"/>
+<circle cx="740" cy="730" r="5" fill="#9aa7b5"/>
+<text x="752" y="734" font-size="12" fill="#e8f1fa" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">− GND (common)</text>
+<text x="690" y="392" font-size="11" fill="#c0cad6" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">common GND (REQUIRED)</text>
+<rect x="740" y="790" width="380" height="50" rx="6" fill="#13202f" stroke="#7f9bb8" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="930" y="810" font-size="12" fill="#c0cad6" text-anchor="middle" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">1000 µF / 10 V electrolytic across servo V+ / GND (close to servos)</text>
+<text x="930" y="826" font-size="12" fill="#ff9a9a" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">Never power servos from the ESP32 3V3 / VIN pin</text>
+<rect x="470" y="580" width="210" height="56" rx="6" fill="#12202f" stroke="#7f9bb8" stroke-width="2"/>
+<text x="575" y="604" font-size="14" fill="#d6e6f5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">PC (USB cable)</text>
+<text x="575" y="624" font-size="12" fill="#7f9bb8" text-anchor="middle" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">Serial 115200 · JSON lines</text>
+<polyline fill="none" stroke="#d6e6f5" stroke-width="4" stroke-linejoin="round" points="575,540 575,580"/>
+<rect x="40" y="520" width="400" height="300" rx="10" fill="#0b1626" stroke="#7f9bb8" stroke-width="1" stroke-dasharray="8,6"/>
+<text x="60" y="548" font-size="12" fill="#9fb8d0" text-anchor="start" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">OPTIONAL — ESP32 #2 + NRF24L01+PA+LNA (wireless, future / not used by current firmware)</text>
+<rect x="60" y="570" width="150" height="170" rx="8" fill="#0e2238" stroke="#7f9bb8" stroke-width="2"/>
+<text x="135" y="594" font-size="12" fill="#9fb8d0" text-anchor="middle" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">ESP32 DevKit V1 #2</text>
+<rect x="270" y="570" width="150" height="170" rx="8" fill="#102a3f" stroke="#7f9bb8" stroke-width="2"/>
+<text x="345" y="594" font-size="12" fill="#9fb8d0" text-anchor="middle" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">NRF24L01+PA+LNA</text>
+<text x="205" y="618" font-size="11" fill="#e8f1fa" text-anchor="end" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">3V3</text>
+<text x="276" y="618" font-size="11" fill="#e8f1fa" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">VCC (+10µF)</text>
+<polyline fill="none" stroke="#ff5a5a" stroke-width="2" stroke-linejoin="round" points="210,614 270,614"/>
+<text x="205" y="635" font-size="11" fill="#e8f1fa" text-anchor="end" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GND</text>
+<text x="276" y="635" font-size="11" fill="#e8f1fa" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GND</text>
+<polyline fill="none" stroke="#9aa7b5" stroke-width="2" stroke-linejoin="round" points="210,631 270,631"/>
+<text x="205" y="652" font-size="11" fill="#e8f1fa" text-anchor="end" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GPIO4</text>
+<text x="276" y="652" font-size="11" fill="#e8f1fa" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">CE</text>
+<polyline fill="none" stroke="#3aa0ff" stroke-width="2" stroke-linejoin="round" points="210,648 270,648"/>
+<text x="205" y="669" font-size="11" fill="#e8f1fa" text-anchor="end" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GPIO5</text>
+<text x="276" y="669" font-size="11" fill="#e8f1fa" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">CSN</text>
+<polyline fill="none" stroke="#3aa0ff" stroke-width="2" stroke-linejoin="round" points="210,665 270,665"/>
+<text x="205" y="686" font-size="11" fill="#e8f1fa" text-anchor="end" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GPIO18</text>
+<text x="276" y="686" font-size="11" fill="#e8f1fa" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">SCK</text>
+<polyline fill="none" stroke="#ffd24a" stroke-width="2" stroke-linejoin="round" points="210,682 270,682"/>
+<text x="205" y="703" font-size="11" fill="#e8f1fa" text-anchor="end" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GPIO23</text>
+<text x="276" y="703" font-size="11" fill="#e8f1fa" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">MOSI</text>
+<polyline fill="none" stroke="#ffd24a" stroke-width="2" stroke-linejoin="round" points="210,699 270,699"/>
+<text x="205" y="720" font-size="11" fill="#e8f1fa" text-anchor="end" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">GPIO19</text>
+<text x="276" y="720" font-size="11" fill="#e8f1fa" text-anchor="start" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">MISO</text>
+<polyline fill="none" stroke="#ffd24a" stroke-width="2" stroke-linejoin="round" points="210,716 270,716"/>
+<text x="240" y="765" font-size="11" fill="#7f9bb8" text-anchor="middle" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">IRQ not used · use the 3.3 V adapter board</text>
+<text x="240" y="785" font-size="11" fill="#7f9bb8" text-anchor="middle" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">PA+LNA modules draw up to ~115 mA: big cap near VCC</text>
+<text x="240" y="805" font-size="11" fill="#7f9bb8" text-anchor="middle" font-weight="normal" font-family="Segoe UI,Arial,sans-serif">ESP32 #2 is powered by its own USB cable</text>
+</svg>
