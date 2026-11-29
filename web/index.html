@@ -79,6 +79,12 @@
       <div class="viewHint">ลากเมาส์ = หมุนกล้อง · ล้อเมาส์ = ซูม · ● ทึบ = Actual · ◌ ฟ้า = Target</div>
       <button id="btnResetView" class="small viewReset">Reset view</button>
     </div>
+    <div class="row gap viewOpts">
+      <span class="dim">มุมมอง / View:</span>
+      <label class="chk"><input type="checkbox" id="optLabels" checked> ชื่ออุปกรณ์ (labels)</label>
+      <label class="chk"><input type="checkbox" id="optRings" checked> วงแหวน Gimbal</label>
+      <label class="chk"><input type="checkbox" id="optGhost" checked> Target (กรอบฟ้า)</label>
+    </div>
     <div class="card tabsCard">
       <div class="tabs"><button class="tab active" data-tab="graphs">Telemetry Graphs</button><button class="tab" data-tab="console">Serial Console</button></div>
       <div id="tab-graphs" class="tabBody">
@@ -106,6 +112,11 @@
         <tr><td>Roll/Pitch/Yaw</td><td id="ang0">--</td><td id="ang1">--</td><td id="ang2">--</td></tr>
       </table>
       <div id="flags" class="flags"></div>
+    </div>
+
+    <div class="card">
+      <h3>Hardware · อุปกรณ์ที่ใช้</h3>
+      <table class="sens hw" id="hwTable"></table>
     </div>
 
     <div class="card">

@@ -401,6 +401,7 @@ function refreshUI() {
   }
   $('btnArm').textContent = h && h.armed ? 'ARMED ✔' : 'ARM SERVOS';
   if (link.connected) { const age = (performance.now() - link.lastRx) / 1000, s = link.stats; $('linkStats').textContent = `Last RX ${age.toFixed(1)}s · RX ${s.rx} · TX ${s.tx} · bad ${s.bad} · timeout ${s.timeouts}`; $('led').className = 'led ' + (age < 1.5 ? 'ok' : age < 3 ? 'warn' : 'bad'); } else $('linkStats').textContent = '';
+  refreshHw();
   // badge
   const b = $('badge');
   if (S.mode === 'SIM') { b.textContent = 'SIMULATION · simulated attitude'; b.style.color = '#7fd6ff'; }
@@ -416,55 +417,166 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x050a14);
 const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200); camera.up.set(0, 0, 1);
 const controls = new OrbitControls(camera, cv); controls.enableDamping = true;
-function resetCamera() { camera.position.set(9.5, -12, 7.5); controls.target.set(0, 0, 0); controls.update(); }
+function resetCamera() { camera.position.set(9.2, -11.2, 6.4); controls.target.set(0, 0, -0.8); controls.update(); }
 resetCamera();
 scene.add(new THREE.AmbientLight(0xffffff, 0.75)); const dl = new THREE.DirectionalLight(0xffffff, 1.1); dl.position.set(6, -8, 10); scene.add(dl);
-const grid = new THREE.GridHelper(12, 12, 0x2a5a80, 0x15304a); grid.rotation.x = Math.PI / 2; grid.position.z = -3.2; scene.add(grid);
-const sat = new THREE.Group(); scene.add(sat);
-const mat = (c) => new THREE.MeshLambertMaterial({ color: c });
-function box(sx, sy, sz, c, pos, edge = 0x000000) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat(c)); m.position.set(...pos);
-  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: edge, transparent: true, opacity: 0.5 }))); return m;
+const grid = new THREE.GridHelper(12, 12, 0x2a5a80, 0x15304a); grid.rotation.x = Math.PI / 2; grid.position.z = -3.45; scene.add(grid);
+// ---- hardware rig: static base + yaw servo | yawG (U-frame, pitch servos) > pitchG (bracket, roll servo) > rollG (CubeSat)
+// R = Rz(yaw) Ry(pitch) Rx(roll)  -> nested groups give exactly this order
+const lam = (c) => new THREE.MeshLambertMaterial({ color: c });
+function bx(parent, sx, sy, sz, c, pos, edge = 0x000000, op = 0.45) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), lam(c)); m.position.set(...pos);
+  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: edge, transparent: true, opacity: op })));
+  parent.add(m); return m;
 }
-sat.add(box(2, 2, 2, 0xf2b830, [0, 0, 0]));
-for (const s of [-1, 1]) { sat.add(box(1.8, 2.6, 0.07, 0x1f62f2, [0, s * 2.45, 0], 0x66ccff)); sat.add(box(0.12, 0.5, 0.05, 0x999999, [0, s * 1.2, 0])); }
-sat.add(box(0.6, 0.6, 0.12, 0x1a2680, [0, 0, 1.06]));
-sat.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 1.1), new THREE.Vector3(0, 0, 2.3)]), new THREE.LineBasicMaterial({ color: 0xd8d8e6 })));
+function cy(parent, r, len, c, pos, axis = 'y') {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 20), lam(c)); m.position.set(...pos);
+  if (axis === 'x') m.rotation.z = Math.PI / 2; else if (axis === 'z') m.rotation.x = Math.PI / 2;
+  parent.add(m); return m;
+}
+const hwLabels = [];
+function tag(parent, text, pos, color = '#bfe9ff') {
+  const c = document.createElement('canvas'); c.width = 640; c.height = 72; const g = c.getContext('2d');
+  g.fillStyle = 'rgba(5,12,24,.8)'; g.fillRect(0, 8, 640, 56); g.strokeStyle = color; g.lineWidth = 2; g.strokeRect(1, 9, 638, 54);
+  g.font = 'bold 27px sans-serif'; g.fillStyle = color; g.textAlign = 'center'; g.fillText(text, 320, 45);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true }));
+  s.scale.set(4.2, 0.47, 1); s.position.set(...pos); s.renderOrder = 10; parent.add(s); hwLabels.push(s); return s;
+}
+function servo(parent, pos, rot) {          // MG996R, output shaft along local +z, horn offset +0.4 in local x
+  const g = new THREE.Group(); g.position.set(...pos); g.rotation.set(...rot);
+  bx(g, 1.2, 0.6, 1.05, 0x2f3444, [0, 0, 0], 0x5566aa);
+  bx(g, 1.7, 0.6, 0.08, 0x2f3444, [0, 0, 0.3], 0x5566aa);
+  bx(g, 0.7, 0.03, 0.5, 0xe8581c, [0, 0.31, 0], 0xffffff, 0.2);
+  cy(g, 0.2, 0.12, 0xe6e6ee, [0.4, 0, 0.585], 'z');
+  parent.add(g); return g;
+}
+const rig = new THREE.Group(); scene.add(rig);
+const yawG = new THREE.Group(); scene.add(yawG);
+const pitchG = new THREE.Group(); yawG.add(pitchG);
+const rollG = new THREE.Group(); pitchG.add(rollG);
+
+// --- static: base plate, yaw servo (Servo 3), breadboard + ESP32 #1, battery pack, ESP32 #2 + NRF24
+bx(rig, 9.2, 6.6, 0.2, 0x2a3042, [0, 0, -3.3], 0x4a5578, 0.7);
+servo(rig, [-0.4, 0, -2.8], [0, 0, 0]);                                    // yaw servo, shaft up
+tag(rig, 'Servo 3 · YAW · MG996R (GPIO27)', [0, -1.6, -2.7], '#ffb020');
+bx(rig, 1.3, 2.8, 0.25, 0xe9e9ee, [-3.5, 0, -3.075], 0x8890a8);            // breadboard
+for (let k = 0; k < 6; k++) bx(rig, 0.05, 0.05, 0.02, [0xff4040, 0x40a0ff, 0xffd24a, 0x40e65a, 0xff9a1f, 0xaaaaaa][k], [-3.2 - k * 0.1, -0.9 + k * 0.35, -2.94], 0x000000, 0);
+bx(rig, 0.8, 1.9, 0.07, 0x1c2230, [-3.5, 0.3, -2.9], 0x2a7a9a);             // ESP32 DevKit V1
+bx(rig, 0.45, 0.55, 0.05, 0xb5b8c2, [-3.5, 0.05, -2.84], 0x000000, 0.3);   // ESP32 module shield
+bx(rig, 0.3, 0.3, 0.12, 0xc9ccd4, [-3.5, -0.75, -2.84], 0x000000, 0.3);    // micro-USB
+rig.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([[-3.5, -0.9, -2.85], [-3.5, -2.4, -3.1], [-3.5, -3.3, -3.1]].map((p) => new THREE.Vector3(...p))), new THREE.LineBasicMaterial({ color: 0x9aa7b5 })));
+tag(rig, 'ESP32 #1 (main) · USB → PC', [-3.5, 1.9, -2.2], '#2ee6a0');
+tag(rig, 'Breadboard', [-3.5, -1.9, -2.55], '#9fb8d0');
+bx(rig, 1.7, 2.5, 0.35, 0x353b50, [3.3, 1.0, -3.0], 0x5a6590);               // battery holder
+cy(rig, 0.34, 2.2, 0x3a3f52, [2.95, 1.0, -2.78], 'y'); cy(rig, 0.34, 2.2, 0x3a3f52, [3.65, 1.0, -2.78], 'y');   // 2 cells
+bx(rig, 0.3, 0.2, 0.12, 0xd02020, [3.3, 2.0, -2.8]);                        // power switch
+tag(rig, 'Servo power: battery / ext. 5–6 V', [3.3, 1.0, -2.2], '#ff7a7a');
+bx(rig, 0.6, 1.3, 0.07, 0x1c2230, [3.4, -2.3, -3.1], 0x2a7a9a);              // ESP32 #2
+bx(rig, 0.4, 0.7, 0.06, 0x2a6a3a, [3.9, -1.5, -3.08]);                       // NRF24L01+PA+LNA
+cy(rig, 0.05, 1.3, 0x303038, [4.2, -1.3, -2.5], 'z');                        // antenna
+tag(rig, 'ESP32 #2 + NRF24L01 (reserved)', [3.4, -2.3, -2.5], '#9fb8d0');
+
+// --- yawG: U-frame + pitch servos (Servo 2)
+bx(yawG, 1.6, 5.6, 0.15, 0x3a4260, [0, 0, -2.3], 0x6a76a8, 0.7);
+bx(yawG, 1.6, 0.12, 2.9, 0x3a4260, [0, 2.6, -0.85], 0x6a76a8, 0.7);
+bx(yawG, 1.6, 0.12, 2.9, 0x3a4260, [0, -2.6, -0.85], 0x6a76a8, 0.7);
+cy(yawG, 0.22, 0.18, 0xe6e6ee, [0, 0, -2.37], 'z');                           // yaw horn
+servo(yawG, [-0.4, 1.98, 0], [Math.PI / 2, 0, 0]);
+servo(yawG, [-0.4, -1.98, 0], [-Math.PI / 2, 0, 0]);
+tag(yawG, 'Servo 2 · PITCH · MG996R (GPIO26)', [0, 3.0, 0.9], '#ffb020');
+
+// --- pitchG: bracket around the cube + roll servo (Servo 1)
+bx(pitchG, 3.34, 0.08, 2.0, 0x48507a, [-0.63, 1.3, 0], 0x6a76a8, 0.7);
+bx(pitchG, 3.34, 0.08, 2.0, 0x48507a, [-0.63, -1.3, 0], 0x6a76a8, 0.7);
+bx(pitchG, 0.08, 2.68, 2.0, 0x48507a, [-2.3, 0, 0], 0x6a76a8, 0.7);
+servo(pitchG, [-1.655, 0, 0.4], [0, Math.PI / 2, 0]);
+tag(pitchG, 'Servo 1 · ROLL · MG996R (GPIO25)', [-2.6, 0, 1.55], '#ffb020');
+
+// --- rollG: CubeSat 1U, solar panels, antenna, MPU9250
+bx(rollG, 2, 2, 2, 0xf2b830, [0, 0, 0]);
+for (const s of [-1, 1]) {
+  bx(rollG, 1.9, 2.0, 0.07, 0x1f62f2, [s * 2.2, 0, 0.0], 0x66ccff, 0.9);
+  bx(rollG, 0.4, 0.15, 0.05, 0x999999, [s * 1.2, 0, 0]);
+  for (let k = 1; k < 4; k++) bx(rollG, 1.9, 0.02, 0.09, 0xcfe4ff, [s * 2.2, -1 + k * 0.5, 0], 0x000000, 0);
+}
+bx(rollG, 0.7, 0.7, 0.08, 0x1a3aa0, [0, 0, 1.04], 0x66ccff, 0.8);             // MPU9250 breakout
+bx(rollG, 0.22, 0.22, 0.05, 0x111118, [0, 0, 1.1]);
+cy(rollG, 0.04, 1.3, 0xd8d8e6, [0.6, 0.5, 1.65], 'z');                        // antenna
+tag(rollG, 'MPU9250 (IMU) on CubeSat', [0, 0, 2.6], '#2ee6a0');
+const axCol = [0xff4040, 0x40e65a, 0x4d8cff], axName = ['X Roll', 'Y Pitch', 'Z Yaw'], axVec = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 function label(text, color) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.font = 'bold 34px sans-serif'; g.fillStyle = color; g.textAlign = 'center'; g.fillText(text, 128, 44);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); s.scale.set(1.6, 0.4, 1); return s;
 }
-const axCol = [0xff4040, 0x40e65a, 0x4d8cff], axName = ['X Roll', 'Y Pitch', 'Z Yaw'], axVec = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 axVec.forEach((v, i) => {
-  const p = v.map((x) => x * 2.9);
-  sat.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(...p)]), new THREE.LineBasicMaterial({ color: axCol[i] })));
-  const l = label(axName[i], '#' + axCol[i].toString(16).padStart(6, '0')); l.position.set(...p.map((x) => x * 1.12)); sat.add(l);
-  const wp = v.map((x) => x * 4.6);   // fixed world axes
-  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(...wp)]), new THREE.LineBasicMaterial({ color: axCol[i], transparent: true, opacity: 0.45 })));
-  const wl = label('XYZ'[i], '#9fb8d0'); wl.position.set(...wp.map((x) => x * 1.05)); wl.scale.set(0.8, 0.2, 1); scene.add(wl);
+  const p = v.map((x) => x * 3.6);
+  rollG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(...p)]), new THREE.LineBasicMaterial({ color: axCol[i] })));
+  const l = label(axName[i], '#' + axCol[i].toString(16).padStart(6, '0')); l.position.set(...p.map((x) => x * 1.1)); rollG.add(l);
+  const wp = v.map((x) => x * 5.2);   // fixed world axes
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(...wp)]), new THREE.LineBasicMaterial({ color: axCol[i], transparent: true, opacity: 0.4 })));
+  const wl = label('XYZ'[i], '#9fb8d0'); wl.position.set(...wp.map((x) => x * 1.04)); wl.scale.set(0.8, 0.2, 1); scene.add(wl);
 });
+// --- gimbal reference rings (yaw fixed, pitch follows yaw, roll follows yaw+pitch)
 const circle = (r, plane) => { const pts = []; for (let k = 0; k <= 96; k++) { const a = (k / 96) * Math.PI * 2, c = r * Math.cos(a), s = r * Math.sin(a); pts.push(plane === 'xy' ? new THREE.Vector3(c, s, 0) : plane === 'xz' ? new THREE.Vector3(c, 0, s) : new THREE.Vector3(0, c, s)); } return pts; };
-const ring = (r, plane, col) => new THREE.Line(new THREE.BufferGeometry().setFromPoints(circle(r, plane)), new THREE.LineBasicMaterial({ color: col }));
-scene.add(ring(3.7, 'xy', 0x4d8cff));                         // yaw ring (fixed)
-const pitchG = new THREE.Group(); pitchG.add(ring(3.35, 'xz', 0x40e65a)); scene.add(pitchG);   // follows yaw
-const rollG = new THREE.Group(); rollG.add(ring(3.0, 'yz', 0xff4040)); pitchG.add(rollG);       // follows yaw+pitch
+const ring = (r, plane, col) => new THREE.Line(new THREE.BufferGeometry().setFromPoints(circle(r, plane)), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.6 }));
+const rings = new THREE.Group(); scene.add(rings);
+rings.add(ring(4.2, 'xy', 0x4d8cff));
+const ringsPitch = new THREE.Group(); ringsPitch.add(ring(3.15, 'xz', 0x40e65a)); rings.add(ringsPitch);
+const ringsRoll = new THREE.Group(); ringsRoll.add(ring(2.8, 'yz', 0xff4040)); ringsPitch.add(ringsRoll);
+// --- target ghost
 const ghost = new THREE.Group();
-ghost.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.2, 2.2, 2.2)), new THREE.LineBasicMaterial({ color: 0x19d3ff })));
+ghost.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.3, 2.3, 2.3)), new THREE.LineBasicMaterial({ color: 0x19d3ff })));
 ghost.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([[0, 0, 0], [3.4, 0, 0], [0, 0, 0], [0, 3.4, 0], [0, 0, 0], [0, 0, 3.4]].map((p) => new THREE.Vector3(...p))), new THREE.LineBasicMaterial({ color: 0x19d3ff, transparent: true, opacity: 0.5 })));
 scene.add(ghost);
 const D2R = Math.PI / 180;
+const opt = { rings: true, labels: true, ghost: true };
 function render3d() {
   const w = cv.parentElement.clientWidth, h = cv.parentElement.clientHeight;
   if (cv.width !== Math.floor(w * renderer.getPixelRatio()) || cv.height !== Math.floor(h * renderer.getPixelRatio())) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
   const a = actual();
-  sat.visible = !!a;
+  yawG.visible = !!a;                      // moving parts hidden when HW has no data (never show a fake pose)
+  rings.visible = opt.rings && !!a;
+  ghost.visible = opt.ghost;
+  hwLabels.forEach((s) => { s.visible = opt.labels; });
   if (a) {
-    sat.rotation.set(a[0] * D2R, a[1] * D2R, a[2] * D2R, 'ZYX');   // R = Rz(yaw) Ry(pitch) Rx(roll)
-    pitchG.rotation.set(0, 0, a[2] * D2R); rollG.rotation.set(0, a[1] * D2R, 0);
+    yawG.rotation.z = a[2] * D2R; pitchG.rotation.y = a[1] * D2R; rollG.rotation.x = a[0] * D2R;
+    ringsPitch.rotation.z = a[2] * D2R; ringsRoll.rotation.y = a[1] * D2R;
   }
   ghost.rotation.set(S.target[0] * D2R, S.target[1] * D2R, S.target[2] * D2R, 'ZYX');
   controls.update(); renderer.render(scene, camera);
 }
+
+
+// ---------------------------------------------------------------- hardware status card
+const HW_ROWS = [['esp1', 'ESP32 #1 (main) · USB Serial'], ['imu', 'MPU9250 IMU · I²C 21/22'], ['mag', 'Magnetometer AK8963'],
+  ['sv0', 'Servo 1 · ROLL · MG996R · GPIO25'], ['sv1', 'Servo 2 · PITCH · MG996R · GPIO26'], ['sv2', 'Servo 3 · YAW · MG996R · GPIO27'],
+  ['pwr', 'Servo power · battery / ext. 5–6 V'], ['esp2', 'ESP32 #2 + NRF24L01+PA+LNA']];
+const hwCells = {};
+(function buildHwTable() {
+  const t = $('hwTable');
+  HW_ROWS.forEach(([id, name]) => { const r = document.createElement('tr'); r.innerHTML = `<td>${name}</td><td class="st"></td>`; t.appendChild(r); hwCells[id] = r.querySelector('.st'); });
+})();
+function pill(text, kind) { return `<span class="pill ${kind}">${text}</span>`; }
+function servoInfo(i) {
+  if (!S.hw || !S.cfg || !S.cfg.axes[i] || !S.hw.cmd_pos) return null;
+  const a = S.cfg.axes[i], sd = clamp(a.offset + a.dir * S.hw.cmd_pos[i], 5, 175), us = a.min_us + (sd / 180) * (a.max_us - a.min_us);
+  return `${sd.toFixed(1)}° · ${Math.round(us)} µs`;
+}
+function refreshHw() {
+  const h = S.hw, sim = S.mode === 'SIM', na = pill(sim ? 'ไม่มีฮาร์ดแวร์ (SIM)' : 'รอข้อมูล', 'off');
+  hwCells.esp1.innerHTML = link.connected ? pill(`Connected · ${link.device.device || ''}`, 'ok') : pill(link.state === 'CONNECTING' ? 'Connecting…' : 'Not connected', 'off');
+  hwCells.imu.innerHTML = h ? pill(h.imu_ok ? 'OK' : 'FAIL', h.imu_ok ? 'ok' : 'bad') : na;
+  hwCells.mag.innerHTML = h ? pill(h.mag_ok ? 'OK' : 'DISTURBED', h.mag_ok ? 'ok' : 'warn') : na;
+  for (let i = 0; i < 3; i++) {
+    const info = h ? servoInfo(i) : null;
+    hwCells['sv' + i].innerHTML = !h ? na : (info ? `<span class="mono">${info}</span> ` : '') + pill(h.status === 'ESTOP' ? 'E-STOP' : !h.cal_servo ? 'NOT CAL' : h.armed ? 'ARMED' : 'DISARMED', h.status === 'ESTOP' ? 'bad' : !h.cal_servo ? 'warn' : h.armed ? 'ok' : 'off');
+  }
+  hwCells.pwr.innerHTML = pill('วัดแรงดันไม่ได้ (ไม่มีเซนเซอร์)', 'off');
+  hwCells.esp2.innerHTML = pill('ยังไม่รองรับ (reserved)', 'off');
+}
+$('optRings').onchange = (e) => { opt.rings = e.target.checked; };
+$('optLabels').onchange = (e) => { opt.labels = e.target.checked; };
+$('optGhost').onchange = (e) => { opt.ghost = e.target.checked; };
 
 // ---------------------------------------------------------------- servo calibration dialog
 const calRows = [];

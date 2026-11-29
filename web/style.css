@@ -62,3 +62,13 @@ dialog h3{margin:0 0 8px;color:var(--cyan)}
 dialog form{display:flex;flex-direction:column;gap:8px}
 footer{color:var(--dim);text-align:center;padding:8px 10px 16px;font-size:11px}
 @media(max-width:1100px){main{grid-template-columns:1fr}}
+.viewOpts{flex-wrap:wrap;padding:2px 4px}
+table.hw td{padding:3px 4px;vertical-align:middle}
+table.hw td:first-child{font-family:inherit;color:var(--text)}
+table.hw td.st{text-align:right}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;border:1px solid;font-family:'Segoe UI','Noto Sans Thai',sans-serif}
+.pill.ok{color:var(--green);border-color:#0b6b44;background:#06301f}
+.pill.bad{color:#ff8a8a;border-color:#7a1a26;background:#3a0a12}
+.pill.warn{color:var(--amber);border-color:#6b4a0b;background:#3a2a05}
+.pill.off{color:var(--dim);border-color:#243d5a;background:#0a1626}
+.mono{font-family:Consolas,'DejaVu Sans Mono',monospace;font-size:12px}
