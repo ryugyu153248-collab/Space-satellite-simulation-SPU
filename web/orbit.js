@@ -94,6 +94,11 @@ const atmo = new THREE.Mesh(new THREE.SphereGeometry(ER * 1.035, 64, 48), new TH
 }));
 scene.add(atmo);
 const sunLight = new THREE.DirectionalLight(0xffffff, 1.8); scene.add(sunLight); scene.add(new THREE.AmbientLight(0x6a7a99, 0.35));
+const sunCore = new THREE.Mesh(new THREE.SphereGeometry(7, 32, 20), new THREE.MeshBasicMaterial({ color: 0xfff4c0 })); scene.add(sunCore);
+const sunGlow = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+  gr.addColorStop(0, 'rgba(255,245,190,1)'); gr.addColorStop(0.2, 'rgba(255,205,70,.6)'); gr.addColorStop(1, 'rgba(255,150,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); s.scale.set(90, 90, 1); scene.add(s); return s; })();
+const sunLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(1, 0, 0)]), new THREE.LineDashedMaterial({ color: 0xffd34d, dashSize: 0.12, gapSize: 0.08, transparent: true, opacity: 0.85 })); scene.add(sunLine);
 
 // helpers
 function ringTex(color) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.strokeStyle = color; g.lineWidth = 5; g.beginPath(); g.arc(32, 32, 24, 0, 7); g.stroke(); return new THREE.CanvasTexture(c); }
@@ -123,20 +128,46 @@ const satMarker = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringTex('#7fe
 const satTag = tagSprite('SAT-1 (CubeSat)', '#7fe8ff'); satTag.position.set(0, 0, 0); satG.add(satTag);
 const satLabelOffset = new THREE.Vector3();
 
-// --- ground station (child of earthG, local Y-up frame)
+// --- ground station (child of earthG). Local frame: X = east, Y = up, -Z = north
 const gsG = new THREE.Group(); earthG.add(gsG);
 const gsBase = new THREE.Group(); gsG.add(gsBase);
-const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.01, 0.06, 10), lam(0xbbbbcc)); mast.position.y = 0.03; gsBase.add(mast);
-const dishPivot = new THREE.Group(); dishPivot.position.y = 0.065; gsBase.add(dishPivot);
-const dish = new THREE.Mesh(new THREE.SphereGeometry(0.05, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2.2), new THREE.MeshLambertMaterial({ color: 0xe6e6ee, side: THREE.DoubleSide })); dish.position.y = 0.0; dishPivot.add(dish);
-const feed = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.05, 6), lam(0xffb020)); feed.position.y = 0.04; dishPivot.add(feed);
+const mt = (c, o = {}) => new THREE.MeshLambertMaterial({ color: c, ...o });
+const gbx = (p, sx, sy, sz, c, pos) => { const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mt(c)); m.position.set(...pos); p.add(m); return m; };
+const gcy = (p, r1, r2, h, c, pos, seg = 20) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), mt(c)); m.position.set(...pos); p.add(m); return m; };
+gcy(gsBase, 0.21, 0.23, 0.012, 0x59606e, [0, 0.006, 0], 40);                                   // concrete pad
+gbx(gsBase, 0.17, 0.07, 0.1, 0xd9dde6, [0.15, 0.047, 0.1]); gbx(gsBase, 0.18, 0.012, 0.11, 0x3a4050, [0.15, 0.088, 0.1]);   // control building + roof
+gbx(gsBase, 0.03, 0.04, 0.004, 0x2b3245, [0.15, 0.032, 0.152]); gbx(gsBase, 0.03, 0.02, 0.004, 0x5fa8ff, [0.1, 0.055, 0.152]); gbx(gsBase, 0.03, 0.02, 0.004, 0x5fa8ff, [0.2, 0.055, 0.152]);
+gcy(gsBase, 0.004, 0.006, 0.22, 0xb8bcc8, [-0.15, 0.12, 0.09], 8);                              // UHF tower
+gbx(gsBase, 0.17, 0.004, 0.004, 0xd0d4dd, [-0.15, 0.21, 0.09]);                                  // yagi boom
+for (let k = 0; k < 5; k++) gbx(gsBase, 0.004, 0.0035, 0.075 - k * 0.008, 0xe6e9ef, [-0.21 + k * 0.03, 0.21, 0.09]);   // yagi elements
+gcy(gsBase, 0.0015, 0.0015, 0.12, 0xd0d4dd, [-0.17, 0.28, 0.09], 6);                             // whip
+{ const bc = new THREE.Mesh(new THREE.SphereGeometry(0.007, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff3030 })); bc.position.set(-0.15, 0.235, 0.09); gsBase.add(bc); }   // beacon
+gcy(gsBase, 0.022, 0.03, 0.09, 0xaab0bd, [0, 0.057, 0], 16);                                     // pedestal
+const azG = new THREE.Group(); azG.position.y = 0.102; gsBase.add(azG);                         // azimuth axis (vertical)
+gcy(azG, 0.05, 0.05, 0.018, 0x8b92a1, [0, 0, 0], 24);
+gbx(azG, 0.014, 0.1, 0.03, 0x8b92a1, [0.065, 0.06, 0]); gbx(azG, 0.014, 0.1, 0.03, 0x8b92a1, [-0.065, 0.06, 0]);   // yoke
+const elG = new THREE.Group(); elG.position.y = 0.105; azG.add(elG);                            // elevation axis (along X)
+gcy(elG, 0.008, 0.008, 0.15, 0x6c7280, [0, 0, 0], 10).rotation.z = Math.PI / 2;
+{
+  const R = 0.11, f = 0.07, prof = []; for (let i = 0; i <= 20; i++) { const r = (R * i) / 20; prof.push(new THREE.Vector2(r, (r * r) / (4 * f))); }
+  const dishMesh = new THREE.Mesh(new THREE.LatheGeometry(prof, 48), new THREE.MeshLambertMaterial({ color: 0xeef1f6, side: THREE.DoubleSide })); dishMesh.rotation.x = -Math.PI / 2; elG.add(dishMesh);   // paraboloid, axis = -Z
+  gcy(elG, 0.03, 0.012, 0.04, 0x8b92a1, [0, 0, 0.02], 12).rotation.x = Math.PI / 2;
+  const rimZ = -(R * R) / (4 * f), pts = [];
+  for (let k = 0; k < 4; k++) { const a = (k * Math.PI) / 2 + Math.PI / 4; pts.push(new THREE.Vector3(R * Math.cos(a), R * Math.sin(a), rimZ), new THREE.Vector3(0, 0, -f)); }
+  elG.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xd5d9e2 })));    // feed struts
+  gcy(elG, 0.012, 0.006, 0.03, 0xffb020, [0, 0, -f], 12).rotation.x = Math.PI / 2;               // feed horn
+  gbx(elG, 0.02, 0.02, 0.03, 0x303644, [0, 0, -f + 0.025]);                                       // LNB
+}
+const dishSt = { az: 0, el: 5 };
+const siteLight = new THREE.PointLight(0xfff1d0, 2.2, 2.5, 1.2); siteLight.position.set(0.05, 0.4, -0.3); gsBase.add(siteLight);   // site floodlight (so the station is visible at night)
 const gsMarker = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringTex('#ffb020'), depthTest: false, transparent: true, sizeAttenuation: false })); gsMarker.scale.set(0.018, 0.018, 1); gsBase.add(gsMarker);
-const gsTag = tagSprite('Ground Station', '#ffb020'); gsBase.add(gsTag);
+const gsTag = tagSprite('Ground Station', '#ffb020'); gsTag.position.y = 0.3; gsBase.add(gsTag);
 function placeGs() {
   const p = gs.lat * D2R, l = gs.lon * D2R, r = ER;
-  const pos = new THREE.Vector3(r * Math.cos(p) * Math.cos(l), r * Math.sin(p), -r * Math.cos(p) * Math.sin(l));
-  gsG.position.copy(pos); gsG.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pos.clone().normalize());
-  gsTag.element = null; gsTag.material.map = tagSprite(`Ground Station · ${gs.name}`, '#ffb020').material.map;
+  const pos = new THREE.Vector3(r * Math.cos(p) * Math.cos(l), r * Math.sin(p), -r * Math.cos(p) * Math.sin(l)), up = pos.clone().normalize();
+  const east = new THREE.Vector3(0, 1, 0).cross(up).normalize(), south = east.clone().cross(up);
+  gsG.position.copy(pos); gsG.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(east, up, south));
+  gsTag.material.map = tagSprite(`Ground Station · ${gs.name}`, '#ffb020').material.map;
 }
 
 // --- lines: orbit path, ground track (Earth-fixed), footprint, link
@@ -177,7 +208,7 @@ function spawnPacket(kind, onArrive) {
 }
 
 // ------------------------------------------------------------ satellite attitude
-const att = { mode: 'NADIR', q: new THREE.Quaternion(), spin: 0, rigWaiting: false };
+const att = { mode: 'NADIR', q: new THREE.Quaternion(), spin: 0, rigWaiting: false, rate: 2, slewQ: new THREE.Quaternion(), qHold: new THREE.Quaternion() };   // rate: deg per SIM-second
 const rig = { mode: null, actual: null, target: null, t: 0 };
 try { const bc = new BroadcastChannel('sat-adcs'); bc.onmessage = (e) => { const d = e.data || {}; rig.mode = d.mode; rig.actual = d.actual; rig.target = d.target; rig.t = performance.now(); }; } catch (e) { /* unsupported */ }
 const _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion();
@@ -185,20 +216,33 @@ function basisQ(z, vel) {
   _z.copy(z).normalize(); _x.copy(vel).addScaledVector(_z, -vel.dot(_z)).normalize(); _y.crossVectors(_z, _x);
   return new THREE.Quaternion().setFromRotationMatrix(_m.makeBasis(_x, _y, _z));
 }
-function updateAttitude(s, sun, dt) {
-  const lvlh = basisQ(s.r, s.v);
-  let qt = lvlh, instant = false;
-  if (att.mode === 'SUN') qt = basisQ(sun, s.v);
-  else if (att.mode === 'SPIN') { att.spin += 20 * D2R * dt; qt = lvlh.clone().multiply(_q.setFromAxisAngle(new THREE.Vector3(0, 0, 1), att.spin)); }
+const TOP = new THREE.Vector3(0, 0, 1);                       // body +Z = "top" face (solar panels / IMU) -> aimed at the Sun
+function updateAttitude(s, sunv, dt) {
+  if (paused) return;
+  const step = att.rate * D2R * dt * warp, lvlh = basisQ(s.r, s.v);
+  let qt = null, instant = false;
+  if (att.mode === 'NADIR') qt = lvlh;
+  else if (att.mode === 'SUN') qt = new THREE.Quaternion().setFromUnitVectors(TOP.clone().applyQuaternion(att.q), sunv).multiply(att.q.clone());
+  else if (att.mode === 'SPIN') { att.spin += 5 * D2R * dt * warp; qt = lvlh.clone().multiply(_q.setFromAxisAngle(TOP, att.spin)); }
+  else if (att.mode === 'SLEW') { qt = att.slewQ; if (att.q.angleTo(qt) < 0.2 * D2R) { att.mode = 'HOLD'; att.qHold.copy(att.q); log('SAT slew complete → HOLD', '#bfe9ff'); } }
+  else if (att.mode === 'HOLD') qt = att.qHold;
   else if (att.mode === 'RIG') {
     const fresh = rig.actual && performance.now() - rig.t < 2500; att.rigWaiting = !fresh;
     if (fresh) { const [r, p, y] = rig.actual; qt = lvlh.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(r * D2R, p * D2R, y * D2R, 'ZYX'))); instant = true; }
-    else qt = null;
   }
-  if (qt) { if (instant) att.q.copy(qt); else att.q.rotateTowards(qt, 45 * D2R * dt); }
+  if (qt) { if (instant) att.q.copy(qt); else att.q.rotateTowards(qt, step); }
+}
+// ---- Sun-pointing planner (ground side): how much must the satellite rotate so that its TOP (+Z) faces the Sun?
+function planSun() {
+  const zb = TOP.clone().applyQuaternion(att.q), sv = sunDir(simMs), ang = Math.acos(clamp(zb.dot(sv), -1, 1)) * R2D;
+  const qd = new THREE.Quaternion().setFromUnitVectors(zb, sv), theta = 2 * Math.acos(clamp(qd.w, -1, 1)) * R2D;
+  const qb = att.q.clone().invert().multiply(qd).multiply(att.q);                 // same rotation expressed in the satellite body frame
+  const e = new THREE.Euler().setFromQuaternion(qb, 'ZYX');
+  return { ang, theta, r: e.x * R2D, p: e.y * R2D, y: e.z * R2D, time: theta / att.rate };
 }
 
 // ------------------------------------------------------------ simulation state & UI
+const prevGs = new THREE.Vector3();
 let simMs = Date.now(), warp = 10, paused = false, camMode = 'earth';
 const link = { vis: false, snrDown: -99, snrUp: -99, rr: 0, doppler: 0, fspl: 0, prx: 0 };
 const stats = { tx: 0, rx: 0, lost: 0, cmdSent: 0, cmdAck: 0, seq: 0 };
@@ -228,21 +272,37 @@ function passInfo() {
 }
 let lastPassCalc = 0, passRows = [];
 
-// uplink command
+// uplink command (ground -> satellite). The planner numbers (SLEW) are computed on the ground and travel inside the command.
+const fmtS = (v) => (v >= 0 ? '+' : '') + v.toFixed(1);
+function cmdPayload() {
+  const cmd = $('cmdSel').value;
+  if (cmd === 'SLEW') return { cmd, r: +$('slR').value || 0, p: +$('slP').value || 0, y: +$('slY').value || 0 };
+  return { cmd };
+}
+const cmdText = (c) => (c.cmd === 'SLEW' ? `SLEW R${fmtS(c.r)}° P${fmtS(c.p)}° Y${fmtS(c.y)}°` : c.cmd);
+function execCommand(c) {
+  if (c.cmd === 'SLEW') { att.slewQ.copy(att.q).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(c.r * D2R, c.p * D2R, c.y * D2R, 'ZYX'))); att.mode = 'SLEW'; }
+  else { att.mode = c.cmd; if (c.cmd === 'SPIN') att.spin = 0; }
+}
 $('btnCmd').onclick = () => {
-  if (!link.vis) { $('cmdStat').textContent = '✖ ไม่มีลิงก์ (ดาวเทียมอยู่ใต้ขอบฟ้า) — รอ AOS แล้วลองใหม่'; $('cmdStat').style.color = '#ff8a8a'; log('CMD refused: no uplink (below horizon)', '#ff8a8a'); return; }
+  const c = cmdPayload();
+  if (!link.vis) { $('cmdStat').textContent = '✖ ไม่มีลิงก์ (ดาวเทียมอยู่ใต้ขอบฟ้า) — รอ AOS'; $('cmdStat').style.color = '#ff8a8a'; log('CMD refused: no uplink (below horizon)', '#ff8a8a'); return; }
   if (cmdInFlight) { $('cmdStat').textContent = 'มีคำสั่งกำลังส่งอยู่'; return; }
-  const cmd = $('cmdSel').value, seq = ++stats.seq; stats.cmdSent++;
+  if (c.cmd === 'RIG' && !(rig.actual && performance.now() - rig.t < 2500)) log('หมายเหตุ: ยังไม่มีข้อมูลจากแท็บ Ground Rig — ดาวเทียมจะรอข้อมูล', '#ffb020');
+  const seq = ++stats.seq, txt = cmdText(c); stats.cmdSent++;
   spawnWave(gsWorld(), 0xffb020, Math.max(link.rangeU * 1.05, 1.2));
-  if (link.snrUp < RF.snrMin) { log(`UPLINK #${seq} ${cmd} lost (SNR ${link.snrUp.toFixed(1)} dB)`, '#ff8a8a'); return; }
-  cmdInFlight = cmd; $('cmdStat').textContent = `ส่ง ${cmd}…`; $('cmdStat').style.color = '';
-  log(`UPLINK #${seq} → ${cmd}`, '#ffb020');
+  if (link.snrUp < RF.snrMin) { log(`UPLINK #${seq} ${txt} lost (SNR ${link.snrUp.toFixed(1)} dB)`, '#ff8a8a'); return; }
+  cmdInFlight = c.cmd; $('cmdStat').textContent = `กำลังส่ง ${txt}…`; $('cmdStat').style.color = '';
+  log(`UPLINK #${seq} → ${txt}`, '#ffb020');
   spawnPacket('up', () => {
-    att.mode = cmd; if (cmd === 'SPIN') att.spin = 0; cmdInFlight = null;
-    log(`SAT executed ${cmd}`, '#bfe9ff'); $('cmdStat').textContent = `✔ ดาวเทียมรับและทำงาน: ${cmd}`;
-    sendDownlink(`CMD-ACK #${seq} ${cmd}`, true);
+    execCommand(c); cmdInFlight = null;
+    log(`SAT executed ${txt}`, '#bfe9ff'); $('cmdStat').textContent = `✔ ดาวเทียมรับและทำงาน: ${txt}`;
+    sendDownlink(`CMD-ACK #${seq} ${txt}`, true);
   });
 };
+$('btnFill').onclick = () => { const p = planSun(); $('slR').value = p.r.toFixed(1); $('slP').value = p.p.toFixed(1); $('slY').value = p.y.toFixed(1); $('cmdSel').value = 'SLEW'; syncCmdUI(); $('cmdStat').textContent = 'ใส่ค่าที่คำนวณแล้ว — แก้เองได้ แล้วกด Uplink'; $('cmdStat').style.color = ''; };
+function syncCmdUI() { $('slewRow').style.display = $('cmdSel').value === 'SLEW' ? '' : 'none'; }
+$('cmdSel').onchange = syncCmdUI; syncCmdUI();
 function gsWorld() { const v = new THREE.Vector3(); gsG.getWorldPosition(v); return v; }
 function sendDownlink(text, isAck) {
   stats.tx++; spawnWave(satG.position, 0x35ff9a, Math.max(link.rangeU * 1.05, 1.2));
@@ -256,6 +316,7 @@ function setCam(m) {
   camMode = m; document.querySelectorAll('#camSeg button').forEach((b) => b.classList.toggle('active', b.dataset.cam === m));
   controls.enabled = m !== 'ground'; camera.up.set(0, 0, 1); camera.fov = m === 'ground' ? 70 : 45; camera.updateProjectionMatrix();
   if (m === 'earth') { camera.position.set(14, -17, 10); controls.target.set(0, 0, 0); }
+  if (m === 'station') { gsG.updateWorldMatrix(true, false); const g = gsWorld(), q = new THREE.Quaternion().setFromRotationMatrix(gsG.matrixWorld); camera.position.copy(g).add(new THREE.Vector3(-0.95, 0.62, -1.15).applyQuaternion(q)); controls.target.copy(g).add(new THREE.Vector3(0, 0.12, 0).applyQuaternion(q)); prevGs.copy(g); }
   if (m === 'follow') { const s = satState(simMs); const r = s.r.clone().normalize().multiplyScalar(UKM); camera.position.copy(satG.position).add(new THREE.Vector3().copy(r).multiplyScalar(0.0006)).add(new THREE.Vector3(1.5, -2.1, 1.1)); controls.target.copy(satG.position); }
   controls.update();
 }
@@ -283,17 +344,20 @@ function frame(now) {
 
   const L = look(simMs), s = L.s, sun = sunDir(simMs);
   earthSpin.rotation.z = gmst(simMs); sunU.value.copy(sun); sunLight.position.copy(sun).multiplyScalar(50);
+  sunCore.position.copy(sun).multiplyScalar(250); sunGlow.position.copy(sunCore.position);
   const prevSat = satG.position.clone();
   satG.position.copy(s.r).multiplyScalar(1 / UKM);
   const eclipse = (() => { const p = s.r.dot(sun); return p < 0 && s.r.clone().addScaledVector(sun, -p).length() < RE; })();
   sunLight.intensity = eclipse ? 0.12 : 1.8;
   updateAttitude(s, sun, dt); satBody.quaternion.copy(att.q);
-  satModel.scale.setScalar(camMode === 'ground' ? Math.min(o.scale, 0.6) : o.scale);
-  const gsW = gsWorld(), gsScale = 0.9 + o.scale * 0.5; gsBase.scale.setScalar(gsScale); gsBase.visible = camMode !== 'ground';
+  sunLine.geometry.setFromPoints([satG.position.clone(), satG.position.clone().addScaledVector(sun, 1.5)]); sunLine.computeLineDistances();
+  satModel.scale.setScalar(camMode === 'ground' || camMode === 'station' ? Math.min(o.scale, 0.6) : o.scale);
+  const gsW = gsWorld(), gsScale = 0.5 + o.scale * 0.25; gsBase.scale.setScalar(gsScale); gsBase.visible = camMode !== 'ground';
 
   // dish tracking
-  const toSat = satG.position.clone().sub(gsW).normalize(), inv = new THREE.Quaternion().setFromRotationMatrix(gsG.matrixWorld).invert();
-  const loc = toSat.applyQuaternion(inv); if (L.el < 0) loc.set(1, 0.05, 0); dishPivot.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), loc.normalize());
+  { const tAz = L.az, tEl = clamp(L.el, 3, 90), r = 60 * dt, da = ((tAz - dishSt.az + 540) % 360) - 180;   // mount slews like a real AZ/EL pedestal
+    dishSt.az = (dishSt.az + clamp(da, -r, r) + 360) % 360; dishSt.el += clamp(tEl - dishSt.el, -r, r);
+    azG.rotation.y = -dishSt.az * D2R; elG.rotation.x = dishSt.el * D2R; }
 
   // link
   const vis = L.el >= gs.mask, lb = linkBudget(L.range);
@@ -315,7 +379,7 @@ function frame(now) {
   satTag.position.set(0, 0, 0).add(new THREE.Vector3(0, 0, 0)); satTag.center.set(0.5, -1.4); gsTag.center.set(0.5, -1.8);
 
   // telemetry transmit (every 1.6 s wall)
-  if (!paused && now - lastTlm > 1600) { lastTlm = now; const ang = att.mode === 'RIG' && rig.actual ? ` rig=${rig.mode}` : ''; sendDownlink(`TLM #${stats.tx + 1} mode=${att.mode}${ang} alt=${orb.alt}km ${eclipse ? 'ECLIPSE' : 'SUN'}`, false); }
+  if (!paused && now - lastTlm > 1600) { lastTlm = now; const ang = att.mode === 'RIG' && rig.actual ? ` rig=${rig.mode}` : ''; sendDownlink(`TLM #${stats.tx + 1} mode=${att.mode}${ang} sunAng=${planSun().ang.toFixed(1)}° ${eclipse ? 'ECLIPSE' : 'SUNLIT'}`, false); }
   // continuous carrier waves while linked
   if (o.waves && vis && !paused && now - lastWave > 900) { lastWave = now; }
 
@@ -338,6 +402,7 @@ function frame(now) {
   if (now - lastPassCalc > 2500) { lastPassCalc = now; passRows = passInfo(); rows('passOut', passRows); }
 
   // camera
+  if (camMode === 'station') { camera.position.add(gsW.clone().sub(prevGs)); controls.target.add(gsW.clone().sub(prevGs)); prevGs.copy(gsW); }
   if (camMode === 'follow') { camera.position.add(satG.position.clone().sub(prevSat)); controls.target.copy(satG.position); }
   if (camMode === 'ground') { camera.up.copy(L.up); camera.position.copy(gsW).addScaledVector(L.up, 0.003); camera.lookAt(L.el > -2 ? satG.position : camera.position.clone().add(L.up)); }
   atmo.visible = camMode !== 'ground';
@@ -357,12 +422,15 @@ function hud(L, s, eclipse, sun) {
   $('linkPill').className = 'pill ' + (link.vis ? 'ok' : 'off'); $('linkPill').textContent = link.vis ? 'AOS · LINK UP' : 'LOS · NO LINK';
   $('sunPill').className = 'pill ' + (eclipse ? 'warn' : 'ok'); $('sunPill').textContent = eclipse ? 'ECLIPSE' : 'SUNLIT';
   $('linkNote').textContent = link.vis ? '' : 'อยู่ใต้ขอบฟ้า';
-  rows('linkOut', [['Azimuth', `${L.az.toFixed(1)}°`], ['Elevation', `${L.el.toFixed(1)}°`], ['Range', `${L.range.toFixed(0)} km`], ['Range rate', `${link.rr.toFixed(2)} km/s`],
+  rows('linkOut', [['Dish Az / El (จริง)', `${dishSt.az.toFixed(0)}° / ${dishSt.el.toFixed(0)}°`], ['Azimuth', `${L.az.toFixed(1)}°`], ['Elevation', `${L.el.toFixed(1)}°`], ['Range', `${L.range.toFixed(0)} km`], ['Range rate', `${link.rr.toFixed(2)} km/s`],
     ['Doppler @437 MHz', `${(link.doppler / 1000).toFixed(2)} kHz`], ['FSPL', `${link.fspl.toFixed(1)} dB`], ['RX power (down)', `${link.prx.toFixed(1)} dBm`],
     ['Margin (down)', `${(link.snrDown - RF.snrMin).toFixed(1)} dB`], ['Margin (up)', `${(link.snrUp - RF.snrMin).toFixed(1)} dB`]]);
   const snr = link.vis ? link.snrDown : 0; $('snrBar').style.width = `${clamp(snr / 40, 0, 1) * 100}%`; $('snrTxt').textContent = link.vis ? `SNR ${snr.toFixed(1)} dB (ต้อง ≥ ${RF.snrMin})` : 'SNR -- (no link)';
   const src = att.mode === 'RIG' ? (att.rigWaiting ? 'RIG: รอข้อมูลจากแท็บ Ground Rig…' : `RIG · ${rig.mode === 'HW' ? 'HARDWARE (IMU จริง)' : 'SIMULATION'}`) : `ออนบอร์ด (จำลอง)`;
-  rows('attOut', [['Mode', pill(att.mode, 'ok')], ['แหล่งท่าทาง', src], ['Rig R/P/Y', rig.actual && performance.now() - rig.t < 2500 ? rig.actual.map((v) => v.toFixed(0) + '°').join(' / ') : '--']]);
+  const pl = planSun(), mm = (sec) => `${Math.floor(sec / 60)} นาที ${Math.round(sec % 60)} วิ`;
+  rows('attOut', [['โหมดท่าทาง', pill(att.mode, 'ok')], ['แหล่งข้อมูล', src]]);
+  rows('planOut', [['ด้านบน ↔ ☀ ห่างกัน', pl.ang < 1 ? pill(`${pl.ang.toFixed(1)}° ชี้ตรงแล้ว`, 'ok') : `<b>${pl.ang.toFixed(1)}°</b>`], ['ต้องหมุนรวม', `${pl.theta.toFixed(1)}°`],
+    ['Roll / Pitch / Yaw', `${fmtS(pl.r)} / ${fmtS(pl.p)} / ${fmtS(pl.y)}°`], ['ใช้เวลา @ ' + att.rate + '°/s', pl.theta < 0.5 ? '-' : mm(pl.time)]]);
   $('cnt').textContent = `Telemetry TX ${stats.tx} · RX ${stats.rx} · lost ${stats.lost} · Cmd sent ${stats.cmdSent} · ACK ${stats.cmdAck}`;
   $('badge').textContent = `ORBIT SIM · ${warp}× · ${link.vis ? 'LINK UP' : 'no link'}`; $('badge').style.color = link.vis ? '#2ee6a0' : '#7fd6ff';
   $('readout').textContent = `ALT ${orb.alt} km · INC ${orb.inc}° · T ${(T / 60).toFixed(1)} min\nAZ ${L.az.toFixed(0)}° EL ${L.el.toFixed(1)}° RNG ${L.range.toFixed(0)} km`;
@@ -372,4 +440,4 @@ placeGs(); rebuildOrbitLine(); setCam('earth');
 const p0 = findPass(simMs); if (p0 && !p0.inProgress) simMs = p0.aos - 60000;
 log('Orbit simulation เริ่มต้น · ข้ามไปก่อน pass แรกของ ' + gs.name, '#bfe9ff');
 requestAnimationFrame(frame);
-window.__orbit = { orb, gs, look, satState, period, findPass, att, link, stats, get simMs() { return simMs; }, set simMs(v) { simMs = v; }, setCam, linkBudget };
+window.__orbit = { planSun, execCommand, dishSt, orb, gs, look, satState, period, findPass, att, link, stats, get simMs() { return simMs; }, set simMs(v) { simMs = v; }, setCam, linkBudget };

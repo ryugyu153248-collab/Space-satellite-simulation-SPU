@@ -15,16 +15,16 @@
 </head>
 <body>
 <header id="topbar">
-  <div class="title">SAT-ADCS · GROUND CONTROL <span class="tag">WEB</span></div>
-  <div class="seg">
-    <button id="btnSim" class="mode active">SIMULATION · จำลอง</button>
-    <button id="btnHw" class="mode">HARDWARE · ฮาร์ดแวร์</button>
+  <div class="brand"><b>SAT-ADCS</b><span>Ground Control</span></div>
+  <nav class="navtabs"><a class="active" href="./">🎛 Ground Rig</a><a href="orbit.html" title="จำลองดาวเทียมโคจรรอบโลก + ลิงก์วิทยุกับ Ground Station">🌍 Orbit</a></nav>
+  <div class="seg" id="modeSeg">
+    <button id="btnSim" class="mode active">Simulation<small>จำลอง</small></button>
+    <button id="btnHw" class="mode">Hardware<small>ของจริง</small></button>
   </div>
   <div id="modeNote" class="modeNote"></div>
   <div class="grow"></div>
   <span id="ver" class="verpill" title="เวอร์ชัน/จำนวนรอบการพัฒนา (อัปเดตอัตโนมัติทุกครั้งที่ deploy)">v…</span>
-  <a class="navlink" href="orbit.html" title="จำลองดาวเทียมโคจรรอบโลก + ลิงก์วิทยุกับ Ground Station">🌍 Orbit · โคจรจริง</a>
-  <button id="btnEstop" class="estop">⛔ EMERGENCY STOP (Esc)</button>
+  <button id="btnEstop" class="estop" title="ตัดสัญญาณ Servo ทันที (คีย์ลัด Esc)">⛔ E-STOP</button>
 </header>
 
 <div id="serialWarn" class="banner warn" hidden>
@@ -35,26 +35,43 @@
 <main>
   <section class="col left">
     <div class="card">
-      <h3>3-Axis Attitude Control · ควบคุมการหมุน</h3>
+      <h3>Attitude Control <small>ควบคุมการหมุน 3 แกน</small></h3>
       <div id="blockBanner" class="banner warn" hidden></div>
       <div id="axes"></div>
       <div class="row gap">
-        <label class="chk"><input type="checkbox" id="auto" checked> Auto-apply (สั่งทันที)</label>
+        <label class="chk"><input type="checkbox" id="auto" checked> สั่งทันที (auto)</label>
         <label class="grow ta-right">Step <input type="number" id="step" value="5" min="0.5" max="45" step="0.5" class="num"></label>
       </div>
       <div class="row gap">
-        <button id="btnApply" class="primary" disabled>APPLY ALL · พร้อมกัน</button>
-        <button id="btnHome">HOME ALL · กลับ 0°</button>
+        <button id="btnApply" class="primary" disabled>Apply all</button>
+        <button id="btnHome">Home · 0°</button>
       </div>
     </div>
 
+    <div class="card" id="sunCard">
+      <h3>Sun <small>ดวงอาทิตย์จำลอง · หมุนด้านบนไปหา ☀</small></h3>
+      <div class="presets">
+        <button data-sun="0" title="Azimuth 0° · Elevation 60°">A · สูง</button>
+        <button data-sun="1" title="Azimuth 45° · Elevation 40°">B · เฉียง</button>
+        <button data-sun="2" title="Azimuth −60° · Elevation 25°">C · ต่ำ</button>
+      </div>
+      <div class="sunSl"><span>Azimuth</span><input type="range" id="sunAz" min="-180" max="180" step="1" value="0"><b id="sunAzV">0°</b></div>
+      <div class="sunSl"><span>Elevation</span><input type="range" id="sunEl" min="5" max="90" step="1" value="60"><b id="sunElV">60°</b></div>
+      <table class="sens kv">
+        <tr><td>ต้องหมุน R / P / Y</td><td id="sunNeed">--</td></tr>
+        <tr><td>ด้านบนห่างจาก ☀</td><td id="sunErr">--</td></tr>
+      </table>
+      <button id="btnAim" class="primary full">☀ หมุนด้านบนไปหาดวงอาทิตย์</button>
+      <div id="sunNote" class="dim small"></div>
+    </div>
+
     <div class="card">
-      <h3>Hardware Connection · เชื่อมต่อ ESP32</h3>
+      <h3>Connection <small>เชื่อมต่อ ESP32</small></h3>
       <div class="row gap">
         <label>Baud
           <select id="baud"><option>9600</option><option>57600</option><option selected>115200</option><option>230400</option><option>460800</option><option>921600</option></select>
         </label>
-        <button id="btnConnect" class="primary grow">CONNECT · เลือก COM Port</button>
+        <button id="btnConnect" class="primary grow">Connect · เลือกพอร์ต</button>
       </div>
       <div class="row"><span id="led" class="led"></span><b id="connState">Disconnected</b></div>
       <div id="devInfo" class="dim">Device: -</div>
@@ -63,13 +80,13 @@
       <div class="row gap">
         <button id="btnArm">ARM SERVOS</button><button id="btnDisarm">DISARM</button>
       </div>
-      <button id="btnServoCal" class="full">Servo Calibration… · ตั้งค่า/Calibrate Servo</button>
+      <button id="btnServoCal" class="full">Servo Calibration…</button>
       <div class="row gap">
         <button id="calGyro" title="วางบอร์ดนิ่ง ~4 วินาที">Cal Gyro</button>
         <button id="calMag" title="หมุนบอร์ดรูปเลข 8 นาน 20 วินาที">Cal Mag</button>
         <button id="calZero" title="ตั้งทิศปัจจุบันเป็น Yaw = 0">Set Zero</button>
       </div>
-      <div class="dim small">Wireless NRF24L01 (ESP32 #2): ยังไม่รองรับ / reserved for future</div>
+      <div class="dim small">NRF24L01 / ESP32 #2: ยังไม่รองรับ (reserved)</div>
     </div>
   </section>
 
@@ -78,15 +95,15 @@
       <canvas id="view3d"></canvas>
       <div id="badge" class="badge">SIMULATION</div>
       <div id="readout" class="readout"></div>
-      <div class="viewHint">ลากเมาส์ = หมุนกล้อง · ล้อเมาส์ = ซูม · ● ทึบ = Actual · ◌ ฟ้า = Target</div>
+      <div class="viewHint">ลาก = หมุนกล้อง · ล้อ = ซูม · ทึบ = Actual · กรอบฟ้า = Target · ☀ = ดวงอาทิตย์จำลอง</div>
       <button id="btnResetView" class="small viewReset">Reset view</button>
       <button id="btnFs" class="small viewFs">⛶ เต็มจอ</button>
     </div>
     <div class="row gap viewOpts">
-      <span class="dim">มุมมอง / View:</span>
-      <label class="chk"><input type="checkbox" id="optLabels" checked> ชื่ออุปกรณ์ (labels)</label>
+      <span class="dim">แสดง</span>
+      <label class="chk"><input type="checkbox" id="optLabels" checked> ชื่ออุปกรณ์</label>
       <label class="chk"><input type="checkbox" id="optRings" checked> วงแหวน Gimbal</label>
-      <label class="chk"><input type="checkbox" id="optGhost" checked> Target (กรอบฟ้า)</label>
+      <label class="chk"><input type="checkbox" id="optGhost" checked> กรอบ Target</label>
     </div>
     <div class="card tabsCard">
       <div class="tabs"><button class="tab active" data-tab="graphs">Telemetry Graphs</button><button class="tab" data-tab="console">Serial Console</button></div>
@@ -105,7 +122,7 @@
 
   <section class="col right">
     <div class="card">
-      <h3>Sensor Monitor · MPU9250</h3>
+      <h3>Sensors <small>MPU9250</small></h3>
       <div id="sensNote" class="dim"></div>
       <table class="sens">
         <tr><th></th><th>X</th><th>Y</th><th>Z</th></tr>
@@ -118,12 +135,12 @@
     </div>
 
     <div class="card">
-      <h3>Hardware · อุปกรณ์ที่ใช้</h3>
+      <h3>Devices <small>อุปกรณ์ที่ใช้</small></h3>
       <table class="sens hw" id="hwTable"></table>
     </div>
 
     <div class="card">
-      <h3>Mission Control · ภารกิจหมุนอัตโนมัติ</h3>
+      <h3>Mission <small>ภารกิจหมุนอัตโนมัติ</small></h3>
       <table class="sens">
         <tr><th>Axis</th><th>Start °</th><th>End °</th></tr>
         <tr><td>Roll (X)</td><td><input class="num" id="s0" type="number" value="-30"></td><td><input class="num" id="e0" type="number" value="30"></td></tr>
@@ -134,7 +151,7 @@
         <label>Repeat <input class="num" id="mRep" type="number" value="1" min="1" max="50"></label></div>
       <div class="row gap"><button id="mX">Rotate X</button><button id="mY">Rotate Y</button><button id="mZ">Rotate Z</button></div>
       <div class="row gap"><button id="mFull" class="primary">Full 3-Axis</button><button id="mHome">Return Home</button></div>
-      <button id="mStop" class="danger full">STOP ALL MOTORS · หยุดมอเตอร์ทั้งหมด</button>
+      <button id="mStop" class="danger full">Stop all motors · หยุดทั้งหมด</button>
       <div id="mProg" class="dim">Mission: idle</div>
       <div class="row gap"><button id="btnRec">● Record CSV</button><button id="btnDl" disabled>Download CSV</button></div>
       <div id="recInfo" class="dim">CSV: not recording</div>
@@ -144,7 +161,7 @@
 
 <dialog id="calDlg">
   <form method="dialog">
-    <h3>Servo Calibration · ตั้งค่า Servo</h3>
+    <h3>Servo Calibration <small>ตั้งค่า Servo</small></h3>
     <div class="banner warn small">
       1) ใช้ไฟเลี้ยง Servo ภายนอก 5–6 V (GND ร่วมกับ ESP32) และถอดโหลดอันตรายก่อนทดสอบ ·
       2) หา Offset (มุม Servo ที่กลไกอยู่ตรงกลาง) ด้วย Test slider · 3) กลับทิศด้วย Direction = −1 ·

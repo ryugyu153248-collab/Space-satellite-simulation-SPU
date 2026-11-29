@@ -11,3 +11,6 @@ table.kv td:first-child{color:var(--dim)}
 @media(max-width:1100px){.orbitMain{grid-template-columns:1fr}}
 #cmdSel{min-width:0;flex:1 1 0;width:0}
 .col{min-width:0}
+.simpill{font:700 11px 'Segoe UI',sans-serif;color:#7fd6ff;border:1px solid #1d5a80;background:#08233a;border-radius:12px;padding:3px 10px;letter-spacing:1px}
+.slew{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.slew label{display:flex;align-items:center;gap:4px;color:var(--dim)}.slew input{width:62px}
+#cmdSel{min-width:0}

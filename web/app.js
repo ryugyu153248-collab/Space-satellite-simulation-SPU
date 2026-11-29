@@ -7,7 +7,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const $ = (id) => document.getElementById(id);
 fetch('version.json', { cache: 'no-store' }).then((r) => r.json()).then((v) => { const e = document.getElementById('ver'); e.textContent = `v${v.version} · รอบที่ ${v.build} · ${String(v.sha || '').slice(0, 7)}`; e.title = `${v.message || ''}\nbuild ${v.date || ''}`; }).catch(() => { document.getElementById('ver').textContent = 'v?'; });
 const AXN = ['roll', 'pitch', 'yaw'];
-const AXT = ['ROLL (X-Axis)', 'PITCH (Y-Axis)', 'YAW (Z-Axis)'];
+const AXT = ['ROLL · X', 'PITCH · Y', 'YAW · Z'];
 const AXC = ['#ff5f5f', '#4be07a', '#5b95ff'];
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const fmt = (v, d = 1) => (v >= 0 ? '+' : '') + v.toFixed(d);
@@ -208,7 +208,7 @@ function syncModeButtons() {
   $('btnSim').classList.toggle('active', S.mode === 'SIM');
   $('btnHw').classList.toggle('active', S.mode === 'HW');
   const n = $('modeNote');
-  n.textContent = S.mode === 'SIM' ? '● SIMULATION — ข้อมูลทั้งหมดเป็นค่าจำลอง' : '● HARDWARE — ข้อมูลจากเซนเซอร์จริง';
+  n.textContent = S.mode === 'SIM' ? '● ข้อมูลทั้งหมดเป็นค่าจำลอง' : '● ข้อมูลจากเซนเซอร์จริง';
   n.style.color = S.mode === 'SIM' ? '#7fd6ff' : '#2ee6a0';
 }
 // simulation physics (same profile as firmware)
@@ -250,7 +250,7 @@ function onAck(m) { if (m.cmd === 'SET_CONFIG') $('calStatus').textContent = m.o
 function onLinkState(st, msg) {
   $('led').className = 'led ' + ({ DISCONNECTED: '', CONNECTING: 'busy', CONNECTED: 'ok' }[st]);
   $('connState').textContent = { DISCONNECTED: 'Disconnected', CONNECTING: 'Connecting…', CONNECTED: 'Connected' }[st];
-  $('btnConnect').textContent = st === 'DISCONNECTED' ? 'CONNECT · เลือก COM Port' : 'DISCONNECT · ตัดการเชื่อมต่อ';
+  $('btnConnect').textContent = st === 'DISCONNECTED' ? 'Connect · เลือกพอร์ต' : 'Disconnect · ตัดการเชื่อมต่อ';
   $('btnConnect').className = (st === 'DISCONNECTED' ? 'primary' : 'danger') + ' grow';
   if (st === 'CONNECTED') $('devInfo').textContent = `Device: ${link.device.device || 'ESP32'} · fw ${link.device.fw || '?'}`;
   if (st === 'DISCONNECTED') { $('devInfo').textContent = 'Device: -'; S.hw = null; S.cfg = null; S.limHw = [[-90, 90], [-90, 90], [-90, 90]]; buildAxisRanges(); }
@@ -383,14 +383,14 @@ function refreshUI() {
   const a = actual(), tag = S.mode === 'SIM' ? 'SIM' : 'IMU';
   axisUI.forEach((u, i) => {
     if (S.pending[i] == null && document.activeElement !== u.nm) { u.sl.value = S.target[i]; u.nm.value = +S.target[i].toFixed(1); }
-    u.t.textContent = `Target: ${fmt(S.target[i])}°`;
-    u.a.textContent = a ? `Actual(${tag}): ${fmt(a[i])}°` : `Actual(${tag}): --`;
+    u.t.textContent = `Target ${fmt(S.target[i])}°`;
+    u.a.textContent = a ? `Actual ${fmt(a[i])}°` : 'Actual --'; u.a.title = `Actual มาจาก ${tag === 'SIM' ? 'การจำลอง' : 'IMU จริง'}`;
     u.a.style.color = tag === 'IMU' ? '#2ee6a0' : '#7fd6ff';
   });
   // sensors
   const h = S.hw, ids = ['acc', 'gyr', 'mag'];
   if (S.mode !== 'HW' || !h) {
-    $('sensNote').textContent = S.mode !== 'HW' ? 'Simulation mode: ไม่มีข้อมูลเซนเซอร์จริง (no sensor data in simulation)' : 'Hardware mode: รอข้อมูลจากบอร์ด / waiting for telemetry…';
+    $('sensNote').textContent = S.mode !== 'HW' ? 'Simulation: ไม่มีข้อมูลเซนเซอร์จริง' : 'Hardware: รอข้อมูลจากบอร์ด…';
     ids.forEach((k) => [0, 1, 2].forEach((j) => ($(k + j).textContent = '--'))); [0, 1, 2].forEach((j) => ($('ang' + j).textContent = '--')); $('flags').innerHTML = '';
   } else {
     $('sensNote').textContent = '';
@@ -403,6 +403,7 @@ function refreshUI() {
   $('btnArm').textContent = h && h.armed ? 'ARMED ✔' : 'ARM SERVOS';
   if (link.connected) { const age = (performance.now() - link.lastRx) / 1000, s = link.stats; $('linkStats').textContent = `Last RX ${age.toFixed(1)}s · RX ${s.rx} · TX ${s.tx} · bad ${s.bad} · timeout ${s.timeouts}`; $('led').className = 'led ' + (age < 1.5 ? 'ok' : age < 3 ? 'warn' : 'bad'); } else $('linkStats').textContent = '';
   refreshHw();
+  refreshSunUI();
   // badge
   const b = $('badge');
   if (S.mode === 'SIM') { b.textContent = 'SIMULATION · simulated attitude'; b.style.color = '#7fd6ff'; }
@@ -439,9 +440,9 @@ const hwLabels = [];
 function tag(parent, text, pos, color = '#bfe9ff') {
   const c = document.createElement('canvas'); c.width = 640; c.height = 72; const g = c.getContext('2d');
   g.fillStyle = 'rgba(5,12,24,.8)'; g.fillRect(0, 8, 640, 56); g.strokeStyle = color; g.lineWidth = 2; g.strokeRect(1, 9, 638, 54);
-  g.font = 'bold 27px sans-serif'; g.fillStyle = color; g.textAlign = 'center'; g.fillText(text, 320, 45);
+  g.font = 'bold 30px sans-serif'; g.fillStyle = color; g.textAlign = 'center'; g.fillText(text, 320, 46);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true }));
-  s.scale.set(3.2, 0.36, 1); s.position.set(...pos); s.renderOrder = 10; parent.add(s); hwLabels.push(s); return s;
+  s.scale.set(2.3, 0.26, 1); s.position.set(...pos); s.renderOrder = 10; parent.add(s); hwLabels.push(s); return s;
 }
 function servo(parent, pos, rot) {          // MG996R, output shaft along local +z, horn offset +0.4 in local x
   const g = new THREE.Group(); g.position.set(...pos); g.rotation.set(...rot);
@@ -459,23 +460,23 @@ const rollG = new THREE.Group(); pitchG.add(rollG);
 // --- static: base plate, yaw servo (Servo 3), breadboard + ESP32 #1, battery pack, ESP32 #2 + NRF24
 bx(rig, 9.2, 6.6, 0.2, 0x2a3042, [0, 0, -3.3], 0x4a5578, 0.7);
 servo(rig, [-0.4, 0, -2.8], [0, 0, 0]);                                    // yaw servo, shaft up
-tag(rig, 'Servo 3 · YAW · MG996R (GPIO27)', [0, -1.6, -2.7], '#ffb020');
+tag(rig, 'Servo 3 · Yaw', [0, -1.6, -2.7], '#ffb020');
 bx(rig, 1.3, 2.8, 0.25, 0xe9e9ee, [-3.5, 0, -3.075], 0x8890a8);            // breadboard
 for (let k = 0; k < 6; k++) bx(rig, 0.05, 0.05, 0.02, [0xff4040, 0x40a0ff, 0xffd24a, 0x40e65a, 0xff9a1f, 0xaaaaaa][k], [-3.2 - k * 0.1, -0.9 + k * 0.35, -2.94], 0x000000, 0);
 bx(rig, 0.8, 1.9, 0.07, 0x1c2230, [-3.5, 0.3, -2.9], 0x2a7a9a);             // ESP32 DevKit V1
 bx(rig, 0.45, 0.55, 0.05, 0xb5b8c2, [-3.5, 0.05, -2.84], 0x000000, 0.3);   // ESP32 module shield
 bx(rig, 0.3, 0.3, 0.12, 0xc9ccd4, [-3.5, -0.75, -2.84], 0x000000, 0.3);    // micro-USB
 rig.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([[-3.5, -0.9, -2.85], [-3.5, -2.4, -3.1], [-3.5, -3.3, -3.1]].map((p) => new THREE.Vector3(...p))), new THREE.LineBasicMaterial({ color: 0x9aa7b5 })));
-tag(rig, 'ESP32 #1 (main) · USB → PC', [-3.5, 1.9, -2.2], '#2ee6a0');
+tag(rig, 'ESP32 #1 · USB → PC', [-3.5, 1.9, -2.2], '#2ee6a0');
 tag(rig, 'Breadboard', [-3.5, -1.9, -2.55], '#9fb8d0');
 bx(rig, 1.7, 2.5, 0.35, 0x353b50, [3.3, 1.0, -3.0], 0x5a6590);               // battery holder
 cy(rig, 0.34, 2.2, 0x3a3f52, [2.95, 1.0, -2.78], 'y'); cy(rig, 0.34, 2.2, 0x3a3f52, [3.65, 1.0, -2.78], 'y');   // 2 cells
 bx(rig, 0.3, 0.2, 0.12, 0xd02020, [3.3, 2.0, -2.8]);                        // power switch
-tag(rig, 'Servo power: battery / ext. 5–6 V', [3.3, 1.0, -2.2], '#ff7a7a');
+tag(rig, 'ไฟ Servo (แบตเตอรี่)', [3.3, 1.0, -2.2], '#ff7a7a');
 bx(rig, 0.6, 1.3, 0.07, 0x1c2230, [3.4, -2.3, -3.1], 0x2a7a9a);              // ESP32 #2
 bx(rig, 0.4, 0.7, 0.06, 0x2a6a3a, [3.9, -1.5, -3.08]);                       // NRF24L01+PA+LNA
 cy(rig, 0.05, 1.3, 0x303038, [4.2, -1.3, -2.5], 'z');                        // antenna
-tag(rig, 'ESP32 #2 + NRF24L01 (reserved)', [3.4, -2.3, -2.5], '#9fb8d0');
+tag(rig, 'ESP32 #2 + NRF24 (สำรอง)', [3.4, -2.3, -2.5], '#9fb8d0');
 
 // --- yawG: U-frame + pitch servos (Servo 2)
 bx(yawG, 1.6, 5.6, 0.15, 0x3a4260, [0, 0, -2.3], 0x6a76a8, 0.7);
@@ -484,21 +485,22 @@ bx(yawG, 1.6, 0.12, 2.9, 0x3a4260, [0, -2.6, -0.85], 0x6a76a8, 0.7);
 cy(yawG, 0.22, 0.18, 0xe6e6ee, [0, 0, -2.37], 'z');                           // yaw horn
 servo(yawG, [-0.4, 1.98, 0], [Math.PI / 2, 0, 0]);
 servo(yawG, [-0.4, -1.98, 0], [-Math.PI / 2, 0, 0]);
-tag(yawG, 'Servo 2 · PITCH · MG996R (GPIO26)', [0, 3.0, 0.9], '#ffb020');
+tag(yawG, 'Servo 2 · Pitch', [0, 3.0, 0.9], '#ffb020');
 
 // --- pitchG: bracket around the cube + roll servo (Servo 1)
 bx(pitchG, 3.34, 0.08, 2.0, 0x48507a, [-0.63, 1.3, 0], 0x6a76a8, 0.7);
 bx(pitchG, 3.34, 0.08, 2.0, 0x48507a, [-0.63, -1.3, 0], 0x6a76a8, 0.7);
 bx(pitchG, 0.08, 2.68, 2.0, 0x48507a, [-2.3, 0, 0], 0x6a76a8, 0.7);
 servo(pitchG, [-1.655, 0, 0.4], [0, Math.PI / 2, 0]);
-tag(pitchG, 'Servo 1 · ROLL · MG996R (GPIO25)', [-2.6, 0, 1.55], '#ffb020');
+tag(pitchG, 'Servo 1 · Roll', [-2.6, 0, 1.55], '#ffb020');
 
 // --- rollG: CubeSat 1U, antenna, MPU9250
 bx(rollG, 2, 2, 2, 0xf2b830, [0, 0, 0]);
+bx(rollG, 1.9, 1.9, 0.02, 0xffe066, [0, 0, 1.01], 0x000000, 0);          // highlighted TOP face (the face that is aimed at the Sun)
 bx(rollG, 0.7, 0.7, 0.08, 0x1a3aa0, [0, 0, 1.04], 0x66ccff, 0.8);             // MPU9250 breakout
 bx(rollG, 0.22, 0.22, 0.05, 0x111118, [0, 0, 1.1]);
 cy(rollG, 0.04, 1.3, 0xd8d8e6, [0.6, 0.5, 1.65], 'z');                        // antenna
-tag(rollG, 'MPU9250 (IMU) on CubeSat', [0, 0, 2.6], '#2ee6a0');
+tag(rollG, 'MPU9250 · ด้านบนสุด (TOP)', [0, 0, 2.6], '#2ee6a0');
 const axCol = [0xff4040, 0x40e65a, 0x4d8cff], axName = ['X Roll', 'Y Pitch', 'Z Yaw'], axVec = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 function label(text, color) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.font = 'bold 34px sans-serif'; g.fillStyle = color; g.textAlign = 'center'; g.fillText(text, 128, 44);
@@ -525,6 +527,52 @@ ghost.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2
 ghost.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([[0, 0, 0], [3.4, 0, 0], [0, 0, 0], [0, 3.4, 0], [0, 0, 0], [0, 0, 3.4]].map((p) => new THREE.Vector3(...p))), new THREE.LineBasicMaterial({ color: 0x19d3ff, transparent: true, opacity: 0.5 })));
 scene.add(ghost);
 const D2R = Math.PI / 180;
+const R2D = 180 / Math.PI;
+// ---------------------------------------------------------------- simulated Sun + "aim the top face at the Sun" helper
+const SUN_PRESETS = [{ az: 0, el: 60 }, { az: 45, el: 40 }, { az: -60, el: 25 }];
+const sun = { az: 0, el: 60 };
+const sunG = new THREE.Group(); scene.add(sunG);
+(function buildSun() {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+  gr.addColorStop(0, 'rgba(255,240,170,1)'); gr.addColorStop(0.25, 'rgba(255,200,60,.55)'); gr.addColorStop(1, 'rgba(255,160,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); glow.scale.set(2.6, 2.6, 1);
+  sunG.add(new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffd34d })), glow);
+  tag(sunG, '☀ Sun (จำลอง)', [0, 0, -0.7], '#ffd34d');
+})();
+const sunRay = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(1, 0, 0)]), new THREE.LineDashedMaterial({ color: 0xffd34d, dashSize: 0.3, gapSize: 0.2, transparent: true, opacity: 0.7 }));
+scene.add(sunRay);
+const sunVec = () => { const e = sun.el * D2R, z = sun.az * D2R; return new THREE.Vector3(Math.cos(e) * Math.cos(z), Math.cos(e) * Math.sin(z), Math.sin(e)); };
+function updateSunScene() {
+  const v = sunVec();
+  sunG.position.copy(v).multiplyScalar(7.6); dl.position.copy(v).multiplyScalar(12);
+  sunRay.geometry.setFromPoints([sunG.position.clone(), new THREE.Vector3(0, 0, 0)]); sunRay.computeLineDistances();
+}
+// top face = +Z of the CubeSat.  R = Rz(yaw) Ry(pitch) Rx(roll):  roll 0, pitch = 90-el, yaw = az  (or the mirrored solution if a limit is exceeded)
+function aimAngles(az, el) {
+  const lim = limits(), p = 90 - el, az2 = az > 0 ? az - 180 : az + 180;
+  const cands = [[0, p, az], [0, -p, az2]];
+  const ok = (c) => c.every((v, i) => v >= lim[i][0] - 1e-6 && v <= lim[i][1] + 1e-6);
+  const good = cands.filter(ok).sort((x, y) => Math.abs(x[2]) - Math.abs(y[2]));
+  return good.length ? { a: good[0], exact: true } : { a: cands[0].map((v, i) => clamp(v, ...lim[i])), exact: false };
+}
+function sunError() {
+  const a = actual(); if (!a) return null;
+  const top = new THREE.Vector3(0, 0, 1).applyEuler(new THREE.Euler(a[0] * D2R, a[1] * D2R, a[2] * D2R, 'ZYX'));
+  return Math.acos(clamp(top.dot(sunVec()), -1, 1)) * R2D;
+}
+function setSun(az, el) { sun.az = clamp(az, -180, 180); sun.el = clamp(el, 5, 90); $('sunAz').value = sun.az; $('sunEl').value = sun.el; updateSunScene(); }
+function aimAtSun() { const r = aimAngles(sun.az, sun.el); if (!r.exact) notice('warn', 'ดวงอาทิตย์อยู่นอกช่วงหมุนของกลไก — หมุนได้ใกล้ที่สุดเท่านั้น'); return setTargets(r.a); }
+function refreshSunUI() {
+  const r = aimAngles(sun.az, sun.el), err = sunError();
+  $('sunAzV').textContent = `${sun.az}°`; $('sunElV').textContent = `${sun.el}°`;
+  $('sunNeed').innerHTML = `${r.a.map((v, i) => 'RPY'[i] + ' ' + Math.round(v) + '°').join(' · ')}${r.exact ? '' : ' <span style="color:#ffb020">⚠ เกินช่วง</span>'}`;
+  $('sunErr').innerHTML = err == null ? '<span class="dim">-- (ไม่มีข้อมูล)</span>' : `<b style="color:${err < 2 ? '#2ee6a0' : err < 15 ? '#ffb020' : '#ff8a8a'}">${err.toFixed(1)}°</b>`;
+  $('sunNote').textContent = err != null && err < 2 ? '✔ ด้านบนสุดชี้ตรงดวงอาทิตย์แล้ว' : (S.mode === 'SIM' ? 'เลือก preset แล้วจะหมุนให้ทันที · ปรับ Az/El เองแล้วกดปุ่มหมุน' : 'โหมด Hardware: เลือก preset แล้วกดปุ่มหมุน (ต้อง Calibrate + ARM ก่อน)');
+}
+document.querySelectorAll('#sunCard [data-sun]').forEach((b) => (b.onclick = () => { const p = SUN_PRESETS[+b.dataset.sun]; setSun(p.az, p.el); if (S.mode === 'SIM') aimAtSun(); }));
+$('sunAz').oninput = () => setSun(+$('sunAz').value, sun.el); $('sunEl').oninput = () => setSun(sun.az, +$('sunEl').value);
+$('btnAim').onclick = aimAtSun;
+setSun(0, 60);
 const opt = { rings: true, labels: true, ghost: true };
 function render3d() {
   const w = cv.parentElement.clientWidth, h = cv.parentElement.clientHeight;
@@ -544,9 +592,9 @@ function render3d() {
 
 
 // ---------------------------------------------------------------- hardware status card
-const HW_ROWS = [['esp1', 'ESP32 #1 (main) · USB Serial'], ['imu', 'MPU9250 IMU · I²C 21/22'], ['mag', 'Magnetometer AK8963'],
-  ['sv0', 'Servo 1 · ROLL · MG996R · GPIO25'], ['sv1', 'Servo 2 · PITCH · MG996R · GPIO26'], ['sv2', 'Servo 3 · YAW · MG996R · GPIO27'],
-  ['pwr', 'Servo power · battery / ext. 5–6 V'], ['esp2', 'ESP32 #2 + NRF24L01+PA+LNA']];
+const HW_ROWS = [['esp1', 'ESP32 #1 · USB'], ['imu', 'MPU9250 · I²C'], ['mag', 'Magnetometer'],
+  ['sv0', 'Servo 1 · Roll · GP25'], ['sv1', 'Servo 2 · Pitch · GP26'], ['sv2', 'Servo 3 · Yaw · GP27'],
+  ['pwr', 'ไฟ Servo 5–6 V'], ['esp2', 'ESP32 #2 + NRF24']];
 const hwCells = {};
 (function buildHwTable() {
   const t = $('hwTable');
@@ -559,16 +607,16 @@ function servoInfo(i) {
   return `${sd.toFixed(1)}° · ${Math.round(us)} µs`;
 }
 function refreshHw() {
-  const h = S.hw, sim = S.mode === 'SIM', na = pill(sim ? 'ไม่มีฮาร์ดแวร์ (SIM)' : 'รอข้อมูล', 'off');
-  hwCells.esp1.innerHTML = link.connected ? pill(`Connected · ${link.device.device || ''}`, 'ok') : pill(link.state === 'CONNECTING' ? 'Connecting…' : 'Not connected', 'off');
+  const h = S.hw, sim = S.mode === 'SIM', na = pill(sim ? '— SIM' : 'รอข้อมูล', 'off');
+  hwCells.esp1.innerHTML = link.connected ? pill('Connected', 'ok') : pill(link.state === 'CONNECTING' ? 'Connecting…' : 'Not connected', 'off');
   hwCells.imu.innerHTML = h ? pill(h.imu_ok ? 'OK' : 'FAIL', h.imu_ok ? 'ok' : 'bad') : na;
   hwCells.mag.innerHTML = h ? pill(h.mag_ok ? 'OK' : 'DISTURBED', h.mag_ok ? 'ok' : 'warn') : na;
   for (let i = 0; i < 3; i++) {
     const info = h ? servoInfo(i) : null;
     hwCells['sv' + i].innerHTML = !h ? na : (info ? `<span class="mono">${info}</span> ` : '') + pill(h.status === 'ESTOP' ? 'E-STOP' : !h.cal_servo ? 'NOT CAL' : h.armed ? 'ARMED' : 'DISARMED', h.status === 'ESTOP' ? 'bad' : !h.cal_servo ? 'warn' : h.armed ? 'ok' : 'off');
   }
-  hwCells.pwr.innerHTML = pill('วัดแรงดันไม่ได้ (ไม่มีเซนเซอร์)', 'off');
-  hwCells.esp2.innerHTML = pill('ยังไม่รองรับ (reserved)', 'off');
+  hwCells.pwr.innerHTML = pill('วัดไม่ได้', 'off');
+  hwCells.esp2.innerHTML = pill('ไม่รองรับ', 'off');
 }
 $('optRings').onchange = (e) => { opt.rings = e.target.checked; };
 $('optLabels').onchange = (e) => { opt.labels = e.target.checked; };
@@ -653,4 +701,4 @@ function frame(now) {
 let bc = null; try { bc = new BroadcastChannel('sat-adcs'); } catch (e) { /* unsupported */ }
 setInterval(() => { const a = actual(); if (bc) bc.postMessage({ mode: S.mode, actual: a, target: S.target, t: Date.now() }); }, 100);
 requestAnimationFrame(frame);
-window.__sat = { S, link, mission, setMode, setTargets };   // for tests / console debugging
+window.__sat = { S, link, mission, setMode, setTargets, sun, aimAngles, sunError, setSun };   // for tests / console debugging
