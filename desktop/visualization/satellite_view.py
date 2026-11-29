@@ -179,13 +179,8 @@ class SatelliteView(QWidget):
         self._box(P, (0.08, 2.68, 2.0), (-2.3, 0, 0), br, edge=(0.4, 0.46, 0.66, 0.7))
         self._servo(P, (-1.655, 0, 0.4), euler_to_matrix(0, 90, 0))
         self._tag(P, "Servo 1 ROLL (GPIO25)", (-2.6, 0, 1.55), (1, 0.69, 0.13))
-        # --- roll group: CubeSat, panels, MPU9250, antenna, body axes
+        # --- roll group: CubeSat, MPU9250, antenna, body axes
         self._box(R, (2, 2, 2), (0, 0, 0), _rgb(0xF2B830))
-        for s in (-1, 1):
-            self._box(R, (1.9, 2.0, 0.07), (s * 2.2, 0, 0), _rgb(0x1F62F2), edge=(0.4, 0.8, 1, 0.9))
-            self._box(R, (0.4, 0.15, 0.05), (s * 1.2, 0, 0), _rgb(0x999999))
-            for k in range(1, 4):
-                self._box(R, (1.9, 0.02, 0.09), (s * 2.2, -1 + k * 0.5, 0), _rgb(0xCFE4FF), edge=(0, 0, 0, 0))
         self._box(R, (0.7, 0.7, 0.08), (0, 0, 1.04), _rgb(0x1A3AA0), edge=(0.4, 0.8, 1, 0.8))
         self._box(R, (0.22, 0.22, 0.05), (0, 0, 1.1), _rgb(0x111118))
         self._cyl(R, 0.04, 1.3, (0.6, 0.5, 1.65), _rgb(0xD8D8E6), "z")

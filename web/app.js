@@ -492,13 +492,8 @@ bx(pitchG, 0.08, 2.68, 2.0, 0x48507a, [-2.3, 0, 0], 0x6a76a8, 0.7);
 servo(pitchG, [-1.655, 0, 0.4], [0, Math.PI / 2, 0]);
 tag(pitchG, 'Servo 1 · ROLL · MG996R (GPIO25)', [-2.6, 0, 1.55], '#ffb020');
 
-// --- rollG: CubeSat 1U, solar panels, antenna, MPU9250
+// --- rollG: CubeSat 1U, antenna, MPU9250
 bx(rollG, 2, 2, 2, 0xf2b830, [0, 0, 0]);
-for (const s of [-1, 1]) {
-  bx(rollG, 1.9, 2.0, 0.07, 0x1f62f2, [s * 2.2, 0, 0.0], 0x66ccff, 0.9);
-  bx(rollG, 0.4, 0.15, 0.05, 0x999999, [s * 1.2, 0, 0]);
-  for (let k = 1; k < 4; k++) bx(rollG, 1.9, 0.02, 0.09, 0xcfe4ff, [s * 2.2, -1 + k * 0.5, 0], 0x000000, 0);
-}
 bx(rollG, 0.7, 0.7, 0.08, 0x1a3aa0, [0, 0, 1.04], 0x66ccff, 0.8);             // MPU9250 breakout
 bx(rollG, 0.22, 0.22, 0.05, 0x111118, [0, 0, 1.1]);
 cy(rollG, 0.04, 1.3, 0xd8d8e6, [0.6, 0.5, 1.65], 'z');                        // antenna
