@@ -8,7 +8,8 @@
 | แถบบนขวา | **⛔ EMERGENCY STOP** (คีย์ลัด **Esc**) | ตัดสัญญาณ Servo ทันที (ล็อก ต้อง ARM ใหม่) |
 | ซ้าย | **3-Axis Attitude Control** | Slider / ปุ่ม − + / ช่องกรอกองศา / Reset ของ Roll, Pitch, Yaw · แสดง **Target** และ **Actual** แยกกัน |
 | ซ้ายล่าง | **Hardware Connection** | Scan, COM Port, Baud (ค่าเริ่มต้น 115200), Connect, สถานะ, ARM/DISARM, Calibration |
-| กลาง | **3D Satellite** | ตัว CubeSat (ทึบ = Actual), กรอบฟ้า = Target, แกน X/Y/Z, วงแหวน Gimbal (Yaw/Pitch/Roll) · ลากเมาส์หมุนกล้อง, ล้อเมาส์ซูม |
+| กลาง | **3D Rig** | ชุดฮาร์ดแวร์ทั้งหมด: ฐาน, Servo Yaw/Pitch/Roll (MG996R), โครง U, CubeSat + MPU9250, breadboard + ESP32 #1, แบตเตอรี่/ไฟ Servo, ESP32 #2 + NRF24 (reserved) · ส่วนที่เคลื่อนที่หมุนตามลำดับ Yaw → Pitch → Roll · ทึบ = Actual, กรอบฟ้า = Target · ลากเมาส์หมุนกล้อง, ล้อเมาส์ซูม · ปุ่มใต้ภาพเปิด/ปิดชื่ออุปกรณ์, วงแหวน Gimbal, Target |
+| ขวา | **Hardware · อุปกรณ์ที่ใช้** | สถานะ ESP32, MPU9250, Magnetometer, Servo 3 ตัว (มุม Servo + พัลส์ µs ที่สั่ง, ARMED/NOT CAL/E-STOP), ไฟ Servo (วัดไม่ได้ ไม่มีเซนเซอร์), ESP32 #2 (ยังไม่รองรับ) |
 | กลางล่าง | **Telemetry Graphs / Serial Console** | Roll/Pitch/Yaw vs Time, Target vs Actual, เลือกช่วงเวลา, Pause, Clear |
 | ขวา | **Sensor Monitor** | Accel, Gyro, Mag, Roll/Pitch/Yaw, สถานะ IMU/MAG/CAL/ARMED |
 | ขวา | **Mission Control** | Rotate X/Y/Z, Full 3-Axis, Return Home, Stop All Motors, บันทึก CSV |

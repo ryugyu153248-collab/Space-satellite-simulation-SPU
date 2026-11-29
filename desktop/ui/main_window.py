@@ -16,6 +16,7 @@ from .attitude_panel import AttitudePanel
 from .connection_panel import ConnectionPanel
 from .console_panel import ConsolePanel
 from .graph_panel import GraphPanel
+from .hardware_panel import HardwarePanel
 from .mission_panel import MissionPanel
 from .sensor_panel import SensorPanel
 from .servo_calibration_dialog import ServoCalibrationDialog
@@ -79,16 +80,18 @@ class MainWindow(QMainWindow):
         split.addWidget(tabs)
         split.setStretchFactor(0, 3)
         split.setStretchFactor(1, 2)
-        split.setSizes([560, 340])
+        split.setSizes([600, 320])
         body.addWidget(split, 1)
 
         # right column
         self.sens = SensorPanel(self.ctrl)
+        self.hwp = HardwarePanel(self.ctrl, self.link)
         self.miss = MissionPanel(self.ctrl, self.mission, self.logger)
         right = QWidget()
         rl = QVBoxLayout(right)
         rl.setContentsMargins(0, 0, 6, 0)
         rl.addWidget(self.sens)
+        rl.addWidget(self.hwp)
         rl.addWidget(self.miss)
         rl.addStretch()
         body.addWidget(_scroll(right, 410))
@@ -184,6 +187,7 @@ class MainWindow(QMainWindow):
             self.view.set_badge("HARDWARE · live IMU attitude", theme.HW_COLOR)
         self.att.refresh()
         self.sens.refresh()
+        self.hwp.refresh()
         ok, _ = c.can_drive()
         self.miss.set_idle(not ok)
         a = self.conn
