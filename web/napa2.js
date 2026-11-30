@@ -58,7 +58,8 @@ $('sizeTbl').innerHTML = `<tr><td>กว้าง (X)</td><td>226.3 mm (2U)${sre
 const cv = $('view3d');
 const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0a1020);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x03060f);
+{ const pts = []; for (let i = 0; i < 900; i++) { const r = 300 + Math.random() * 40, th = Math.random() * 6.2832, ph = Math.acos(2 * Math.random() - 1); pts.push(r * Math.sin(ph) * Math.cos(th), r * Math.sin(ph) * Math.sin(th), r * Math.cos(ph)); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xcfd8ff, size: 1.1, sizeAttenuation: false }))); }
 const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 600); camera.up.set(0, 0, 1);
 const controls = new OrbitControls(camera, cv); controls.enableDamping = true; controls.minDistance = 8; controls.maxDistance = 220;
 scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x2a3350, 1.05));
@@ -66,8 +67,6 @@ const key = new THREE.DirectionalLight(0xffffff, 1.25); key.position.set(-40, -5
 const rim = new THREE.DirectionalLight(0x6fa8ff, 0.5); rim.position.set(50, 40, 10); scene.add(rim);
 const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.5, metalness: 0.2, ...o });
 const CZ = 16;                                                // satellite centre height above the reference floor
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 120), new THREE.MeshStandardMaterial({ color: 0x151d33, roughness: 1 })); floor.position.z = 0; scene.add(floor);
-const grid = new THREE.GridHelper(160, 160, 0x2a3a62, 0x1b2745); grid.rotation.x = Math.PI / 2; grid.position.z = 0.03; scene.add(grid);
 
 // ------------------------------------------------------------ parts registry
 const PARTS = [];            // definitions (list/detail)
@@ -218,15 +217,13 @@ dimLine(V(-W / 2, -L / 2 - 3.5, CZ - H / 2 - 3), V(W / 2, -L / 2 - 3.5, CZ - H /
 dimLine(V(W / 2 + 4, -L / 2, CZ - H / 2 - 3), V(W / 2 + 4, L / 2, CZ - H / 2 - 3), '366 mm');
 dimLine(V(-W / 2 - 3.5, -L / 2 - 2, CZ - H / 2), V(-W / 2 - 3.5, -L / 2 - 2, CZ + H / 2), '100 mm');
 // reference: A4 sheet + 30 cm ruler on the floor
-const refG = new THREE.Group(); scene.add(refG);
+const refG = new THREE.Group(); refG.position.z = CZ - H / 2 - 6; scene.add(refG);   // floating reference plane (A4 + ruler), off by default
 { const a4 = new THREE.Mesh(new THREE.PlaneGeometry(21, 29.7), new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 1 })); a4.position.set(-34, 8, 0.06); refG.add(a4);
   const t = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTex('A4 · 21 × 29.7 cm', '#222', 320, 64, 30, 'rgba(255,255,255,.9)'), transparent: true })); t.scale.set(8, 1.6, 1); t.position.set(-34, 8, 1.2); refG.add(t);
   const rul = new THREE.Mesh(new THREE.BoxGeometry(30, 3, 0.2), std(0xe0b050, { roughness: 0.7, metalness: 0 })); rul.position.set(32, -22, 0.1); refG.add(rul);
   for (let i = 0; i <= 30; i++) { const tk = new THREE.Mesh(new THREE.BoxGeometry(0.06, i % 5 === 0 ? 1.6 : 0.9, 0.05), std(0x1a1a1a)); tk.position.set(32 - 15 + i, -22 + 1.5 - (i % 5 === 0 ? 0.8 : 0.45), 0.23); refG.add(tk); }
   for (const i of [0, 10, 20, 30]) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTex(String(i), '#222', 96, 64, 34, 'rgba(255,255,255,.85)'), transparent: true })); s.scale.set(1.8, 1.2, 1); s.position.set(32 - 15 + i, -22 - 0.2, 0.6); refG.add(s); }
   const rt = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTex('ไม้บรรทัด 30 cm', '#222', 320, 64, 30, 'rgba(255,255,255,.9)'), transparent: true })); rt.scale.set(7, 1.4, 1); rt.position.set(32, -26, 0.8); refG.add(rt); }
-// cradle under the satellite
-for (const y of [-12, 12]) { const c = new THREE.Mesh(new THREE.BoxGeometry(W + 2, 3.0, CZ - H / 2 - 0.2), std(0x2a3350, { roughness: 0.9 })); c.position.set(0, y, (CZ - H / 2) / 2 - 0.1); scene.add(c); }
 
 // ------------------------------------------------------------ labels (leader lines)
 const labels = [];
@@ -278,7 +275,7 @@ $('vClear').onclick = clearSel;
 $('btnFs').onclick = () => { const w = $('viewWrap'); if (document.fullscreenElement) document.exitFullscreen(); else w.requestFullscreen && w.requestFullscreen(); };
 $('sEx').oninput = (e) => { exploded = +e.target.value / 100; $('vEx').textContent = e.target.value + '%'; };
 $('sXr').oninput = (e) => { xrayUser = +e.target.value / 100; $('vXr').textContent = e.target.value + '%'; };
-const opt = { names: true, dims: true, ref: true, boom: false, led: true };
+const opt = { names: true, dims: true, ref: false, boom: false, led: true };
 $('cNames').onchange = (e) => { opt.names = e.target.checked; }; $('cDims').onchange = (e) => { opt.dims = e.target.checked; }; $('cRef').onchange = (e) => { opt.ref = e.target.checked; };
 $('cBoom').onchange = (e) => { opt.boom = e.target.checked; }; $('cLed').onchange = (e) => { opt.led = e.target.checked; };
 
