@@ -1,11 +1,11 @@
 {
-  "version": "1.3.8",
+  "version": "1.3.9",
   "major": "1.3",
-  "build": 8,
-  "iterations": 8,
+  "build": 9,
+  "iterations": 9,
   "sha": "5d6588a13fc8c0045f6040ff110fa79b405de901",
   "branch": "main",
   "message": "pending commit",
-  "date": "2026-11-30T09:07:36.133Z",
+  "date": "2026-11-30T09:16:55.349Z",
   "source": "git"
 }

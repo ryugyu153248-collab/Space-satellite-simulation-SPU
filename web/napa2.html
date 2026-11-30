@@ -20,7 +20,7 @@
 <header id="topbar">
   <div class="brand"><b>SAT-ADCS</b><span>NAPA-2</span></div>
   <nav class="navtabs"><a href="./">🎛 Ground Rig</a><a href="wiring.html">🔌 Wiring</a><a class="active" href="napa2.html">🛰 NAPA-2</a><a href="orbit.html">🌍 Orbit</a></nav>
-  <span class="simpill" id="evNote" title="ข้อมูลภายในอย่างละเอียดของ NAPA-2 ไม่เปิดเผยสาธารณะ — ดูระดับความมั่นใจของแต่ละชิ้นส่วน">โมเดลจากข้อมูลสาธารณะ</span>
+  <span class="simpill" id="evNote" title="ข้อมูลภายในอย่างละเอียดของ NAPA-2 ไม่เปิดเผยสาธารณะ — ดูระดับความมั่นใจของแต่ละชิ้นส่วน">ข้อมูลหลัก: nanosats.eu</span>
   <div class="grow"></div>
   <span id="ver" class="verpill" title="เวอร์ชัน/จำนวนรอบการพัฒนา (อัปเดตอัตโนมัติทุกครั้งที่ deploy)">v…</span>
 </header>
@@ -36,6 +36,11 @@
     <div class="card">
       <h3>Size <small>ขนาดจริง (6U)</small></h3>
       <table class="sens kv" id="sizeTbl"></table>
+    </div>
+    <div class="card">
+      <h3>Images <small>ภาพที่ NAPA-2 ถ่ายได้ (จากหน้า nanosats.eu)</small></h3>
+      <div id="gallery" class="gallery"></div>
+      <div class="dim small">ภาพจาก Nanosats Database / ISISPACE (ลิงก์ตรงไปยังต้นทาง ไม่มีคำบรรยายต้นทาง) — กดเพื่อดูภาพเต็ม</div>
     </div>
     <div class="card">
       <h3>Sources <small>แหล่งข้อมูล</small></h3>
@@ -79,7 +84,7 @@
     </div>
   </section>
 </main>
-<footer>โมเดลสร้างจากข้อมูลสาธารณะ: ขนาด 6U ตามมาตรฐาน CubeSat · ตำแหน่ง/ขนาดชิ้นส่วนภายในที่ไม่มีแหล่งอ้างอิงเป็นภาพประกอบ (ติดป้าย "?" หรือ "~")</footer>
+<footer>ข้อมูลหลักจาก <a href="https://www.nanosats.eu/sat/napa-2" target="_blank" rel="noopener" style="color:var(--cyan)">nanosats.eu/sat/napa-2</a> · หน้านั้นไม่มีโมเดล 3 มิติหรือผังภายใน — โมเดลนี้สร้างจากรายการระบบ (COTS) ที่หน้านั้นระบุ + ขนาด 6U มาตรฐาน · ตำแหน่ง/ขนาดชิ้นส่วนเป็นภาพประกอบ</footer>
 <script type="module" src="napa2.js"></script>
 </body>
 </html>

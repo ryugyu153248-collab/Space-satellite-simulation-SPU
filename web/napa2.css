@@ -15,3 +15,4 @@ a.sref:hover{background:#0e4f86}
 table.spec td:first-child{color:var(--dim);width:40%}
 .warnBox{margin-top:8px;padding:6px 8px;border:1px solid #3a4a62;background:#101b2e;color:#a9b6c8;border-radius:6px;font-size:12px}
 #facts td:first-child{width:74px;vertical-align:top}#facts td:last-child{text-align:left;color:var(--text)}#sizeTbl td:last-child{text-align:left}
+.gallery{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.gallery img{width:100%;height:64px;object-fit:cover;border-radius:5px;border:1px solid var(--border);background:#081322}.gallery a:hover img{border-color:var(--cyan)}

@@ -9,39 +9,50 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 fetch('version.json', { cache: 'no-store' }).then((r) => r.json()).then((v) => { $('ver').textContent = `v${v.version} · รอบที่ ${v.build} · ${String(v.sha || '').slice(0, 7)}`; $('ver').title = `${v.message || ''}\nbuild ${v.date || ''}`; }).catch(() => { $('ver').textContent = 'v?'; });
 
-// ------------------------------------------------------------ sources (numbers are shown as [n] links)
+// ------------------------------------------------------------ sources ([n] links) — PRIMARY = nanosats.eu [1]
 const SRC = [
-  ['ISISPACE — NAPA-2 project page', 'https://www.isispace.nl/project/napa-2_rtaf/'],
-  ['NAPA-2 turn-key mission (11th Nanosatellite Symposium, ITU)', 'https://nanosat11th.itu.edu.tr/assets/papers/NAPA-2.pdf'],
-  ['Leijtens et al., "High-Resolution Operational Earth Observation from a 6U Small Satellite" (SSC22-P1-15)', 'https://digitalcommons.usu.edu/cgi/viewcontent.cgi?article=5407&context=smallsat'],
-  ['Nanosats Database — NAPA-2', 'https://nanosats.eu/sat/napa-2'],
-  ['SatNOGS DB — NAPA-2 (48963)', 'https://db.satnogs.org/satellite/48963'],
-  ['KeepTrack — NAPA-2', 'https://keeptrack.space/satellite/48963'],
-  ['Orbital Radar — NAPA-2', 'https://orbitalradar.com/satellite/48963'],
-  ['SatCatalog — Simera Sense MultiScape100 CIS', 'https://www.satcatalog.com/component/multiscape100-cis/'],
-  ['Simera Sense presentation, ESA Φ-week 2018 (100-series imagers)', 'https://phiweek2018.esa.int/agenda/files/presentation320.pdf'],
-  ['Shephard Media — Thailand launches second military satellite', 'https://www.shephardmedia.com/news/digital-battlespace/thailand-launches-second-military-satellite/'],
-  ['Janes — SpaceX launches RTAF second Earth-observation satellite', 'https://www.janes.com/defence-news/news-detail/spacex-launches-royal-thai-air-forces-second-earth-observation-satellite'],
-  ['CubeSat Design Specification (6U nominal 100 × 226.3 × 366 mm) — มาตรฐานทั่วไป', 'https://www.cubesat.org/cubesatinfo'],
+  ['Nanosats Database — NAPA-2 (แหล่งข้อมูลหลัก · ดึงเมื่อ 30 พ.ย. 2026 · หน้าอัปเดตล่าสุด 30 ก.ค. 2026)', 'https://www.nanosats.eu/sat/napa-2'],
+  ['SpaceNews — Royal Thai Air Force / ISISPACE CubeSat (อ้างโดย [1])', 'https://spacenews.com/royal-thai-air-force-isis-cubesat/'],
+  ['ISISPACE — selected by RTAF for their next Earth observation mission (อ้างโดย [1])', 'https://www.isispace.nl/news/isispace-selected-by-the-royal-thai-air-force-for-their-next-earth-observation-mission/'],
+  ['ISISPACE — delivery of 6U CubeSat and ground station to RTAF (อ้างโดย [1])', 'https://www.isispace.nl/news/successful-delivery-of-6u-cubesat-and-ground-station-to-the-royal-thai-air-force/'],
+  ['D-Orbit — Wild Ride mission updates (อ้างโดย [1])', 'https://www.dorbit.space/wildride-mission-updates'],
+  ['SmallSat 2022 paper (USU) — High-Resolution Operational EO from a 6U Small Satellite (อ้างโดย [1])', 'https://digitalcommons.usu.edu/smallsat/2022/all2022/110/'],
+  ['SmallSat 2022 paper #2 (USU) (อ้างโดย [1])', 'https://digitalcommons.usu.edu/smallsat/2022/all2022/248/'],
+  ['IAC-22 B4.4.3 paper (อ้างโดย [1])', 'https://iafastro.directory/iac/proceedings/IAC-22/IAC-22/B4/4/manuscripts/IAC-22,B4,4,3,x73602.pdf'],
+  ['SatTrackCam Leiden — first positive observations of the LED (อ้างโดย [1])', 'https://sattrackcam.blogspot.com/2021/08/first-positive-observations-of-led.html'],
+  ['ISISPACE — NAPA-2 project page (เพิ่มเติม)', 'https://www.isispace.nl/project/napa-2_rtaf/'],
+  ['NAPA-2 turn-key mission, ITU Nanosatellite Symposium (เพิ่มเติม)', 'https://nanosat11th.itu.edu.tr/assets/papers/NAPA-2.pdf'],
+  ['SatNOGS DB — NAPA-2 / 48963 (เพิ่มเติม)', 'https://db.satnogs.org/satellite/48963'],
+  ['KeepTrack — NAPA-2 (เพิ่มเติม)', 'https://keeptrack.space/satellite/48963'],
+  ['Orbital Radar — NAPA-2 (เพิ่มเติม)', 'https://orbitalradar.com/satellite/48963'],
+  ['SatCatalog — Simera Sense MultiScape100 CIS (เพิ่มเติม)', 'https://www.satcatalog.com/component/multiscape100-cis/'],
+  ['Simera Sense presentation, ESA Φ-week 2018 (เพิ่มเติม)', 'https://phiweek2018.esa.int/agenda/files/presentation320.pdf'],
+  ['Shephard Media — Thailand launches second military satellite (เพิ่มเติม)', 'https://www.shephardmedia.com/news/digital-battlespace/thailand-launches-second-military-satellite/'],
+  ['CubeSat Design Specification — ขนาด 6U มาตรฐาน (เพิ่มเติม)', 'https://www.cubesat.org/cubesatinfo'],
 ];
 const sref = (ns) => (ns || []).map((n) => `<a class="sref" href="${SRC[n - 1][1]}" target="_blank" rel="noopener" title="${SRC[n - 1][0]}">[${n}]</a>`).join('');
 $('srcList').innerHTML = SRC.map(([t, u], i) => `<li id="s${i + 1}"><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('');
 
-// ------------------------------------------------------------ facts (left)
+// ------------------------------------------------------------ facts (left) — from nanosats.eu unless another [n] is shown
 const FACTS = [
-  ['ผู้ใช้งาน', 'Royal Thai Air Force (RTAF) · ประเทศไทย', [4, 11]], ['ผู้สร้าง', 'ISISPACE (เนเธอร์แลนด์) · ภาพถ่าย/ซอฟต์แวร์ร่วมกับ Pinkmatter', [1, 4]],
-  ['ประเภท', '6U CubeSat · ดาวเทียมสำรวจโลก (EO)', [1, 4]], ['มวล', '≈ 10 kg (KeepTrack; ต้นทางไม่ระบุหน่วย)', [6]],
-  ['เปิดตัว', '30 มิ.ย. 2021 · Falcon 9 (Transporter-2) · CCSFS LC-40', [4, 7]], ['วงโคจร', 'SSO ≈ 550 km · LTAN 14:30 (บทความ) · เอียง ≈ 97.5° (519×540 km จากฐานข้อมูลวงโคจร)', [2, 3, 5]],
-  ['ภารกิจ', 'ภาพหลายช่วงคลื่น 7 แบนด์ · GSD ≈ 5 m', [1, 10]], ['TT&C', 'UHF · 401.124 MHz BPSK 1k2 (SatNOGS) · 9.6 kbps', [2, 5]],
-  ['ดาวน์ลิงก์ข้อมูล', 'S-band (ISISPACE TXS)', [2]], ['การควบคุมท่าทาง', '3 แกน ชี้ nadir · ความแม่นยำ < 0.1° · เสถียร < 0.05°', [1, 3]],
+  ['ชื่อ', 'NAPA-2 (RTAF-Sat, RTAFSAT-2, Firmament-2)', [1]], ['ประเภท', 'CubeSat 6U · NORAD 48963', [1]],
+  ['สถานะ', 'Reentry 2026-07-05 (เคย operational — บทความ SmallSat 2022 ระบุการปรับเทียบ ณ 2022-12-25)', [1]],
+  ['ปล่อย', '2021-06-30 · Falcon 9 (Transporter-2) บน D-Orbit ION', [1, 5]], ['ปล่อยออกจาก ION', '2021-07-18 · deployer QuadPack (XL) ของ ISISpace', [1]],
+  ['ผู้ใช้งาน', 'Royal Thai Air Force (ทหาร · ไทย)', [1]], ['ผู้สร้าง', 'AIVT โดย ISISpace (AIT ที่เนเธอร์แลนด์) · Operator: ISISpace', [1]],
+  ['Partners', 'ISISpace, Kubos, SCS Space, CubeSpace', [1]], ['ภารกิจ', 'Earth Observation สำหรับ PPDR (Public Protection and Disaster Relief)', [1]],
+  ['กล้อง', 'Simera Sense Multiscape 7 แบนด์ VNIR · GSD 5 m · + SCS Gecko', [1]], ['ขับดัน', 'ThrustMe I2T5 solid-iodine cold-gas', [1]],
+  ['วงโคจร', 'SSO ≈ 550 km · LTAN 14:30 (บทความ) · 519×540 km, ≈97.5° (ฐานข้อมูลวงโคจร)', [11, 13]], ['TT&C', 'UHF · 401.124 MHz BPSK 1k2 · 9.6 kbps', [11, 12]],
+  ['ดาวน์ลิงก์ข้อมูล', 'S-band (ISISPACE TXS)', [11]], ['ท่าทาง', '3 แกน ชี้ nadir · < 0.1° · เสถียร < 0.05°', [6, 10]],
 ];
 $('facts').innerHTML = FACTS.map(([k, v, s]) => `<tr><td>${k}</td><td>${v}${sref(s)}</td></tr>`).join('');
-$('statusBox').innerHTML = '<b>สถานะ:</b> SatNOGS / Orbital Radar / KeepTrack ระบุว่า <b>กลับเข้าชั้นบรรยากาศ (decay) 5 ก.ค. 2026</b> ' + sref([5, 6, 7]) + ' · บางรายการยังแสดงว่า operational (น่าจะข้อมูลเก่า) — ยังไม่ยืนยันกับทางการ';
+$('statusBox').innerHTML = '<b>สถานะ:</b> nanosats.eu ระบุ <b>Reentry 2026-07-05</b> ' + sref([1]) + ' ตรงกับ SatNOGS / Orbital Radar / KeepTrack ' + sref([12, 13, 14]) + ' (บางรายการที่ยังแสดง operational เป็นข้อมูลเก่า)';
 $('statusBox').style.cssText = 'border-color:#3a4a62;background:#101b2e;color:#c0cad8';
+// real images shown on the nanosats.eu page ("Space photos") — hot-linked with credit
+$('gallery').innerHTML = [1, 2, 3, 4, 5].map((n) => `<a href="https://www.nanosats.eu/img/space/NAPA-2_Space${n}.png" target="_blank" rel="noopener" title="ภาพที่ NAPA-2 ถ่าย (ภาพที่ ${n})"><img loading="lazy" src="https://www.nanosats.eu/img/space/thumb3/thumbnail_NAPA-2_Space${n}.png" alt="NAPA-2 image ${n}"></a>`).join('');
 
 // ------------------------------------------------------------ geometry constants (cm)
 const W = 22.63, L = 36.6, H = 10.0;                       // 6U: X = 226.3 mm, Y = 366 mm (length), Z = 100 mm (nadir/zenith axis)
-$('sizeTbl').innerHTML = `<tr><td>กว้าง (X)</td><td>226.3 mm (2U)${sref([12])}</td></tr><tr><td>ยาว (Y)</td><td>366 mm (3U)${sref([12])}</td></tr><tr><td>หนา (Z)</td><td>100 mm (1U)${sref([12])}</td></tr><tr><td>มวล</td><td>≈ 10 kg${sref([6])}</td></tr><tr><td>มาตราส่วน</td><td>1 หน่วยฉาก = 1 cm (ขนาดจริง 1:1)</td></tr>`;
+$('sizeTbl').innerHTML = `<tr><td>กว้าง (X)</td><td>226.3 mm (2U)${sref([17])}</td></tr><tr><td>ยาว (Y)</td><td>366 mm (3U)${sref([17])}</td></tr><tr><td>หนา (Z)</td><td>100 mm (1U)${sref([17])}</td></tr><tr><td>มวล</td><td>≈ 10 kg${sref([13])}</td></tr><tr><td>มาตราส่วน</td><td>1 หน่วยฉาก = 1 cm (ขนาดจริง 1:1)</td></tr>`;
 
 // ------------------------------------------------------------ scene
 const cv = $('view3d');
@@ -69,52 +80,53 @@ function bx(parent, id, sx, sy, sz, c, pos, o = {}) { const m = new THREE.Mesh(n
 function cyl(parent, id, r, h, c, pos, axis = 'y', o = {}) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 28), std(c, o)); m.position.set(...pos); if (axis === 'x') m.rotation.z = Math.PI / 2; else if (axis === 'z') m.rotation.x = Math.PI / 2; parent.add(m); if (id) reg(id, m); return m; }
 function textTex(text, color, w = 512, h = 80, fs = 34) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = 'rgba(6,14,28,.88)'; g.fillRect(0, 0, w, h); g.strokeStyle = color; g.lineWidth = 3; g.strokeRect(2, 2, w - 4, h - 4); g.font = `bold ${fs}px 'Segoe UI','Noto Sans Thai',sans-serif`; g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 2); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; }
 
-// definitions: ev = src | est | unk ; where = ext | int | both
-def({ id: 'structure', ic: '🧱', name: 'โครงสร้าง 6U + แผ่นผนัง', where: 'ext', ev: 'src', sub: 'อลูมิเนียม · 100 × 226.3 × 366 mm',
-  desc: 'โครงและแผ่นผนังของ CubeSat ขนาด 6U ขนาดภายนอกเป็นไปตามมาตรฐาน CubeSat ส่วนวัสดุ/รายละเอียดโครงภายในของ NAPA-2 ไม่เปิดเผย',
-  specs: [['Form factor', '6U', [1, 4]], ['ขนาดภายนอก (มาตรฐาน)', '100 × 226.3 × 366 mm', [12]], ['มวลรวม', '≈ 10 kg (ไม่ระบุหน่วยในต้นทาง)', [6]], ['ผู้สร้าง', 'ISISPACE', [1, 4]]], look: [0.8, -1, 0.7], dist: 62 });
+// definitions: ev = src | est | unk ; where = ext | int | both   ([1] = nanosats.eu)
+def({ id: 'structure', ic: '🧱', name: 'แพลตฟอร์ม ISISPACE 6U + โครงสร้าง', where: 'ext', ev: 'src', sub: 'PLATFORM: ISISpace · 100 × 226.3 × 366 mm',
+  desc: 'nanosats.eu ระบุ COTS subsystem "PLATFORM – ISISpace" และขนาด 6U (ติดตั้งผ่าน deployer QuadPack XL ของ ISISpace) ขนาดภายนอกตามมาตรฐาน 6U ส่วนวัสดุและโครงภายในไม่เปิดเผย',
+  specs: [['Platform', 'ISISpace', [1]], ['Form factor', '6U', [1]], ['Deployer', 'QuadPack (XL) — ISISpace', [1]], ['ขนาดภายนอก (มาตรฐาน)', '100 × 226.3 × 366 mm', [17]], ['มวลรวม', '≈ 10 kg (KeepTrack; ไม่ระบุหน่วยในต้นทาง)', [13]]], look: [0.8, -1, 0.7], dist: 62 });
 def({ id: 'solar', ic: '☀️', name: 'เซลล์แสงอาทิตย์', where: 'ext', ev: 'est', sub: 'ระบบไฟ: เซลล์แสงอาทิตย์ + แบตเตอรี่',
-  desc: 'แหล่งข้อมูลระบุเพียงว่าใช้เซลล์แสงอาทิตย์และแบตเตอรี่ ไม่ระบุจำนวน/ตำแหน่งแผง จึงแสดงเป็นเซลล์ติดผิวตัวด้านบนและด้านข้างแบบทั่วไป (ภาพประกอบ)',
-  specs: [['ระบบไฟ', 'Solar cells + batteries', [6]], ['จำนวน/ตำแหน่งแผง', 'ไม่เปิดเผย — ภาพประกอบ', []]], look: [0.4, -1, 1.3], dist: 58 });
-def({ id: 'camera', ic: '📷', name: 'กล้อง MultiScape100 CIS', where: 'both', ev: 'src', sub: 'Simera Sense · 7 แบนด์ VNIR · GSD ≈ 5 m',
-  desc: 'เพย์โหลดหลัก: กล้องแบบ line-scan หลายช่วงคลื่น 7 แบนด์ ชี้ลงโลก (nadir) ทำภาพเมื่อดาวเทียมเคลื่อนที่ โดยระบบควบคุมท่าทางช่วยชดเชยการเคลื่อนที่ (FMC) และ TDI ตำแหน่ง/ขนาดจริงในตัวดาวเทียมไม่เปิดเผย — แสดงช่องรับแสงที่หน้า nadir และตัวกล้องภายในเป็นภาพประกอบ',
-  specs: [['ชนิด', '7-band multispectral line-scan imager', [1, 3]], ['GSD', '≈ 5 m', [1, 10]], ['พื้นที่ต่อภาพ', '"19 km²" ตามข่าว (ESA slide ตระกูล 100: swath 19 km @500 km, 21 km @550 km — ไม่ยืนยันว่าตรงรุ่น)', [10, 9]], ['เซนเซอร์', 'Global-shutter CMOS + ฟิลเตอร์ VNIR · TDI สูงสุด 32 stage', [8]], ['มวล / กำลัง', '1.2 kg · เฉลี่ย 5.8 W (ข้อมูลผลิตภัณฑ์)', [8]], ['การควบคุมท่าทางที่รองรับ', 'FMC maneuvers · เสถียรสำหรับ long-line-scan', [1]]], look: [0.3, -1, -0.9], dist: 40 });
-def({ id: 'startracker', ic: '⭐', name: 'Star tracker', where: 'ext', ev: 'src', sub: 'ชุด AOCS ของ ISISPACE',
-  desc: 'อยู่ในชุด AOCS สมรรถนะสูงของ ISISPACE ใช้หาท่าทางจากดาว (ตำแหน่งติดตั้งจริงไม่ระบุ — วางที่ปลายด้านท้ายเป็นภาพประกอบ)',
-  specs: [['ชุด AOCS', 'High-performance bundle: star tracker + fine sun sensors + deployable MTM', [3]], ['ความรู้ท่าทาง', 'ดีกว่า 0.03°', [1, 3]], ['ตำแหน่ง', 'ภาพประกอบ', []]], look: [-0.5, -1, 0.3], dist: 34 });
-def({ id: 'sunsens', ic: '🔆', name: 'Fine sun sensors', where: 'ext', ev: 'src', sub: 'ชุด AOCS ของ ISISPACE',
-  desc: 'เซนเซอร์ดวงอาทิตย์ละเอียด ใช้ร่วมกับ star tracker และ magnetometer (จำนวน/ตำแหน่งจริงไม่ระบุ — วางที่ผิวบนและด้านข้างเป็นภาพประกอบ)',
-  specs: [['ชุด AOCS', 'Fine sun sensors', [3]], ['จำนวน/ตำแหน่ง', 'ภาพประกอบ', []]], look: [0.5, -1, 1.0], dist: 36 });
+  desc: 'nanosats.eu ไม่ระบุรายละเอียดแผงโซลาร์ KeepTrack ระบุเพียงว่าใช้เซลล์แสงอาทิตย์และแบตเตอรี่ จึงแสดงเซลล์ติดผิวตัวแบบทั่วไป (ภาพประกอบ)',
+  specs: [['ระบบไฟ', 'Solar cells + batteries', [13]], ['จำนวน/ตำแหน่งแผง', 'ไม่เปิดเผย — ภาพประกอบ', []]], look: [0.4, -1, 1.3], dist: 58 });
+def({ id: 'camera', ic: '📷', name: 'Simera Sense Multiscape / TriScape-100', where: 'both', ev: 'src', sub: 'IMAGER · 7 แบนด์ VNIR · GSD 5 m',
+  desc: 'เพย์โหลดหลัก ชี้ลงโลก (nadir) หน้า nanosats.eu บรรยายว่าเป็น Simera Sense Multiscape 7 แบนด์ VNIR GSD 5 m แต่รายการ COTS ระบุรุ่น "Triscape-100" (ISISPACE เรียก MultiScape100 CIS) — ชื่อรุ่นในสองส่วนไม่ตรงกัน ตำแหน่ง/ขนาดจริงในตัวดาวเทียมไม่เปิดเผย (ภาพประกอบ)',
+  specs: [['รายการ COTS', 'IMAGER – Simera Space Triscape-100', [1]], ['คำอธิบายในหน้าเดียวกัน', 'Simera Sense Multiscape · 7 แบนด์ VNIR · GSD 5 m', [1]], ['ชื่อรุ่นตาม ISISPACE', 'MultiScape100 CIS (7-band line-scan)', [10]], ['พื้นที่ต่อภาพ', '"19 km²" ตามข่าว · ESA slide ตระกูล 100: swath 19 km @500 km / 21 km @550 km (ไม่ยืนยันว่าตรงรุ่น)', [17, 16]], ['มวล / กำลัง (MultiScape100)', '1.2 kg · เฉลี่ย 5.8 W', [15]], ['ภาพตัวอย่างที่ถ่ายได้', 'ดูแกลเลอรีซ้ายล่าง', [1]]], look: [0.3, -1, -0.9], dist: 40 });
+def({ id: 'gecko', ic: '📸', name: 'SCS Gecko imager', where: 'both', ev: 'src', sub: 'IMAGER · SCS Space',
+  desc: 'กล้องตัวที่สองตามรายการ COTS ของ nanosats.eu ("IMAGER – SCS Gecko", SCS Space เป็น partner) หน้านั้นไม่ระบุสเปก ตำแหน่ง หรือขนาด — แสดงช่องรับแสงที่หน้า nadir และตัวกล้องภายในเป็นภาพประกอบ',
+  specs: [['รายการ COTS', 'IMAGER – SCS Gecko', [1]], ['ผู้ผลิต / partner', 'SCS Space', [1]], ['สเปก/ตำแหน่ง', 'ไม่ระบุ — ภาพประกอบ', []]], look: [-0.3, -1, -0.9], dist: 38 });
+def({ id: 'thruster', ic: '🚀', name: 'ThrustMe I2T5 (ขับดันไอโอดีน)', where: 'both', ev: 'src', sub: 'THRUSTER · solid-iodine cold-gas',
+  desc: 'ระบบขับดันแบบ cold-gas ที่ใช้ไอโอดีนแข็ง ตามรายการ COTS และ keyword "Propulsion" ของ nanosats.eu ใช้ปรับวงโคจร (รายละเอียดแรงขับ/มวล/ตำแหน่งในดาวเทียมไม่ระบุ — แสดงถังและหัวฉีดเป็นภาพประกอบ)',
+  specs: [['รายการ COTS', 'THRUSTER – ThrustMe I2T5 Solid-Iodine Cold-gas', [1]], ['Keyword', 'Propulsion', [1]], ['แรงขับ/มวล/ตำแหน่ง', 'ไม่ระบุ — ภาพประกอบ', []]], look: [-0.3, 1, 0.6], dist: 44 });
+def({ id: 'startracker', ic: '⭐', name: 'Star tracker', where: 'ext', ev: 'src', sub: 'ชุด AOCS (บทความ SmallSat 2022)',
+  desc: 'ตามบทความ SmallSat 2022 ที่ nanosats.eu อ้างอิง ชุด AOCS สมรรถนะสูงของ ISISPACE มี star tracker ตำแหน่งติดตั้งจริงไม่ระบุ — วางที่ปลายด้านท้ายเป็นภาพประกอบ',
+  specs: [['ชุด AOCS', 'star tracker + fine sun sensors + deployable MTM', [6]], ['ความรู้ท่าทาง', 'ดีกว่า 0.03°', [6, 10]], ['ตำแหน่ง', 'ภาพประกอบ', []]], look: [-0.5, -1, 0.3], dist: 34 });
+def({ id: 'sunsens', ic: '🔆', name: 'Fine sun sensors', where: 'ext', ev: 'src', sub: 'ชุด AOCS (บทความ SmallSat 2022)',
+  desc: 'เซนเซอร์ดวงอาทิตย์ละเอียด ในชุด AOCS เดียวกัน (จำนวน/ตำแหน่งจริงไม่ระบุ — ภาพประกอบ)', specs: [['ชุด AOCS', 'Fine sun sensors', [6]], ['จำนวน/ตำแหน่ง', 'ภาพประกอบ', []]], look: [0.5, -1, 1.0], dist: 36 });
 def({ id: 'mtm', ic: '🧲', name: 'Magnetometer (MTM) แบบกางได้', where: 'ext', ev: 'src', sub: 'บูมกางได้ในชุด AOCS',
-  desc: 'บูมวัดสนามแม่เหล็กแบบกางได้ (deployable MTM) เพื่อลดการรบกวนจากตัวดาวเทียม ความยาวบูมจริงไม่ระบุ — แสดงตัวอย่าง (กางได้ในแผงควบคุม)',
-  specs: [['ชนิด', 'Deployable MTM (ชุด AOCS ISISPACE)', [3]], ['ความยาวบูม', 'ไม่ระบุ — ภาพประกอบ', []]], look: [0.9, -0.8, 0.5], dist: 52 });
+  desc: 'บูมวัดสนามแม่เหล็กแบบกางได้ (deployable MTM) ความยาวบูมจริงไม่ระบุ — แสดงตัวอย่าง (กางได้ในแผงควบคุม)', specs: [['ชนิด', 'Deployable MTM', [6]], ['ความยาวบูม', 'ไม่ระบุ — ภาพประกอบ', []]], look: [0.9, -0.8, 0.5], dist: 52 });
 def({ id: 'gnss', ic: '🛰️', name: 'GNSS receiver + เสาอากาศ', where: 'both', ev: 'src', sub: 'ตำแหน่ง ≈ 2 m',
-  desc: 'รับสัญญาณ GNSS เพื่อหาตำแหน่งและเวลา (เสาอากาศ patch ด้านบน และบอร์ดรับสัญญาณภายใน — ตำแหน่งเป็นภาพประกอบ)',
-  specs: [['ความแม่นยำตำแหน่ง', '≈ 2 m', [1]], ['เสาอากาศ/บอร์ด', 'ตำแหน่งภาพประกอบ', []]], look: [0.3, -1, 1.1], dist: 36 });
+  desc: 'รับสัญญาณ GNSS เพื่อหาตำแหน่งและเวลา (ตำแหน่งในโมเดลเป็นภาพประกอบ)', specs: [['ความแม่นยำตำแหน่ง', '≈ 2 m', [10]], ['เสาอากาศ/บอร์ด', 'ตำแหน่งภาพประกอบ', []]], look: [0.3, -1, 1.1], dist: 36 });
 def({ id: 'uhf', ic: '📻', name: 'TRXVU (UHF/VHF TT&C) + เสาอากาศ', where: 'both', ev: 'src', sub: '401.124 MHz BPSK 1k2',
-  desc: 'วิทยุสื่อสารควบคุมและเทเลเมทรี (TT&C) ของ ISISPACE (TRXVU) ใช้ลิงก์ UHF ตามฐานข้อมูล SatNOGS ส่วนชนิดเสาอากาศ/การกางไม่ระบุ — แสดงเสาแบบ monopole เป็นภาพประกอบ',
-  specs: [['ตัวรับส่ง', 'ISISPACE TRXVU', [2]], ['อัตราข้อมูล TT&C', '9.6 kbps', [2]], ['ดาวน์ลิงก์เทเลเมทรี', '401.124 MHz · BPSK 1200 baud', [5]], ['รายการอื่นใน SatNOGS', '401.5 MHz FM (ชุมชน)', [5]], ['เสาอากาศ', 'ภาพประกอบ', []]], look: [0.6, 1, 0.5], dist: 44 });
+  desc: 'วิทยุควบคุมและเทเลเมทรีของ ISISPACE (TRXVU) ลิงก์ UHF ตาม SatNOGS ชนิดเสาอากาศ/การกางไม่ระบุ — แสดงเสา monopole เป็นภาพประกอบ',
+  specs: [['ตัวรับส่ง', 'ISISPACE TRXVU', [11]], ['อัตราข้อมูล TT&C', '9.6 kbps', [11]], ['ดาวน์ลิงก์เทเลเมทรี', '401.124 MHz · BPSK 1200 baud', [12]], ['เสาอากาศ', 'ภาพประกอบ', []]], look: [0.6, 1, 0.5], dist: 44 });
 def({ id: 'sband', ic: '📡', name: 'ISISPACE TXS S-band + เสาอากาศ', where: 'both', ev: 'src', sub: 'ดาวน์ลิงก์ข้อมูลภาพ',
-  desc: 'ตัวส่ง S-band ความเร็วสูง (TXS) สำหรับส่งข้อมูลภาพลงสถานีรับ — เสาอากาศ patch ที่หน้า nadir เป็นภาพประกอบ',
-  specs: [['ตัวส่ง', 'ISISPACE high-speed S-band transmitter (TXS)', [2]], ['อัตราข้อมูล', 'มีรายงาน ≈ 4.3 Mbps (ยังไม่ยืนยันกับต้นฉบับ)', [2]], ['เสาอากาศ', 'ภาพประกอบ (patch ทั่วไป)', []]], look: [0.3, -1, -0.9], dist: 36 });
-def({ id: 'led', ic: '💡', name: 'Optical LED beacon', where: 'ext', ev: 'src', sub: 'เพย์โหลดเสริม (NAPA-1 ไม่มี)',
-  desc: 'ไฟ LED ออปติคอลสำหรับให้สังเกต/ติดตามจากภาคพื้นดิน (ใช้ช่วงทดสอบและ commissioning) ตำแหน่งจริงไม่ระบุ — แสดงที่หน้าบนเป็นภาพประกอบ',
-  specs: [['ชนิด', 'LED optical beacon', [4, 2]], ['ตำแหน่ง', 'ภาพประกอบ', []]], look: [0.3, -1, 1.1], dist: 36 });
-def({ id: 'obc', ic: '🧠', name: 'On-board computer (OBC)', where: 'int', ev: 'est', sub: 'ISISPACE · รุ่นไม่ระบุ',
-  desc: 'คอมพิวเตอร์บนดาวเทียมสำหรับสั่งงานและจัดการข้อมูล ผู้ผลิตแพลตฟอร์มคือ ISISPACE แต่รุ่น/สเปกของ NAPA-2 ไม่ระบุ — แสดงเป็นบอร์ดมาตรฐาน CubeSat (ภาพประกอบ)',
-  specs: [['รุ่น', 'ไม่ระบุ', []]], look: [-0.7, -0.6, 0.5], dist: 46 });
+  desc: 'ตัวส่ง S-band ความเร็วสูง (TXS) ส่งข้อมูลภาพลงสถานีรับ (เสาอากาศ patch ที่หน้า nadir เป็นภาพประกอบ)',
+  specs: [['ตัวส่ง', 'ISISPACE high-speed S-band transmitter (TXS)', [11]], ['อัตราข้อมูล', 'มีรายงาน ≈ 4.3 Mbps (ยังไม่ยืนยันกับต้นฉบับ)', [11]], ['เสาอากาศ', 'ภาพประกอบ', []]], look: [0.3, -1, -0.9], dist: 36 });
+def({ id: 'led', ic: '💡', name: 'Optical LED beacon', where: 'ext', ev: 'src', sub: 'มีการสังเกตการณ์ LED จากภาคพื้นดิน',
+  desc: 'ไฟ LED ออปติคอลสำหรับให้สังเกต/ติดตามจากภาคพื้นดิน — มีบล็อก SatTrackCam รายงานการสังเกตเห็น LED ครั้งแรก (nanosats.eu อ้างอิงบล็อกนี้) ตำแหน่งจริงไม่ระบุ — แสดงที่หน้าบนเป็นภาพประกอบ',
+  specs: [['ชนิด', 'LED optical beacon', [9, 11]], ['ตำแหน่ง', 'ภาพประกอบ', []]], look: [0.3, -1, 1.1], dist: 36 });
+def({ id: 'obc', ic: '🧠', name: 'On-board computer (OBC)', where: 'int', ev: 'est', sub: 'ISISPACE · Flight SW: Kubos (partner)',
+  desc: 'คอมพิวเตอร์บนดาวเทียม — nanosats.eu ระบุ Kubos เป็น partner (ซอฟต์แวร์การบินที่รู้จักทั่วไป) แต่ไม่ระบุรุ่น OBC — แสดงบอร์ดมาตรฐานเป็นภาพประกอบ',
+  specs: [['Partner', 'Kubos', [1]], ['รุ่น OBC', 'ไม่ระบุ', []]], look: [-0.7, -0.6, 0.5], dist: 46 });
 def({ id: 'eps', ic: '⚡', name: 'EPS (ระบบจ่ายไฟ)', where: 'int', ev: 'est', sub: 'เซลล์แสงอาทิตย์ + แบตเตอรี่',
-  desc: 'จัดการไฟจากเซลล์แสงอาทิตย์ ชาร์จแบตเตอรี่ และจ่ายไฟให้ทุกระบบ (รุ่นไม่ระบุ — บอร์ดมาตรฐานเป็นภาพประกอบ)',
-  specs: [['ระบบไฟ', 'Solar cells + batteries', [6]], ['รุ่น/แรงดัน', 'ไม่ระบุ', []]], look: [-0.7, -0.6, 0.5], dist: 46 });
+  desc: 'จัดการไฟจากเซลล์แสงอาทิตย์ ชาร์จแบตเตอรี่ และจ่ายไฟให้ทุกระบบ (รุ่นไม่ระบุ — บอร์ดมาตรฐานเป็นภาพประกอบ)', specs: [['ระบบไฟ', 'Solar cells + batteries', [13]], ['รุ่น/แรงดัน', 'ไม่ระบุ', []]], look: [-0.7, -0.6, 0.5], dist: 46 });
 def({ id: 'battery', ic: '🔋', name: 'แบตเตอรี่', where: 'int', ev: 'est', sub: 'ชนิด/ความจุไม่ระบุ',
-  desc: 'ชุดแบตเตอรี่เก็บพลังงานช่วงอยู่ในเงาโลก (ชนิดและความจุไม่ระบุ — กล่องแทนเป็นภาพประกอบ)',
-  specs: [['ชนิด/ความจุ', 'ไม่ระบุ', []]], look: [-0.7, -0.6, 0.5], dist: 46 });
+  desc: 'ชุดแบตเตอรี่เก็บพลังงานช่วงอยู่ในเงาโลก (ชนิดและความจุไม่ระบุ — กล่องแทนเป็นภาพประกอบ)', specs: [['ชนิด/ความจุ', 'ไม่ระบุ', []]], look: [-0.7, -0.6, 0.5], dist: 46 });
 def({ id: 'aocs', ic: '🎯', name: 'บอร์ด AOCS (ISISPACE)', where: 'int', ev: 'src', sub: 'ท่าทาง 3 แกน ชี้ nadir',
-  desc: 'ระบบควบคุมท่าทางและวงโคจรที่ ISISPACE ออกแบบใหม่สำหรับภารกิจนี้ รองรับการชี้ nadir ของกล้อง การชดเชยการเคลื่อนที่ (FMC) และ TDI สูง',
-  specs: [['ท่าทาง', '3-axis nadir pointing', [3]], ['ความแม่นยำ / เสถียร', '< 0.1° / < 0.05°', [1]], ['ความรู้ท่าทาง', '< 0.03°', [1, 3]], ['ตำแหน่ง (GNSS)', '≈ 2 m', [1]]], look: [-0.7, -0.6, 0.5], dist: 46 });
-def({ id: 'rw', ic: '🌀', name: 'Actuators (reaction wheels / magnetorquers?)', where: 'int', ev: 'unk', sub: 'ชนิดไม่ระบุในแหล่งข้อมูล',
-  desc: 'ระบบ 3 แกนต้องมีตัวขับท่าทาง แต่แหล่งข้อมูลที่พบไม่ระบุชนิด/จำนวน/ตำแหน่ง — แสดงเป็นล้อโมเมนตัมตัวอย่างเพื่อภาพประกอบเท่านั้น ไม่ควรถือเป็นข้อมูลจริง',
-  specs: [['ชนิด/จำนวน', 'ไม่ระบุ', []]], look: [0.5, 0.4, 0.6], dist: 46 });
+  desc: 'ระบบควบคุมท่าทางและวงโคจรที่ ISISPACE ออกแบบสำหรับภารกิจนี้ รองรับการชี้ nadir ของกล้อง การชดเชยการเคลื่อนที่ (FMC) และ TDI สูง',
+  specs: [['ท่าทาง', '3-axis nadir pointing', [6]], ['ความแม่นยำ / เสถียร', '< 0.1° / < 0.05°', [10]], ['ความรู้ท่าทาง', '< 0.03°', [6, 10]]], look: [-0.7, -0.6, 0.5], dist: 46 });
+def({ id: 'rw', ic: '🌀', name: 'Actuators ของ AOCS (ล้อโมเมนตัม / แม่เหล็ก?)', where: 'int', ev: 'unk', sub: 'CubeSpace เป็น partner · ชนิดไม่ระบุ',
+  desc: 'nanosats.eu ระบุ CubeSpace เป็น partner (ผู้ผลิตชุด ADCS ที่รู้จักทั่วไป) แต่ไม่ระบุว่าให้ชิ้นใด ระบบ 3 แกนต้องมีตัวขับท่าทาง จึงแสดงล้อโมเมนตัมตัวอย่างเป็นภาพประกอบเท่านั้น ไม่ควรถือเป็นข้อมูลจริง',
+  specs: [['Partner', 'CubeSpace', [1]], ['ชนิด/จำนวน/ตำแหน่ง', 'ไม่ระบุ', []]], look: [0.5, 0.4, 0.6], dist: 46 });
 
 // ------------------------------------------------------------ build model
 const sat = new THREE.Group(); sat.position.z = CZ; scene.add(sat);
@@ -147,7 +159,8 @@ pXm.children.slice(1).forEach((c) => { c.children.forEach((m, k) => { m.position
 // nadir window (camera aperture) + S-band patch (bottom panel)
 const CAM_X = 5.7, CAM_Y = -9.0;
 { const ring = cyl(pBot, 'camera', 3.9, 0.3, 0x1a1c22, [CAM_X, CAM_Y, -0.25], 'z'); const lens = cyl(pBot, 'camera', 3.2, 0.12, 0x0c1a38, [CAM_X, CAM_Y, -0.42], 'z', { metalness: 0.9, roughness: 0.1 }); lens.material.emissive = new THREE.Color(0x0a1a44); lens.material.emissiveIntensity = 0.5;
-  bx(pBot, 'sband', 4.2, 4.2, 0.25, 0xd8c070, [-CAM_X, 11.5, -0.2], { metalness: 0.8, roughness: 0.3 }); }
+  bx(pBot, 'sband', 4.2, 4.2, 0.25, 0xd8c070, [-CAM_X, 11.5, -0.2], { metalness: 0.8, roughness: 0.3 });
+  cyl(pBot, 'gecko', 2.1, 0.3, 0x1a1c22, [-CAM_X, -13.0, -0.25], 'z'); const gl = cyl(pBot, 'gecko', 1.6, 0.12, 0x2a1a44, [-CAM_X, -13.0, -0.42], 'z', { metalness: 0.9, roughness: 0.1 }); gl.material.emissive = new THREE.Color(0x24104a); gl.material.emissiveIntensity = 0.5; }
 // zenith: GNSS patch, sun sensors, LED beacon
 bx(pTop, 'gnss', 2.8, 2.8, 0.3, 0x2c4a2f, [-6.0, 12.0, 0.3], { roughness: 0.6 });
 const ledMeshes = []; for (let i = 0; i < 3; i++) { const l = cyl(pTop, 'led', 0.4, 0.3, 0xfff1c0, [6.0 + (i - 1) * 1.3, 12.5, 0.3], 'z', { emissive: 0xffe9a0, emissiveIntensity: 0.9 }); ledMeshes.push(l); }
@@ -163,27 +176,34 @@ const boom = new THREE.Group(); boom.position.set(7.0, 0.1, -2.0); pYp.add(boom)
 const boomM = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 1, 10), std(0x4a4f5c, { metalness: 0.5 })); boom.add(boomM); reg('mtm', boomM);
 const boomHead = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.6, 1.6), std(0x1d6b3a)); boom.add(boomHead); reg('mtm', boomHead);
 bx(pYp, 'mtm', 2.2, 0.6, 2.2, 0x2a2f3a, [7.0, 0.35, -2.0]);
+cyl(pYp, 'thruster', 0.9, 0.5, 0x4a4f5c, [-1.0, 0.35, -1.0], 'y', { metalness: 0.7 }); cyl(pYp, 'thruster', 0.45, 1.4, 0xc9a24a, [-1.0, 1.0, -1.0], 'y', { metalness: 0.8 });   // I2T5 nozzle (illustrative)
 function setDeploy(t) {            // t = 0 stowed, 1 deployed
   const wl = 4 + 13 * t, bl = 3 + 20 * t;
   whipM.scale.y = wl; whipM.position.y = wl / 2 + 0.5; boomM.scale.y = bl; boomM.position.y = bl / 2 + 0.5; boomHead.position.y = bl + 1.2;
 }
 setDeploy(0);
 
-// ---- internals (two 1U-wide columns: electronics stack at x<0, camera/payload at x>0)
-function item(id, mover = true) { const g = new THREE.Group(); sat.add(g); if (mover) movers.push({ g, base: g.position.clone(), dir: V(0, 0, 0), dist: 0, ex: V(0, 0, 0) }); return g; }
+// ---- internals (two 1U-wide columns: electronics / Gecko / battery / thruster at x<0, Multiscape payload + wheels at x>0) — ILLUSTRATIVE LAYOUT
 const COLX = -5.7;
-// camera body (right column)
-const camG = new THREE.Group(); camG.position.set(CAM_X, -9.0, 0); sat.add(camG); movers.push({ g: camG, base: camG.position.clone(), dir: V(0, 0, 0), dist: 0, ex: V(7, -6, 0) });
-bx(camG, 'camera', 10.0, 17.0, 7.4, 0x20242e, [0, -0.0, 0.4], { metalness: 0.6 }); bx(camG, 'camera', 8.6, 14.0, 0.3, 0x3d4658, [0, 0, 4.3]);
+function mv(g, ex) { sat.add(g); movers.push({ g, base: g.position.clone(), dir: V(0, 0, 0), dist: 0, ex }); return g; }
+// main imager body (right column)
+const camG = mv(new THREE.Group(), V(7, -6, 0)); camG.position.set(CAM_X, -9.0, 0); movers[movers.length - 1].base.copy(camG.position);
+bx(camG, 'camera', 10.0, 17.0, 7.4, 0x20242e, [0, 0.0, 0.4], { metalness: 0.6 }); bx(camG, 'camera', 8.6, 14.0, 0.3, 0x3d4658, [0, 0, 4.3]);
 cyl(camG, 'camera', 3.4, 3.2, 0x0b0c10, [0, 0, -3.0], 'z'); bx(camG, 'camera', 5.0, 4.0, 3.0, 0x0e1730, [0, 4.5, 0.4]);
+// Gecko imager body (left column, front)
+const gkG = mv(new THREE.Group(), V(-7, -7, 0)); gkG.position.set(COLX, -13.0, 0); movers[movers.length - 1].base.copy(gkG.position);
+bx(gkG, 'gecko', 9.0, 7.0, 4.6, 0x2a2438, [0, 0, -0.9], { metalness: 0.5 }); cyl(gkG, 'gecko', 1.9, 3.0, 0x0b0c10, [0, 0, -3.1], 'z'); bx(gkG, 'gecko', 6.0, 3.0, 0.3, 0x3d3458, [0, 0, 1.6]);
 // electronics boards (PC/104-style 9.0 x 9.6 cm), stacked along Y in the left column
-const BOARDS = [['aocs', 0x1b6b4a, -15.2], ['gnss', 0x1b6b4a, -12.8], ['obc', 0x1d5a8a, -10.4], ['eps', 0x7a3a1b, -8.0], ['uhf', 0x1b6b4a, -5.6], ['sband', 0x3a2a6b, -3.2]];
-BOARDS.forEach(([id, col, y], i) => { const g = new THREE.Group(); g.position.set(COLX, y, 0); sat.add(g); movers.push({ g, base: g.position.clone(), dir: V(0, 0, 0), dist: 0, ex: V(0, (i - 2.5) * 3.2, 0) });
+const BOARDS = [['aocs', 0x1b6b4a, -8.4], ['gnss', 0x1b6b4a, -6.2], ['obc', 0x1d5a8a, -4.0], ['eps', 0x7a3a1b, -1.8], ['uhf', 0x1b6b4a, 0.4], ['sband', 0x3a2a6b, 2.6]];
+BOARDS.forEach(([id, col, y], i) => { const g = mv(new THREE.Group(), V(0, (i - 2.5) * 3.2, 0)); g.position.set(COLX, y, 0); movers[movers.length - 1].base.copy(g.position);
   bx(g, id, 9.6, 0.16, 9.0, col, [0, 0, 0], { roughness: 0.7, metalness: 0.1 }); bx(g, id, 2.2, 0.5, 2.0, 0x15151a, [1.5, 0.3, 1.2]); bx(g, id, 1.6, 0.35, 1.2, 0x15151a, [-2.2, 0.25, -1.4]); bx(g, id, 4.6, 0.12, 0.3, 0xd9b44a, [0, 0.12, 4.2], { metalness: 0.8 }); });
-// battery pack + reaction-wheel illustration
-{ const g = new THREE.Group(); g.position.set(COLX, 3.2, 0); sat.add(g); movers.push({ g, base: g.position.clone(), dir: V(0, 0, 0), dist: 0, ex: V(0, 4, 0) }); bx(g, 'battery', 9.0, 8.0, 4.6, 0x2c3b5a, [0, 0, 0], { metalness: 0.3 }); for (let i = 0; i < 4; i++) cyl(g, 'battery', 0.9, 7.6, 0xb4b8c4, [(i - 1.5) * 2.1, 0, 0.9], 'y', { metalness: 0.7 }); }
-{ const g = new THREE.Group(); g.position.set(0, 12.2, 0); sat.add(g); movers.push({ g, base: g.position.clone(), dir: V(0, 0, 0), dist: 0, ex: V(0, 5, 0) });
-  cyl(g, 'rw', 2.4, 2.4, 0x8d97a8, [COLX, 0, -1.8], 'z', { metalness: 0.7 }); cyl(g, 'rw', 2.4, 2.4, 0x8d97a8, [COLX + 5.2, 0.0, 1.5], 'x', { metalness: 0.7 }); cyl(g, 'rw', 2.4, 2.4, 0x8d97a8, [COLX + 11.4, 0, 0], 'y', { metalness: 0.7 }); }
+// battery pack
+{ const g = mv(new THREE.Group(), V(0, 4, 0)); g.position.set(COLX, 8.0, 0); movers[movers.length - 1].base.copy(g.position); bx(g, 'battery', 9.0, 7.0, 4.6, 0x2c3b5a, [0, 0, 0], { metalness: 0.3 }); for (let i = 0; i < 4; i++) cyl(g, 'battery', 0.9, 6.6, 0xb4b8c4, [(i - 1.5) * 2.1, 0, 0.9], 'y', { metalness: 0.7 }); }
+// iodine tank of the I2T5 thruster (illustrative) near the +y end
+{ const g = mv(new THREE.Group(), V(0, 6, 0)); g.position.set(COLX, 14.6, 0); movers[movers.length - 1].base.copy(g.position); cyl(g, 'thruster', 3.1, 6.0, 0x6a6f7e, [0, 0, 0], 'y', { metalness: 0.6 }); bx(g, 'thruster', 4.0, 1.6, 4.0, 0x2a2f3a, [4.2, 1.2, 0]); }
+// reaction-wheel illustration (right column, +y end)
+{ const g = mv(new THREE.Group(), V(0, 5, 0)); g.position.set(CAM_X, 11.0, 0); movers[movers.length - 1].base.copy(g.position);
+  cyl(g, 'rw', 2.2, 2.2, 0x8d97a8, [-2.6, -2.0, -2.0], 'z', { metalness: 0.7 }); cyl(g, 'rw', 2.2, 2.2, 0x8d97a8, [2.6, 0, -1.0], 'x', { metalness: 0.7 }); cyl(g, 'rw', 2.2, 2.2, 0x8d97a8, [0, 3.2, 1.6], 'y', { metalness: 0.7 }); }
 
 // ------------------------------------------------------------ dimension lines + scale references
 const dimObjs = [];
@@ -216,10 +236,10 @@ function addLabel(id, text, local, off, ev) {
   const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0, 0, 0), V(0, 0, 0)]), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 }));
   scene.add(s, l); labels.push({ s, l, local: V(...local), off: V(...off), id });
 }
-addLabel('camera', 'กล้อง MultiScape100', [CAM_X, CAM_Y, -H / 2], [0, -4, -6], 'src'); addLabel('sband', 'S-band (TXS)', [-CAM_X, 11.5, -H / 2], [0, 4, -6], 'src');
+addLabel('camera', 'กล้อง Multiscape', [CAM_X, CAM_Y, -H / 2], [0, -4, -6], 'src'); addLabel('sband', 'S-band (TXS)', [-CAM_X, 11.5, -H / 2], [0, 4, -6], 'src');
 addLabel('gnss', 'GNSS', [-6, 12, H / 2], [-5, 2, 6], 'src'); addLabel('led', 'LED beacon', [6, 12.5, H / 2], [5, 2, 6], 'src'); addLabel('solar', 'เซลล์แสงอาทิตย์', [0, 0, H / 2], [-14, 4, 5], 'est');
 addLabel('startracker', 'Star tracker', [-4, -L / 2 - 3, 0], [-3, -6, 4], 'src'); addLabel('uhf', 'UHF/VHF (TRXVU)', [-7, L / 2 + 6, 2], [-6, 2, 5], 'src'); addLabel('mtm', 'MTM boom', [7, L / 2 + 4, -2], [6, 2, -5], 'src');
-addLabel('sunsens', 'Sun sensor', [8.5, 4, H / 2], [7, 0, 5], 'src');
+addLabel('sunsens', 'Sun sensor', [8.5, 4, H / 2], [7, 0, 5], 'src'); addLabel('gecko', 'SCS Gecko', [-CAM_X, -13, -H / 2], [-6, -2, -6], 'src'); addLabel('thruster', 'I2T5 thruster', [-1, L / 2 + 1.5, -1], [-6, 4, -4], 'src');
 
 // ------------------------------------------------------------ selection
 const sel = { id: null }; let filter = 'all'; let xrayUser = 0, xrayAuto = 0, exploded = 0;
