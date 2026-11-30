@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAT-ADCS Wiring</title>
+<meta name="description" content="3D wiring guide: ESP32, MPU9250, MG996R servos, power, NRF24L01 with colour-coded wires">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='8' width='24' height='16' rx='2' fill='%231b2a44'/%3E%3Cpath d='M6 12h20M6 16h20M6 20h20' stroke='%23ffb020' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="orbit.css">
+<link rel="stylesheet" href="wiring.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.js",
+  "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<header id="topbar">
+  <div class="brand"><b>SAT-ADCS</b><span>Wiring Guide</span></div>
+  <nav class="navtabs"><a href="./">🎛 Ground Rig</a><a class="active" href="wiring.html">🔌 Wiring</a><a href="orbit.html">🌍 Orbit</a></nav>
+  <span class="simpill" title="โมเดล 3 มิติสำหรับดูวิธีต่อสาย — ตรวจกับบอร์ดจริงก่อนจ่ายไฟทุกครั้ง">แบบการต่อสาย</span>
+  <div class="grow"></div>
+  <span id="ver" class="verpill" title="เวอร์ชัน/จำนวนรอบการพัฒนา (อัปเดตอัตโนมัติทุกครั้งที่ deploy)">v…</span>
+</header>
+
+<main class="orbitMain">
+  <section class="col left">
+    <div class="card">
+      <h3>Wire colors <small>สีสาย (กดเพื่อดูเส้นนั้น)</small></h3>
+      <div id="legend" class="legend"></div>
+    </div>
+    <div class="card">
+      <h3>Steps <small>ลำดับการต่อ</small></h3>
+      <ol id="steps" class="steps"></ol>
+    </div>
+    <div class="card">
+      <h3>View <small>มุมมอง</small></h3>
+      <label class="chk"><input type="checkbox" id="vNames" checked> ชื่ออุปกรณ์</label>
+      <label class="chk"><input type="checkbox" id="vPins" checked> ชื่อขา (เฉพาะขาที่ใช้)</label>
+      <label class="chk"><input type="checkbox" id="vFlow" checked> จำลองสัญญาณวิ่งในสาย + Servo ตาม Ground Rig</label>
+      <div class="row gap"><button id="btnOverview" class="grow">ภาพรวม</button><button id="btnTop" class="grow">มองจากบน</button><button id="btnClear" class="grow">ล้างการเลือก</button></div>
+    </div>
+  </section>
+
+  <section class="col center">
+    <div id="viewWrap" class="orbView">
+      <canvas id="view3d"></canvas>
+      <div id="badge" class="badge">WIRING · 3D</div>
+      <div id="selInfo" class="readout" hidden></div>
+      <div class="viewHint">ลาก = หมุนกล้อง · ล้อ = ซูม · คลิกอุปกรณ์/สายในฉาก หรือเลือกจากรายการ</div>
+      <button id="btnFs" class="small viewFs" style="top:10px">⛶ เต็มจอ</button>
+    </div>
+    <div class="dim small" id="srcNote"></div>
+  </section>
+
+  <section class="col right">
+    <div class="card">
+      <h3>Devices <small>รายชื่ออุปกรณ์ (กดเพื่อไปที่อุปกรณ์)</small></h3>
+      <div id="devList" class="devList"></div>
+    </div>
+    <div class="card" id="detail">
+      <h3>Detail <small>รายละเอียด</small></h3>
+      <div id="detailBody" class="dim">เลือกอุปกรณ์จากรายการด้านบน หรือคลิกในฉาก 3D</div>
+    </div>
+  </section>
+</main>
+<footer>โมเดลประมาณขนาดจริง (1 หน่วย = 1 ซม.) · ตำแหน่งขาตามบอร์ด ESP32 DevKit V1 (30 ขา) และ GY-9250 · ตรวจสอบกับบอร์ดของคุณก่อนต่อ/จ่ายไฟ</footer>
+<script type="module" src="wiring.js"></script>
+</body>
+</html>
