@@ -436,6 +436,13 @@ function hud(L, s, eclipse, sun) {
   $('readout').textContent = `ALT ${orb.alt} km · INC ${orb.inc}° · T ${(T / 60).toFixed(1)} min\nAZ ${L.az.toFixed(0)}° EL ${L.el.toFixed(1)}° RNG ${L.range.toFixed(0)} km`;
 }
 
+// ?preset=napa2 : NAPA-2-like SSO (alt ~550 km, i ~97.5 deg, LTAN 14:30). RAAN derived from the Sun's right ascension (approximate, simulated)
+if (new URLSearchParams(location.search).get('preset') === 'napa2') {
+  const sd = sunDir(Date.now()); const ra = Math.atan2(sd.y, sd.x) * R2D;
+  orb.alt = 550; orb.inc = 97.5; orb.raan = (((ra + (14.5 - 12) * 15) % 360) + 360) % 360;
+  $('oAlt').value = orb.alt; $('oInc').value = orb.inc; $('oRaan').value = Math.round(orb.raan);
+  satTag.material.map = tagSprite('NAPA-2 (จำลองวงโคจร)', '#7fe8ff').material.map;
+}
 placeGs(); rebuildOrbitLine(); setCam('earth');
 const p0 = findPass(simMs); if (p0 && !p0.inProgress) simMs = p0.aos - 60000;
 log('Orbit simulation เริ่มต้น · ข้ามไปก่อน pass แรกของ ' + gs.name, '#bfe9ff');

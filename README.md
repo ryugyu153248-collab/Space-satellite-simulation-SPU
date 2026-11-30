@@ -7,7 +7,7 @@ Ground Control Station สำหรับจำลองและควบคุ
 |---|---|---|
 | 🖥️ Desktop App | [`desktop/`](desktop) | Python 3 · PySide6 · pyqtgraph(OpenGL) · PySerial · Matplotlib |
 | 🔌 ESP32 Firmware | [`firmware/`](firmware) | Arduino framework · Wire · ESP32Servo · ArduinoJson |
-| 🌐 Web version (Vercel) | [`web/`](web) | three.js · Web Serial API (Chrome/Edge) — โปรโตคอลเดียวกับ Desktop · มีหน้า **Wiring** (`wiring.html`) แบบการต่อสาย 3 มิติแยกสี และหน้า **Orbit** (`orbit.html`) จำลองดาวเทียมโคจร + ลิงก์วิทยุ |
+| 🌐 Web version (Vercel) | [`web/`](web) | three.js · Web Serial API (Chrome/Edge) — โปรโตคอลเดียวกับ Desktop · มีหน้า **NAPA-2** (`napa2.html`) โมเดลดาวเทียมจริงขนาดจริง ภายใน/ภายนอก พร้อมแหล่งอ้างอิงและระดับความมั่นใจ · หน้า **Wiring** (`wiring.html`) แบบการต่อสาย 3 มิติแยกสี และหน้า **Orbit** (`orbit.html`) จำลองดาวเทียมโคจร + ลิงก์วิทยุ |
 | 📚 Docs | [`docs/`](docs) | Wiring diagram · Installation · User manual |
 
 ## Modes
