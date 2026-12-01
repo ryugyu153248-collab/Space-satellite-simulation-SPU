@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="936" height="260" viewBox="0 0 936 260" font-family="sans-serif" font-size="12">
+<rect width="100%" height="100%" fill="#fff"/>
+<path d="M 82 40 L 854.0699093756466 40 A 42 42 0 0 1 896.0699093756466 82 L 896.0699093756466 88.0 A 42 42 0 0 1 854.0699093756466 130.0 L 82 130.0 A 42 42 0 0 1 40 88.0 L 40 82 A 42 42 0 0 1 82 40 Z" fill="none" stroke="#e00" stroke-width="1.2"/>
+<line x1="292.26747734391165" y1="22" x2="292.26747734391165" y2="148.0" stroke="#06c" stroke-width="1" stroke-dasharray="6 4"/>
+<line x1="643.8024320317348" y1="22" x2="643.8024320317348" y2="148.0" stroke="#06c" stroke-width="1" stroke-dasharray="6 4"/>
+<circle cx="82.000" cy="85.0" r="12.0" fill="none" stroke="#e00" stroke-width="1.2"/>
+<circle cx="98.971" cy="101.97056274847714" r="4.5" fill="none" stroke="#e00" stroke-width="1.2"/>
+<circle cx="65.029" cy="101.97056274847714" r="4.5" fill="none" stroke="#e00" stroke-width="1.2"/>
+<circle cx="65.029" cy="68.02943725152286" r="4.5" fill="none" stroke="#e00" stroke-width="1.2"/>
+<circle cx="98.971" cy="68.02943725152286" r="4.5" fill="none" stroke="#e00" stroke-width="1.2"/>
+<circle cx="854.070" cy="85.0" r="12.0" fill="none" stroke="#e00" stroke-width="1.2"/>
+<circle cx="438.0349546878233" cy="55.0" r="4.800000000000001" fill="none" stroke="#e00" stroke-width="1.2"/>
+<circle cx="438.0349546878233" cy="115.0" r="4.800000000000001" fill="none" stroke="#e00" stroke-width="1.2"/>
+<circle cx="498.0349546878233" cy="55.0" r="4.800000000000001" fill="none" stroke="#e00" stroke-width="1.2"/>
+<circle cx="498.0349546878233" cy="115.0" r="4.800000000000001" fill="none" stroke="#e00" stroke-width="1.2"/>
+<circle cx="468.0349546878233" cy="85.0" r="12.0" fill="none" stroke="#e00" stroke-width="1.2"/>
+<text x="40" y="160.0" fill="#000">แผ่นคลี่ Tilt-U ยาว สำหรับ CubeSat 1U — อะลูมิเนียม 2 mm · ความกว้างแถบ 30 mm · ความยาวแผ่นคลี่ ≈ 285.4 mm</text>
+<text x="40" y="180.0" fill="#06c">เส้นประน้ำเงิน = แนวพับ 90° (รัศมีด้านใน 2 mm) ที่ 84.1 และ 201.3 mm จากปลายซ้าย · เส้นแดง = ตัด</text>
+<text x="40" y="200.0" fill="#000">ระยะระหว่างแขนด้านใน 117 mm · แขนยาวนอก 86 mm · รูหมุนอยู่ห่างปลายแขน 14 mm</text>
+<text x="40" y="220.0" fill="#c00">DRAFT — ตรวจขนาดรู horn/เพลา/ตลับลูกปืนกับของจริงก่อนส่งตัด (รู Ø3 ×4 บนวงกลม Ø16 และ Ø8 เป็นค่าสมมติ)</text>
+</svg>
