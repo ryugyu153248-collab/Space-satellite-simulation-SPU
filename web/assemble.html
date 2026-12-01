@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAT-ADCS Assembly</title>
+<meta name="description" content="Step-by-step 3D assembly guide for the 3-axis satellite attitude rig">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='8' width='24' height='16' rx='2' fill='%231b2a44'/%3E%3Cpath d='M6 12h20M6 16h20M6 20h20' stroke='%23ffb020' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="orbit.css">
+<link rel="stylesheet" href="wiring.css">
+<link rel="stylesheet" href="assemble.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.js",
+  "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<header id="topbar">
+  <div class="brand"><b>SAT-ADCS</b><span>Assembly Guide</span></div>
+  <nav class="navtabs"><a href="./">🎛 Ground Rig</a><a href="wiring.html">🔌 Wiring</a><a class="active" href="assemble.html">🧰 Assembly</a><a href="napa2.html" title="ดาวเทียม NAPA-2 ขนาดจริง ทั้งภายในและภายนอก">🛰 NAPA-2</a><a href="orbit.html">🌍 Orbit</a></nav>
+  <span class="simpill" title="คู่มือประกอบแบบ 3 มิติ — ขนาดโครงปรับตามกล่อง CubeSat 1U ที่คุณใช้">แนวทางการประกอบ</span>
+  <div class="grow"></div>
+  <span id="ver" class="verpill" title="เวอร์ชัน/จำนวนรอบการพัฒนา"></span>
+</header>
+
+<main class="orbitMain">
+  <section class="col left">
+    <div class="card">
+      <h3>Steps <small>ลำดับการประกอบ</small> <small id="prog" style="float:right"></small></h3>
+      <ol id="steps" class="steps asm"></ol>
+    </div>
+    <div class="card">
+      <h3>View <small>มุมมอง</small></h3>
+      <label class="chk"><input type="checkbox" id="vGhost" checked> แสดงชิ้นส่วนที่ยังไม่ประกอบแบบจาง</label>
+      <label class="chk"><input type="checkbox" id="vNames" checked> ชื่อชิ้นส่วน</label>
+      <label class="chk"><input type="checkbox" id="vSpin"> หมุนโมเดลอัตโนมัติ</label>
+      <div class="row gap"><button id="btnOverview" class="grow">ภาพรวม</button><button id="btnTop" class="grow">มองจากบน</button><button id="btnReset" class="grow">ล้างที่ติ๊ก</button></div>
+    </div>
+  </section>
+
+  <section class="col center">
+    <div id="viewWrap" class="orbView">
+      <canvas id="view3d"></canvas>
+      <div id="badge" class="badge">ASSEMBLY · 3D</div>
+      <div class="viewHint">ลาก = หมุนกล้อง · ล้อ = ซูม · กด ◀ ▶ หรือปุ่มลูกศรเพื่อเปลี่ยนขั้นตอน</div>
+      <button id="btnFs" class="small viewFs" style="top:10px">⛶ เต็มจอ</button>
+    </div>
+    <div class="row gap asmNav"><button id="btnPrev" class="grow">◀ ขั้นก่อนหน้า</button><button id="btnNext" class="grow primary">ขั้นถัดไป ▶</button></div>
+  </section>
+
+  <section class="col right">
+    <div class="card" id="detail"><div id="detailBody"></div></div>
+    <div class="card"><h3>Parts <small>รายการชิ้นส่วนทั้งหมด (ติ๊กเมื่อเตรียมครบ)</small></h3><div id="parts" class="partsChk"></div></div>
+  </section>
+</main>
+<footer>โมเดลเป็นภาพประกอบเชิงแนวคิด — ขนาดโครง/แผ่นยึดปรับตามกล่อง CubeSat 1U ของคุณ · ตรวจสอบไฟ ขั้วสาย และ E-STOP ก่อนจ่ายไฟจริงทุกครั้ง</footer>
+<script type="module" src="assemble.js"></script>
+</body>
+</html>
