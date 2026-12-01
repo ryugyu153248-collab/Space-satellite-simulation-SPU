@@ -66,7 +66,7 @@ function G(step) { const g = new THREE.Group(); g.userData.step = step; scene.ad
 // step 4: yaw horn + U-frame
 { const g = G(4);
   cy(g, 0.22, 0.18, 0xe6e6ee, [0, 0, -2.37], 'z');
-  bx(g, 1.6, 5.6, 0.15, 0x3a4260, [0, 0, -2.3], 0x6a76a8, 0.7); bx(g, 1.6, 0.12, 2.9, 0x3a4260, [0, 2.6, -0.85], 0x6a76a8, 0.7); bx(g, 1.6, 0.12, 2.9, 0x3a4260, [0, -2.6, -0.85], 0x6a76a8, 0.7);
+  bx(g, 3.8, 5.6, 0.15, 0x3a4260, [-0.6, 0, -2.3], 0x6a76a8, 0.7); bx(g, 3.8, 0.12, 2.9, 0x3a4260, [-0.6, 2.6, -0.85], 0x6a76a8, 0.7); bx(g, 3.8, 0.12, 2.9, 0x3a4260, [-0.6, -2.6, -0.85], 0x6a76a8, 0.7);
   label(g, 'กรอบตัว U + horn Yaw', [0, 0.0, -2.0], '#bfe9ff'); }
 // step 5: pitch servos (Servo 2 and Servo 4) — facing each other on the U-frame walls
 { const g = G(5);
