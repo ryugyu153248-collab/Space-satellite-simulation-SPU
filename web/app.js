@@ -593,7 +593,7 @@ function render3d() {
 
 // ---------------------------------------------------------------- hardware status card
 const HW_ROWS = [['esp1', 'ESP32 #1 · USB'], ['imu', 'MPU9250 · I²C'], ['mag', 'Magnetometer'],
-  ['sv0', 'Servo 1 · Roll · GP25'], ['sv1', 'Servo 2 · Pitch · GP26'], ['sv2', 'Servo 3 · Yaw · GP27'],
+  ['sv0', 'Servo 1 · Roll · GP25'], ['sv1', 'Servo 2 · Pitch · GP26'], ['sv3', 'Servo 4 · Pitch คู่ · GP26 (ร่วม)'], ['sv2', 'Servo 3 · Yaw · GP27'],
   ['pwr', 'ไฟ Servo 5–6 V'], ['esp2', 'ESP32 #2 + NRF24']];
 const hwCells = {};
 (function buildHwTable() {
@@ -615,6 +615,7 @@ function refreshHw() {
     const info = h ? servoInfo(i) : null;
     hwCells['sv' + i].innerHTML = !h ? na : (info ? `<span class="mono">${info}</span> ` : '') + pill(h.status === 'ESTOP' ? 'E-STOP' : !h.cal_servo ? 'NOT CAL' : h.armed ? 'ARMED' : 'DISARMED', h.status === 'ESTOP' ? 'bad' : !h.cal_servo ? 'warn' : h.armed ? 'ok' : 'off');
   }
+  hwCells.sv3.innerHTML = hwCells.sv1.innerHTML;       // Servo 4 ใช้สัญญาณ GPIO26 ร่วมกับ Servo 2
   hwCells.pwr.innerHTML = pill('วัดไม่ได้', 'off');
   hwCells.esp2.innerHTML = pill('ไม่รองรับ', 'off');
 }
