@@ -4,7 +4,7 @@ cube = 100.0
 inner_w = 148.0                       # carrier inner width (y)
 gap_back, gap_front = 22.0, 12.0      # carrier inner length = cube + gaps
 inner_l = cube + gap_back + gap_front
-axis_h = 100.0                        # pitch axis above the floor bottom
+axis_h = 130.0                        # pitch axis above the floor bottom
 floor_t = 6.0
 servo_len, servo_w, servo_body_out = 40.7, 19.7, 31.0   # MG996R, body length below the ears (approx.)
 shaft_off = 10.35                     # shaft is ~10 mm from one end of the body
@@ -32,7 +32,8 @@ for a in range(0, 90):
     z = -xs * math.sin(t) + zs * math.cos(t)
     if z <= floor_top:
         lim = a; break
-print(f'2) pitch: back servo block reaches x={xs:.0f}, z={zs:.0f}; hits the floor top ({floor_top:.0f}) at about -{lim} deg  (set limit -55 .. +55)')
+reach = max(abs(xs) * math.sin(math.radians(85)) + abs(zs) * math.cos(math.radians(85)), 0)
+print(f'2) pitch: back servo block reaches x={xs:.0f}; at +-85 deg its lowest point is {reach:.0f} mm below the axis; floor top is {-floor_top:.0f} mm below -> clearance {-floor_top - reach:.0f} mm' + ('' if lim is None else f' (first touch at {lim} deg)'))
 r_front = math.hypot(back_outer, 45)
 print(f'   front/back wall corners swing radius {r_front:.0f} mm < floor distance {axis_h - floor_t:.0f} mm -> OK')
 

@@ -49,7 +49,7 @@ function label(parent, text, pos, color) {
 
 // each geometry group belongs to the step at which it is installed
 const groups = {};                                            // step -> THREE.Group
-function G(step) { const g = new THREE.Group(); g.userData.step = step; scene.add(g); (groups[step] ||= []).push(g); return g; }
+function G(step) { const g = new THREE.Group(); g.userData.step = step; g.userData.dz = step >= 4 ? 0.6 : 0; scene.add(g); (groups[step] ||= []).push(g); return g; }
 
 // step 1: base plate + yaw servo (Servo 3), shaft up
 { const g = G(1);
@@ -63,12 +63,12 @@ function G(step) { const g = new THREE.Group(); g.userData.step = step; scene.ad
   bx(g, 1.7, 2.5, 0.35, 0x353b50, [3.3, 1.0, -3.0], 0x5a6590); cy(g, 0.34, 2.2, 0x3a3f52, [2.95, 1.0, -2.78], 'y'); cy(g, 0.34, 2.2, 0x3a3f52, [3.65, 1.0, -2.78], 'y'); bx(g, 0.3, 0.2, 0.12, 0xd02020, [3.3, 2.0, -2.8]);
   bx(g, 0.6, 1.3, 0.07, 0x1c2230, [3.4, -2.3, -3.1], 0x2a7a9a); bx(g, 0.4, 0.7, 0.06, 0x2a6a3a, [3.9, -1.5, -3.08]); cy(g, 0.05, 1.3, 0x303038, [4.2, -1.3, -2.5], 'z');
   label(g, 'ESP32 #1 + Breadboard', [-3.5, 1.9, -2.2], '#2ee6a0'); label(g, 'ไฟ Servo (แหล่งจ่าย)', [3.3, 1.0, -2.2], '#ff7a7a'); label(g, 'ESP32 #2 + NRF24 (ตัวเลือก)', [3.4, -2.3, -2.5], '#9fb8d0'); }
-// step 4: yaw horn + U-frame (196 x 125 x 30 strip; yaw axis through the cube centre)
+// step 4: yaw horn + U-frame (196 x 155 x 30 strip; yaw axis through the cube centre)
 { const g = G(4);
-  cy(g, 0.16, 0.08, 0xe6e6ee, [0, 0, -2.04], 'z');
-  bx(g, 0.6, 3.92, 0.12, 0x3a4260, [0, 0.14, -1.94], 0x6a76a8, 0.7); bx(g, 0.6, 0.12, 2.5, 0x3a4260, [0, 2.04, -0.75], 0x6a76a8, 0.7); bx(g, 0.6, 0.12, 2.5, 0x3a4260, [0, -1.76, -0.75], 0x6a76a8, 0.7);
-  cy(g, 0.16, 0.02, 0x050507, [0, 0.65, -1.875], 'z');
-  label(g, 'กรอบ U 196 มม. + horn Yaw', [0, 0.14, -2.3], '#bfe9ff'); label(g, 'ช่องสายลอด Ø16', [0, 1.4, -1.5], '#ffb27a'); }
+  cy(g, 0.16, 0.08, 0xe6e6ee, [0, 0, -2.64], 'z');
+  bx(g, 0.6, 3.92, 0.12, 0x3a4260, [0, 0.14, -2.54], 0x6a76a8, 0.7); bx(g, 0.6, 0.12, 3.1, 0x3a4260, [0, 2.04, -1.05], 0x6a76a8, 0.7); bx(g, 0.6, 0.12, 3.1, 0x3a4260, [0, -1.76, -1.05], 0x6a76a8, 0.7);
+  cy(g, 0.16, 0.02, 0x050507, [0, 0.65, -2.475], 'z');
+  label(g, 'กรอบ U 196 มม. + horn Yaw', [0, 0.14, -2.9], '#bfe9ff'); label(g, 'ช่องสายลอด Ø16', [0, 1.4, -2.1], '#ffb27a'); }
 // step 5: carrier (4 walls, inner 148 x 136) — the cube corners (r = 70.7 mm) can sweep when it rolls
 { const g = G(5);
   bx(g, 2.8, 0.06, 1.8, 0x48507a, [-0.1, 1.51, 0], 0x6a76a8, 0.7); bx(g, 2.8, 0.06, 1.8, 0x48507a, [-0.1, -1.51, 0], 0x6a76a8, 0.7);
@@ -117,7 +117,7 @@ const STEPS = [
     steps: ['ต่อสายตามหน้า Wiring แบบชั่วคราว (สัญญาณ + V+ + GND + GND ร่วม ของ servo ที่จะตั้ง)', 'เปิดหน้า Ground Rig → โหมด Hardware → Connect', 'กด Servo Calibration… ใส่ค่า Test ที่ 90° (ช่วงทดสอบ 10–170) ให้ servo ไปกึ่งกลาง', 'ถอดสายไฟ servo ออก แล้วค่อยใส่ horn ให้อยู่ตามทิศที่ต้องการ ขันสกรูกลางเพลา', 'ทำซ้ำกับ servo ทั้ง 3 ตัว (ตัวอื่นตั้งก่อนยึดเข้าโครงก็ได้)'],
     warn: 'ใช้ไฟ servo แยกจาก USB และต่อ GND ร่วมกับ ESP32 เสมอ — อย่าให้ servo ดึงไฟจากขา 5V ของ ESP32', tip: 'ถ้า horn เอียงเล็กน้อย ปรับด้วย Offset ใน Servo Calibration ได้ ไม่ต้องถอดซ้ำ' },
   { t: 'ติดกรอบตัว U บน horn Yaw', s: 'พื้นยึดกับ horn · แกน Yaw ผ่านกลางกล่อง', view: [[9, -9, 4], [0, 0.4, -1.2]], focus: [4],
-    what: 'กรอบ U (ตามแบบ plan) ยาว 196 มม. แขนสูง 125 มม. กว้างแถบ 30 มม. แกน Yaw ต้องผ่านจุดกึ่งกลางกล่อง จึงเยื้องพื้นกรอบไปทางด้านที่ติด servo 7 มม. (รูยึด horn ไม่อยู่กึ่งกลางแถบ)',
+    what: 'กรอบ U (ตามแบบ plan) ยาว 196 มม. แขนสูง 155 มม. (แกน Pitch สูง 130 มม. จากพื้น เพื่อให้ก้ม ±85° ได้) กว้างแถบ 30 มม. แกน Yaw ต้องผ่านจุดกึ่งกลางกล่อง จึงเยื้องพื้นกรอบไปทางด้านที่ติด servo 7 มม. (รูยึด horn ไม่อยู่กึ่งกลางแถบ)',
     parts: ['กรอบ U ×1 (พื้น + แขน 2 ข้าง)', 'horn Yaw + สกรู', 'ยางกันสาย Ø16 ×1'],
     steps: ['ยึดพื้นกรอบเข้ากับ horn ของ Servo 3 ที่รูกลาง (Ø8 + Ø3 ×4) ตามตำแหน่งในแบบ plan', 'ตรวจให้แขนทั้งสองข้างตั้งฉากกับพื้นและอยู่ตรงข้ามกัน', 'ใส่ยางกันสายที่รู Ø16 (ห่างแกน Yaw 32.5 มม.) เพื่อให้สายรวมลอดขึ้นมา'],
     warn: 'ขันสกรูกลางเพลาให้แน่น ไม่งั้น horn จะหมุนฟรี · ถ้าเพลา Yaw รับน้ำหนักรวมเกิน ~0.5 กก. แนะนำใส่แบริ่งกันแรงกด (thrust bearing) ใต้พื้นกรอบ', tip: 'วัดระยะจากแกน Yaw: ถึงแขนฝั่ง servo 98 มม. ถึงแขนฝั่งสลัก 91 มม. (ภายใน)' },
@@ -200,7 +200,7 @@ $('btnFs').onclick = () => { const w = $('viewWrap'); if (document.fullscreenEle
 
 // ------------------------------------------------------------------ per-frame visibility / highlight
 function setGroup(g, vis, ghosted, hi, lift, now, isCur) {
-  g.visible = vis || ghosted; g.position.z = lift;
+  g.visible = vis || ghosted; g.position.z = lift + (g.userData.dz || 0);
   g.traverse((o) => {
     if (o.userData.isLabel) { o.visible = vis && names && isCur; return; }
     if (o.isMesh) { o.material.opacity = vis ? 1 : 0.1; o.material.depthWrite = vis; o.material.emissive.setHex(hi ? 0x6a4400 : 0x000000); o.material.emissiveIntensity = hi ? 0.55 + 0.35 * Math.sin(now / 240) : 0; }

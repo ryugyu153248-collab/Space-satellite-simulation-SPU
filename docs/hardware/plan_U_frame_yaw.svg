@@ -1,125 +1,125 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="980" viewBox="0 0 1180 980" font-family="Segoe UI, Noto Sans Thai, sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="1060" viewBox="0 0 1180 1060" font-family="Segoe UI, Noto Sans Thai, sans-serif" font-size="12">
 <rect width="100%" height="100%" fill="#fff"/>
-<rect x="8" y="8" width="1164" height="964" fill="none" stroke="#000" stroke-width="1.5"/>
+<rect x="8" y="8" width="1164" height="1044" fill="none" stroke="#000" stroke-width="1.5"/>
 <text x="590.0" y="36" text-anchor="middle" font-size="17" font-weight="bold">แบบกรอบ U (Yaw) — กล่อง 1U 100×100 มม. · servo Pitch ตัวเดียว + สลักหมุนเปล่า · ตามโมเดล 3D หน้า Ground Rig</text>
 <text x="374.8" y="80.0" text-anchor="middle" font-size="13" fill="#000" font-weight="bold">มองจากด้านหน้า (ตั้งฉากกับแถบ)</text>
-<polygon points="120.0,520.0 629.6,520.0 629.6,195.0 614.0,195.0 614.0,504.4 135.6,504.4 135.6,195.0 120.0,195.0" fill="#e8ecf5" stroke="#000" stroke-width="1.8"/>
-<polygon points="135.6,504.4 166.8,504.4 135.6,473.2" fill="#cfd6e6" stroke="#000" stroke-width="1.2"/>
-<polygon points="614.0,504.4 582.8,504.4 614.0,473.2" fill="#cfd6e6" stroke="#000" stroke-width="1.2"/>
-<rect x="156.4" y="143.0" width="400.4" height="234.0" fill="none" stroke="#d9822b" stroke-width="1.4" stroke-dasharray="7 4"/>
-<rect x="226.6" y="130.0" width="260.0" height="260.0" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3"/>
-<text x="356.6" y="122.0" text-anchor="middle" font-size="11" fill="#d9822b" font-weight="normal">ตัวพา 154×90 (เส้นประส้ม) · กล่อง 1U 100×100 (เส้นประเทา)</text>
-<rect x="629.6" y="234.0" width="80.6" height="105.8" fill="#cfe3ff" stroke="#1a5fb4" stroke-width="1.4"/>
-<rect x="575.0" y="234.0" width="39.0" height="52.0" fill="#e8f0ff" stroke="#1a5fb4" stroke-width="1.2"/>
-<text x="669.9" y="290.9" text-anchor="middle" font-size="10" fill="#1a5fb4" font-weight="normal">MG996R</text>
-<text x="669.9" y="226.0" text-anchor="middle" font-size="9.5" fill="#1a5fb4" font-weight="normal">ตัวอยู่นอกแขน</text>
-<rect x="104.4" y="252.8" width="52.0" height="14.3" fill="#c9ccd4" stroke="#000" stroke-width="1.2"/>
-<text x="96.6" y="250.0" text-anchor="end" font-size="10.5" fill="#000" font-weight="normal">สลัก M5</text>
-<line x1="83.6" y1="260.0" x2="733.6" y2="260.0" stroke="#c00" stroke-width="1.2" stroke-dasharray="14 4 3 4"/>
-<text x="723.2" y="255.0" text-anchor="end" font-size="11" fill="#c00" font-weight="normal">แกน Pitch</text>
-<line x1="356.6" y1="540.8" x2="356.6" y2="98.8" stroke="#c00" stroke-width="1.2" stroke-dasharray="14 4 3 4"/>
-<text x="362.6" y="104.0" text-anchor="start" font-size="11" fill="#c00" font-weight="normal">แกน Yaw (ผ่านกลางกล่อง)</text>
-<line x1="120.0" y1="558.0" x2="629.6" y2="558.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="120.0" y1="552.0" x2="120.0" y2="564.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="629.6" y1="552.0" x2="629.6" y2="564.0" stroke="#1a5fb4" stroke-width="1"/>
-<text x="374.8" y="554.0" text-anchor="middle" font-size="11" fill="#1a5fb4" font-weight="normal">196 (นอก)</text>
-<line x1="135.6" y1="586.0" x2="614.0" y2="586.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="135.6" y1="580.0" x2="135.6" y2="592.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="614.0" y1="580.0" x2="614.0" y2="592.0" stroke="#1a5fb4" stroke-width="1"/>
-<text x="374.8" y="582.0" text-anchor="middle" font-size="11" fill="#1a5fb4" font-weight="normal">184 (ใน)</text>
-<line x1="120.0" y1="614.0" x2="356.6" y2="614.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="120.0" y1="608.0" x2="120.0" y2="620.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="356.6" y1="608.0" x2="356.6" y2="620.0" stroke="#1a5fb4" stroke-width="1"/>
-<text x="238.3" y="610.0" text-anchor="middle" font-size="11" fill="#1a5fb4" font-weight="normal">91</text>
-<line x1="356.6" y1="614.0" x2="629.6" y2="614.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="356.6" y1="608.0" x2="356.6" y2="620.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="629.6" y1="608.0" x2="629.6" y2="620.0" stroke="#1a5fb4" stroke-width="1"/>
-<text x="493.1" y="610.0" text-anchor="middle" font-size="11" fill="#1a5fb4" font-weight="normal">105</text>
-<line x1="86.0" y1="520.0" x2="86.0" y2="195.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="80.0" y1="520.0" x2="92.0" y2="520.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="80.0" y1="195.0" x2="92.0" y2="195.0" stroke="#1a5fb4" stroke-width="1"/>
-<text x="81.0" y="357.5" text-anchor="middle" font-size="11" fill="#1a5fb4" transform="rotate(-90 81.0 357.5)">125</text>
-<line x1="54.0" y1="520.0" x2="54.0" y2="260.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="48.0" y1="520.0" x2="60.0" y2="520.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="48.0" y1="260.0" x2="60.0" y2="260.0" stroke="#1a5fb4" stroke-width="1"/>
-<text x="49.0" y="390.0" text-anchor="middle" font-size="11" fill="#1a5fb4" transform="rotate(-90 49.0 390.0)">100 (แกน Pitch)</text>
-<text x="172.0" y="518.4" text-anchor="start" font-size="10" fill="#000" font-weight="normal">ครีบมุมใน 12×12</text>
-<text x="146.0" y="89.0" text-anchor="middle" font-size="10.5" fill="#1a5fb4" font-weight="normal">8</text>
-<text x="585.4" y="89.0" text-anchor="middle" font-size="10.5" fill="#1a5fb4" font-weight="normal">22</text>
-<text x="374.8" y="648.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">ช่องว่าง: ฝั่งสลัก 8 · ฝั่ง servo 22 (ความสูงเพลา+horn) · พื้น/ผนังหนา 6 · แถบกว้าง 30</text>
+<polygon points="120.0,590.0 629.6,590.0 629.6,187.0 614.0,187.0 614.0,574.4 135.6,574.4 135.6,187.0 120.0,187.0" fill="#e8ecf5" stroke="#000" stroke-width="1.8"/>
+<polygon points="135.6,574.4 166.8,574.4 135.6,543.2" fill="#cfd6e6" stroke="#000" stroke-width="1.2"/>
+<polygon points="614.0,574.4 582.8,574.4 614.0,543.2" fill="#cfd6e6" stroke="#000" stroke-width="1.2"/>
+<rect x="156.4" y="135.0" width="400.4" height="234.0" fill="none" stroke="#d9822b" stroke-width="1.4" stroke-dasharray="7 4"/>
+<rect x="226.6" y="122.0" width="260.0" height="260.0" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="356.6" y="114.0" text-anchor="middle" font-size="11" fill="#d9822b" font-weight="normal">ตัวพา 154×90 (เส้นประส้ม) · กล่อง 1U 100×100 (เส้นประเทา)</text>
+<rect x="629.6" y="226.0" width="80.6" height="105.8" fill="#cfe3ff" stroke="#1a5fb4" stroke-width="1.4"/>
+<rect x="575.0" y="226.0" width="39.0" height="52.0" fill="#e8f0ff" stroke="#1a5fb4" stroke-width="1.2"/>
+<text x="669.9" y="282.9" text-anchor="middle" font-size="10" fill="#1a5fb4" font-weight="normal">MG996R</text>
+<text x="669.9" y="218.0" text-anchor="middle" font-size="9.5" fill="#1a5fb4" font-weight="normal">ตัวอยู่นอกแขน</text>
+<rect x="104.4" y="244.8" width="52.0" height="14.3" fill="#c9ccd4" stroke="#000" stroke-width="1.2"/>
+<text x="96.6" y="242.0" text-anchor="end" font-size="10.5" fill="#000" font-weight="normal">สลัก M5</text>
+<line x1="83.6" y1="252.0" x2="733.6" y2="252.0" stroke="#c00" stroke-width="1.2" stroke-dasharray="14 4 3 4"/>
+<text x="723.2" y="247.0" text-anchor="end" font-size="11" fill="#c00" font-weight="normal">แกน Pitch</text>
+<line x1="356.6" y1="610.8" x2="356.6" y2="90.8" stroke="#c00" stroke-width="1.2" stroke-dasharray="14 4 3 4"/>
+<text x="362.6" y="96.0" text-anchor="start" font-size="11" fill="#c00" font-weight="normal">แกน Yaw (ผ่านกลางกล่อง)</text>
+<line x1="120.0" y1="628.0" x2="629.6" y2="628.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="120.0" y1="622.0" x2="120.0" y2="634.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="629.6" y1="622.0" x2="629.6" y2="634.0" stroke="#1a5fb4" stroke-width="1"/>
+<text x="374.8" y="624.0" text-anchor="middle" font-size="11" fill="#1a5fb4" font-weight="normal">196 (นอก)</text>
+<line x1="135.6" y1="656.0" x2="614.0" y2="656.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="135.6" y1="650.0" x2="135.6" y2="662.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="614.0" y1="650.0" x2="614.0" y2="662.0" stroke="#1a5fb4" stroke-width="1"/>
+<text x="374.8" y="652.0" text-anchor="middle" font-size="11" fill="#1a5fb4" font-weight="normal">184 (ใน)</text>
+<line x1="120.0" y1="684.0" x2="356.6" y2="684.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="120.0" y1="678.0" x2="120.0" y2="690.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="356.6" y1="678.0" x2="356.6" y2="690.0" stroke="#1a5fb4" stroke-width="1"/>
+<text x="238.3" y="680.0" text-anchor="middle" font-size="11" fill="#1a5fb4" font-weight="normal">91</text>
+<line x1="356.6" y1="684.0" x2="629.6" y2="684.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="356.6" y1="678.0" x2="356.6" y2="690.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="629.6" y1="678.0" x2="629.6" y2="690.0" stroke="#1a5fb4" stroke-width="1"/>
+<text x="493.1" y="680.0" text-anchor="middle" font-size="11" fill="#1a5fb4" font-weight="normal">105</text>
+<line x1="86.0" y1="590.0" x2="86.0" y2="187.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="80.0" y1="590.0" x2="92.0" y2="590.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="80.0" y1="187.0" x2="92.0" y2="187.0" stroke="#1a5fb4" stroke-width="1"/>
+<text x="81.0" y="388.5" text-anchor="middle" font-size="11" fill="#1a5fb4" transform="rotate(-90 81.0 388.5)">155</text>
+<line x1="54.0" y1="590.0" x2="54.0" y2="252.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="48.0" y1="590.0" x2="60.0" y2="590.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="48.0" y1="252.0" x2="60.0" y2="252.0" stroke="#1a5fb4" stroke-width="1"/>
+<text x="49.0" y="421.0" text-anchor="middle" font-size="11" fill="#1a5fb4" transform="rotate(-90 49.0 421.0)">130 (แกน Pitch)</text>
+<text x="172.0" y="588.4" text-anchor="start" font-size="10" fill="#000" font-weight="normal">ครีบมุมใน 12×12</text>
+<text x="146.0" y="81.0" text-anchor="middle" font-size="10.5" fill="#1a5fb4" font-weight="normal">8</text>
+<text x="585.4" y="81.0" text-anchor="middle" font-size="10.5" fill="#1a5fb4" font-weight="normal">22</text>
+<text x="374.8" y="718.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">ช่องว่าง: ฝั่งสลัก 8 · ฝั่ง servo 22 (ความสูงเพลา+horn) · พื้น/ผนังหนา 6 · แถบกว้าง 30</text>
 <text x="989.0" y="80.0" text-anchor="middle" font-size="13" fill="#000" font-weight="bold">ด้านข้างแขน (2 ชิ้น: A ฝั่ง servo · B ฝั่งสลัก)</text>
-<path d="M 900.0 520.0 L 978.0 520.0 L 978.0 234.0 A 39.0 39.0 0 0 0 900.0 234.0 Z" fill="#e8ecf5" stroke="#000" stroke-width="1.8"/>
-<rect x="912.2" y="233.6" width="53.6" height="106.6" fill="none" stroke="#1a5fb4" stroke-width="1.4"/>
-<circle cx="926.0" cy="351.3" r="5.7" fill="none" stroke="#c04a00" stroke-width="1.3"/>
-<circle cx="952.0" cy="351.3" r="5.7" fill="none" stroke="#c04a00" stroke-width="1.3"/>
-<circle cx="926.0" cy="222.6" r="5.7" fill="none" stroke="#c04a00" stroke-width="1.3"/>
-<circle cx="952.0" cy="222.6" r="5.7" fill="none" stroke="#c04a00" stroke-width="1.3"/>
-<line x1="915.0" y1="260.0" x2="963.0" y2="260.0" stroke="#c00" stroke-width="1" stroke-dasharray="10 3 2 3"/>
-<line x1="939.0" y1="236.0" x2="939.0" y2="284.0" stroke="#c00" stroke-width="1" stroke-dasharray="10 3 2 3"/>
-<text x="939.0" y="181.0" text-anchor="middle" font-size="12" fill="#000" font-weight="bold">แขน A</text>
-<line x1="900.0" y1="558.0" x2="978.0" y2="558.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="900.0" y1="552.0" x2="900.0" y2="564.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="978.0" y1="552.0" x2="978.0" y2="564.0" stroke="#1a5fb4" stroke-width="1"/>
-<text x="939.0" y="554.0" text-anchor="middle" font-size="11" fill="#1a5fb4" font-weight="normal">30</text>
-<path d="M 995.0 520.0 L 1073.0 520.0 L 1073.0 234.0 A 39.0 39.0 0 0 0 995.0 234.0 Z" fill="#e8ecf5" stroke="#000" stroke-width="1.8"/>
-<circle cx="1034.0" cy="260.0" r="7.2" fill="none" stroke="#000" stroke-width="1.5"/>
-<line x1="1010.0" y1="260.0" x2="1058.0" y2="260.0" stroke="#c00" stroke-width="1" stroke-dasharray="10 3 2 3"/>
-<line x1="1034.0" y1="236.0" x2="1034.0" y2="284.0" stroke="#c00" stroke-width="1" stroke-dasharray="10 3 2 3"/>
-<text x="1034.0" y="181.0" text-anchor="middle" font-size="12" fill="#000" font-weight="bold">แขน B</text>
-<line x1="995.0" y1="558.0" x2="1073.0" y2="558.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="995.0" y1="552.0" x2="995.0" y2="564.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="1073.0" y1="552.0" x2="1073.0" y2="564.0" stroke="#1a5fb4" stroke-width="1"/>
-<text x="1034.0" y="554.0" text-anchor="middle" font-size="11" fill="#1a5fb4" font-weight="normal">30</text>
-<text x="939.0" y="582.0" text-anchor="start" font-size="10.5" fill="#c04a00" font-weight="normal">แขน A: ช่องตัด 20.6×41 + รูหู Ø4.4 ×4 (49.5×10)</text>
-<text x="1034.0" y="600.0" text-anchor="middle" font-size="10.5" fill="#000" font-weight="normal">รู Ø5.5 (สลัก M5)</text>
-<line x1="878.0" y1="520.0" x2="878.0" y2="195.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="872.0" y1="520.0" x2="884.0" y2="520.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="872.0" y1="195.0" x2="884.0" y2="195.0" stroke="#1a5fb4" stroke-width="1"/>
-<text x="873.0" y="357.5" text-anchor="middle" font-size="11" fill="#1a5fb4" transform="rotate(-90 873.0 357.5)">125</text>
-<line x1="1163.0" y1="520.0" x2="1163.0" y2="260.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="1157.0" y1="520.0" x2="1169.0" y2="520.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="1157.0" y1="260.0" x2="1169.0" y2="260.0" stroke="#1a5fb4" stroke-width="1"/>
-<text x="1158.0" y="390.0" text-anchor="middle" font-size="11" fill="#1a5fb4" transform="rotate(-90 1158.0 390.0)">100</text>
-<text x="374.8" y="712.0" text-anchor="middle" font-size="13" fill="#000" font-weight="bold">มองจากด้านล่าง (พื้นหนา 6 มม.)</text>
-<rect x="120.0" y="751.0" width="509.6" height="78.0" fill="#e8ecf5" stroke="#000" stroke-width="1.8"/>
-<circle cx="356.6" cy="790.0" r="10.4" fill="none" stroke="#000" stroke-width="1.5"/>
-<circle cx="369.5" cy="777.1" r="3.9" fill="none" stroke="#000" stroke-width="1.3"/>
-<circle cx="343.7" cy="777.1" r="3.9" fill="none" stroke="#000" stroke-width="1.3"/>
-<circle cx="343.7" cy="802.9" r="3.9" fill="none" stroke="#000" stroke-width="1.3"/>
-<circle cx="369.5" cy="802.9" r="3.9" fill="none" stroke="#000" stroke-width="1.3"/>
-<circle cx="356.6" cy="790.0" r="18.2" fill="none" stroke="#999" stroke-width="0.8"/>
-<circle cx="441.1" cy="790.0" r="20.8" fill="none" stroke="#c04a00" stroke-width="2"/>
-<text x="501.1" y="794.0" text-anchor="start" font-size="11" fill="#c04a00" font-weight="normal">ช่องสายลอด Ø16 + ยางกันสาย</text>
-<line x1="356.6" y1="756.0" x2="356.6" y2="824.0" stroke="#c00" stroke-width="1" stroke-dasharray="10 3 2 3"/>
-<line x1="322.6" y1="790.0" x2="390.6" y2="790.0" stroke="#c00" stroke-width="1" stroke-dasharray="10 3 2 3"/>
-<line x1="120.0" y1="859.0" x2="629.6" y2="859.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="120.0" y1="853.0" x2="120.0" y2="865.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="629.6" y1="853.0" x2="629.6" y2="865.0" stroke="#1a5fb4" stroke-width="1"/>
-<text x="374.8" y="855.0" text-anchor="middle" font-size="11" fill="#1a5fb4" font-weight="normal">196</text>
-<line x1="120.0" y1="739.0" x2="356.6" y2="739.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="120.0" y1="733.0" x2="120.0" y2="745.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="356.6" y1="733.0" x2="356.6" y2="745.0" stroke="#1a5fb4" stroke-width="1"/>
-<text x="238.3" y="735.0" text-anchor="middle" font-size="11" fill="#1a5fb4" font-weight="normal">91</text>
-<line x1="356.6" y1="739.0" x2="441.1" y2="739.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="356.6" y1="733.0" x2="356.6" y2="745.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="441.1" y1="733.0" x2="441.1" y2="745.0" stroke="#1a5fb4" stroke-width="1"/>
-<text x="398.9" y="735.0" text-anchor="middle" font-size="11" fill="#1a5fb4" font-weight="normal">32.5</text>
-<line x1="98.0" y1="751.0" x2="98.0" y2="829.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="92.0" y1="751.0" x2="104.0" y2="751.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="92.0" y1="829.0" x2="104.0" y2="829.0" stroke="#1a5fb4" stroke-width="1"/>
-<text x="93.0" y="790.0" text-anchor="middle" font-size="11" fill="#1a5fb4" transform="rotate(-90 93.0 790.0)">30</text>
-<text x="120.0" y="887.0" text-anchor="start" font-size="11" fill="#000" font-weight="normal">รูกลาง Ø8 + Ø3 ×4 บนวง Ø14 = ยึด horn ของ servo Yaw (แกน Yaw อยู่ห่างปลายซ้าย 91 มม. ไม่ใช่กึ่งกลางแถบ)</text>
-<rect x="700.0" y="740.0" width="450.0" height="136.0" fill="none" stroke="#000" stroke-width="1.2"/>
-<text x="708.0" y="761.0" text-anchor="start" font-size="11" fill="#000" font-weight="bold">ชื่อชิ้นงาน</text>
-<text x="800.0" y="761.0" text-anchor="start" font-size="10.5" fill="#000" font-weight="normal">กรอบ U (Yaw frame) — พื้น ×1 + แขน A/B ×2 (ชิ้นเดียวกันหรือแยกชิ้น)</text>
-<text x="708.0" y="782.0" text-anchor="start" font-size="11" fill="#000" font-weight="bold">วัสดุ</text>
-<text x="800.0" y="782.0" text-anchor="start" font-size="10.5" fill="#000" font-weight="normal">PLA+/PETG พิมพ์ 3D หรืออะลูมิเนียม 2–3 มม. พับ</text>
-<text x="708.0" y="803.0" text-anchor="start" font-size="11" fill="#000" font-weight="bold">หน่วย</text>
-<text x="800.0" y="803.0" text-anchor="start" font-size="10.5" fill="#000" font-weight="normal">มม.</text>
-<text x="708.0" y="824.0" text-anchor="start" font-size="11" fill="#000" font-weight="bold">ที่มา</text>
-<text x="800.0" y="824.0" text-anchor="start" font-size="10.5" fill="#000" font-weight="normal">โมเดล 3D หน้า Ground Rig (1 หน่วย = 50 มม.)</text>
-<text x="708.0" y="845.0" text-anchor="start" font-size="11" fill="#000" font-weight="bold">สถานะ</text>
-<text x="800.0" y="845.0" text-anchor="start" font-size="10.5" fill="#000" font-weight="normal">DRAFT — ตรวจรูหูยึด servo กับของจริงก่อนพิมพ์/ตัด</text>
-<text x="708.0" y="866.0" text-anchor="start" font-size="11" fill="#000" font-weight="bold">เครื่องพิมพ์</text>
-<text x="800.0" y="866.0" text-anchor="start" font-size="10.5" fill="#000" font-weight="normal">ชิ้นยาว 196 มม. ใช้เครื่องฐาน ≥ 22 ซม. ได้</text>
+<path d="M 900.0 590.0 L 978.0 590.0 L 978.0 226.0 A 39.0 39.0 0 0 0 900.0 226.0 Z" fill="#e8ecf5" stroke="#000" stroke-width="1.8"/>
+<rect x="912.2" y="225.6" width="53.6" height="106.6" fill="none" stroke="#1a5fb4" stroke-width="1.4"/>
+<circle cx="926.0" cy="343.3" r="5.7" fill="none" stroke="#c04a00" stroke-width="1.3"/>
+<circle cx="952.0" cy="343.3" r="5.7" fill="none" stroke="#c04a00" stroke-width="1.3"/>
+<circle cx="926.0" cy="214.6" r="5.7" fill="none" stroke="#c04a00" stroke-width="1.3"/>
+<circle cx="952.0" cy="214.6" r="5.7" fill="none" stroke="#c04a00" stroke-width="1.3"/>
+<line x1="915.0" y1="252.0" x2="963.0" y2="252.0" stroke="#c00" stroke-width="1" stroke-dasharray="10 3 2 3"/>
+<line x1="939.0" y1="228.0" x2="939.0" y2="276.0" stroke="#c00" stroke-width="1" stroke-dasharray="10 3 2 3"/>
+<text x="939.0" y="173.0" text-anchor="middle" font-size="12" fill="#000" font-weight="bold">แขน A</text>
+<line x1="900.0" y1="628.0" x2="978.0" y2="628.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="900.0" y1="622.0" x2="900.0" y2="634.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="978.0" y1="622.0" x2="978.0" y2="634.0" stroke="#1a5fb4" stroke-width="1"/>
+<text x="939.0" y="624.0" text-anchor="middle" font-size="11" fill="#1a5fb4" font-weight="normal">30</text>
+<path d="M 995.0 590.0 L 1073.0 590.0 L 1073.0 226.0 A 39.0 39.0 0 0 0 995.0 226.0 Z" fill="#e8ecf5" stroke="#000" stroke-width="1.8"/>
+<circle cx="1034.0" cy="252.0" r="7.2" fill="none" stroke="#000" stroke-width="1.5"/>
+<line x1="1010.0" y1="252.0" x2="1058.0" y2="252.0" stroke="#c00" stroke-width="1" stroke-dasharray="10 3 2 3"/>
+<line x1="1034.0" y1="228.0" x2="1034.0" y2="276.0" stroke="#c00" stroke-width="1" stroke-dasharray="10 3 2 3"/>
+<text x="1034.0" y="173.0" text-anchor="middle" font-size="12" fill="#000" font-weight="bold">แขน B</text>
+<line x1="995.0" y1="628.0" x2="1073.0" y2="628.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="995.0" y1="622.0" x2="995.0" y2="634.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="1073.0" y1="622.0" x2="1073.0" y2="634.0" stroke="#1a5fb4" stroke-width="1"/>
+<text x="1034.0" y="624.0" text-anchor="middle" font-size="11" fill="#1a5fb4" font-weight="normal">30</text>
+<text x="939.0" y="652.0" text-anchor="start" font-size="10.5" fill="#c04a00" font-weight="normal">แขน A: ช่องตัด 20.6×41 + รูหู Ø4.4 ×4 (49.5×10)</text>
+<text x="1034.0" y="670.0" text-anchor="middle" font-size="10.5" fill="#000" font-weight="normal">รู Ø5.5 (สลัก M5)</text>
+<line x1="878.0" y1="590.0" x2="878.0" y2="187.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="872.0" y1="590.0" x2="884.0" y2="590.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="872.0" y1="187.0" x2="884.0" y2="187.0" stroke="#1a5fb4" stroke-width="1"/>
+<text x="873.0" y="388.5" text-anchor="middle" font-size="11" fill="#1a5fb4" transform="rotate(-90 873.0 388.5)">155</text>
+<line x1="1163.0" y1="590.0" x2="1163.0" y2="252.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="1157.0" y1="590.0" x2="1169.0" y2="590.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="1157.0" y1="252.0" x2="1169.0" y2="252.0" stroke="#1a5fb4" stroke-width="1"/>
+<text x="1158.0" y="421.0" text-anchor="middle" font-size="11" fill="#1a5fb4" transform="rotate(-90 1158.0 421.0)">130</text>
+<text x="374.8" y="802.0" text-anchor="middle" font-size="13" fill="#000" font-weight="bold">มองจากด้านล่าง (พื้นหนา 6 มม.)</text>
+<rect x="120.0" y="841.0" width="509.6" height="78.0" fill="#e8ecf5" stroke="#000" stroke-width="1.8"/>
+<circle cx="356.6" cy="880.0" r="10.4" fill="none" stroke="#000" stroke-width="1.5"/>
+<circle cx="369.5" cy="867.1" r="3.9" fill="none" stroke="#000" stroke-width="1.3"/>
+<circle cx="343.7" cy="867.1" r="3.9" fill="none" stroke="#000" stroke-width="1.3"/>
+<circle cx="343.7" cy="892.9" r="3.9" fill="none" stroke="#000" stroke-width="1.3"/>
+<circle cx="369.5" cy="892.9" r="3.9" fill="none" stroke="#000" stroke-width="1.3"/>
+<circle cx="356.6" cy="880.0" r="18.2" fill="none" stroke="#999" stroke-width="0.8"/>
+<circle cx="441.1" cy="880.0" r="20.8" fill="none" stroke="#c04a00" stroke-width="2"/>
+<text x="501.1" y="884.0" text-anchor="start" font-size="11" fill="#c04a00" font-weight="normal">ช่องสายลอด Ø16 + ยางกันสาย</text>
+<line x1="356.6" y1="846.0" x2="356.6" y2="914.0" stroke="#c00" stroke-width="1" stroke-dasharray="10 3 2 3"/>
+<line x1="322.6" y1="880.0" x2="390.6" y2="880.0" stroke="#c00" stroke-width="1" stroke-dasharray="10 3 2 3"/>
+<line x1="120.0" y1="949.0" x2="629.6" y2="949.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="120.0" y1="943.0" x2="120.0" y2="955.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="629.6" y1="943.0" x2="629.6" y2="955.0" stroke="#1a5fb4" stroke-width="1"/>
+<text x="374.8" y="945.0" text-anchor="middle" font-size="11" fill="#1a5fb4" font-weight="normal">196</text>
+<line x1="120.0" y1="829.0" x2="356.6" y2="829.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="120.0" y1="823.0" x2="120.0" y2="835.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="356.6" y1="823.0" x2="356.6" y2="835.0" stroke="#1a5fb4" stroke-width="1"/>
+<text x="238.3" y="825.0" text-anchor="middle" font-size="11" fill="#1a5fb4" font-weight="normal">91</text>
+<line x1="356.6" y1="829.0" x2="441.1" y2="829.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="356.6" y1="823.0" x2="356.6" y2="835.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="441.1" y1="823.0" x2="441.1" y2="835.0" stroke="#1a5fb4" stroke-width="1"/>
+<text x="398.9" y="825.0" text-anchor="middle" font-size="11" fill="#1a5fb4" font-weight="normal">32.5</text>
+<line x1="98.0" y1="841.0" x2="98.0" y2="919.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="92.0" y1="841.0" x2="104.0" y2="841.0" stroke="#1a5fb4" stroke-width="1"/>
+<line x1="92.0" y1="919.0" x2="104.0" y2="919.0" stroke="#1a5fb4" stroke-width="1"/>
+<text x="93.0" y="880.0" text-anchor="middle" font-size="11" fill="#1a5fb4" transform="rotate(-90 93.0 880.0)">30</text>
+<text x="120.0" y="977.0" text-anchor="start" font-size="11" fill="#000" font-weight="normal">รูกลาง Ø8 + Ø3 ×4 บนวง Ø14 = ยึด horn ของ servo Yaw (แกน Yaw อยู่ห่างปลายซ้าย 91 มม. ไม่ใช่กึ่งกลางแถบ)</text>
+<rect x="700.0" y="830.0" width="450.0" height="136.0" fill="none" stroke="#000" stroke-width="1.2"/>
+<text x="708.0" y="851.0" text-anchor="start" font-size="11" fill="#000" font-weight="bold">ชื่อชิ้นงาน</text>
+<text x="800.0" y="851.0" text-anchor="start" font-size="10.5" fill="#000" font-weight="normal">กรอบ U (Yaw frame) — พื้น ×1 + แขน A/B ×2 (ชิ้นเดียวกันหรือแยกชิ้น)</text>
+<text x="708.0" y="872.0" text-anchor="start" font-size="11" fill="#000" font-weight="bold">วัสดุ</text>
+<text x="800.0" y="872.0" text-anchor="start" font-size="10.5" fill="#000" font-weight="normal">PLA+/PETG พิมพ์ 3D หรืออะลูมิเนียม 2–3 มม. พับ</text>
+<text x="708.0" y="893.0" text-anchor="start" font-size="11" fill="#000" font-weight="bold">หน่วย</text>
+<text x="800.0" y="893.0" text-anchor="start" font-size="10.5" fill="#000" font-weight="normal">มม.</text>
+<text x="708.0" y="914.0" text-anchor="start" font-size="11" fill="#000" font-weight="bold">ที่มา</text>
+<text x="800.0" y="914.0" text-anchor="start" font-size="10.5" fill="#000" font-weight="normal">โมเดล 3D หน้า Ground Rig (1 หน่วย = 50 มม.)</text>
+<text x="708.0" y="935.0" text-anchor="start" font-size="11" fill="#000" font-weight="bold">สถานะ</text>
+<text x="800.0" y="935.0" text-anchor="start" font-size="10.5" fill="#000" font-weight="normal">DRAFT — ตรวจรูหูยึด servo กับของจริงก่อนพิมพ์/ตัด</text>
+<text x="708.0" y="956.0" text-anchor="start" font-size="11" fill="#000" font-weight="bold">เครื่องพิมพ์</text>
+<text x="800.0" y="956.0" text-anchor="start" font-size="10.5" fill="#000" font-weight="normal">ชิ้นยาว 196 มม. ใช้เครื่องฐาน ≥ 22 ซม. ได้</text>
 </svg>
