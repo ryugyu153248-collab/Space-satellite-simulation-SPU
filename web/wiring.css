@@ -18,3 +18,7 @@ table.pins td{padding:3px 4px;border-top:1px solid #16304f;vertical-align:top}
 .dot{display:inline-block;width:11px;height:11px;border-radius:6px;border:1px solid rgba(255,255,255,.4);margin-right:5px;vertical-align:-1px}
 .note{margin-top:8px;padding:6px 8px;border:1px solid #6b4a0b;background:#3a2a05;color:var(--amber);border-radius:6px;font-size:12px}
 .pinrow{cursor:pointer}.pinrow:hover td{background:#12294a}
+.devPic{width:100%;border-radius:8px;border:1px solid var(--border);margin-bottom:8px;display:block;background:#0c1a30}
+#detailBody h4.sub{margin:10px 0 4px;color:var(--cyan);font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:600}
+#detailBody ul.role{margin:0 0 6px;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+table.spec td:first-child{color:var(--dim);white-space:nowrap;padding-right:10px}

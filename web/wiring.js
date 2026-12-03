@@ -226,14 +226,14 @@ for (const [n, t] of [['VCC', 'VCC'], ['GND', 'GND'], ['CE', 'CE'], ['CSN', 'CSN
 
 // ------------------------------------------------------------ device catalogue (list + detail)
 const DEVICES = [
-  { id: 'esp1', ic: '🧠', name: 'ESP32 DevKit V1 #1', sub: 'บอร์ดหลัก (ควบคุม Servo + อ่าน IMU)', desc: 'สมองของระบบ: รับคำสั่ง JSON ทาง USB, ขับ Servo 3 ตัวด้วย PWM (GPIO25/26/27), อ่าน MPU9250 ทาง I²C (GPIO21/22) แล้วส่ง Telemetry กลับ ไฟเลี้ยงบอร์ดมาจาก USB', wires: ['imu_3v3', 'imu_gnd', 'imu_sda', 'imu_scl', 's1_sig', 's2_sig', 's3_sig', 'gnd_common', 'usb'], note: 'ห้ามจ่ายไฟ Servo จากขา 3V3/VIN ของบอร์ด — ใช้แหล่งจ่ายภายนอก และต้องต่อ GND ร่วม (สายดำ "GND ร่วม")', look: [0.9, -1, 0.9], dist: 20 },
+  { id: 'esp1', ic: '🧠', name: 'ESP32 DevKit V1 #1', sub: 'บอร์ดหลัก (ควบคุม Servo + อ่าน IMU)', desc: 'สมองของระบบ: รับคำสั่ง JSON ทาง USB, ขับ Servo 3 ช่อง (4 ตัว) ด้วย PWM (GPIO25/26/27), อ่าน MPU9250 ทาง I²C (GPIO21/22) แล้วส่ง Telemetry กลับ ไฟเลี้ยงบอร์ดมาจาก USB', wires: ['imu_3v3', 'imu_gnd', 'imu_sda', 'imu_scl', 's1_sig', 's2_sig', 's3_sig', 'gnd_common', 'usb'], note: 'ห้ามจ่ายไฟ Servo จากขา 3V3/VIN ของบอร์ด — ใช้แหล่งจ่ายภายนอก และต้องต่อ GND ร่วม (สายดำ "GND ร่วม")', look: [0.9, -1, 0.9], dist: 20 },
   { id: 'imu', ic: '🧭', name: 'MPU9250 (GY-9250)', sub: 'IMU 9 แกน: Accel + Gyro + Magnetometer', desc: 'วัดความเร่ง/การหมุน/ทิศแม่เหล็ก ใช้ไฟ 3.3 V และสื่อสาร I²C (address 0x68) ติดบนตัวดาวเทียม โดยแกน X = Roll, Y = Pitch, Z = Yaw', wires: ['imu_3v3', 'imu_gnd', 'imu_sda', 'imu_scl'], note: 'ต่อขา AD0 ลง GND (address 0x68) · ห่างจากโลหะ/มอเตอร์เพื่อลดการรบกวน Magnetometer', look: [-0.8, -1, 0.9], dist: 14 },
   { id: 'sv1', ic: '⚙️', name: 'Servo 1 · Roll (MG996R)', sub: 'GPIO25 · แกน X', desc: 'หมุนแกน Roll ของ CubeSat สายเดิมของ Servo: ส้ม = สัญญาณ, แดง = V+ (5–6 V), น้ำตาล = GND', wires: ['s1_sig', 's1_vp', 's1_gnd'], note: 'MG996R กินกระแสสูงตอนโหลด — ใช้รางไฟ 5–6 V แยก', look: [1, -1, 0.9], dist: 16, servo: 0 },
   { id: 'sv2', ic: '⚙️', name: 'Servo 2 · Pitch (MG996R)', sub: 'GPIO26 · แกน Y', desc: 'หมุนแกน Pitch (Servo ข้างโครง U)', wires: ['s2_sig', 's2_vp', 's2_gnd'], look: [1, -1, 0.9], dist: 16, servo: 1 },
   { id: 'sv4', ic: '⚙️', name: 'Servo 4 · Pitch คู่ (MG996R)', sub: 'สัญญาณร่วม GPIO26 กับ Servo 2 · แกน Y', desc: 'Servo ตัวที่ 2 ของแกน Pitch อยู่ฝั่งตรงข้ามของโครงตัว U ช่วยพยุงและหมุนไปพร้อมกับ Servo 2 สายสัญญาณต่อพ่วงจาก Servo 2 (ไม่ใช้ GPIO เพิ่ม) แต่ไฟ V+ และ GND ต่อแยกจากรางไฟ — กระแสรวมของ 4 ตัวสูงขึ้น ใช้แหล่งจ่ายอย่างน้อย 5 A', wires: ['s4_sig', 's4_vp', 's4_gnd'], look: [1, -1, 0.9], dist: 16, servo: 1 },
   { id: 'sv3', ic: '⚙️', name: 'Servo 3 · Yaw (MG996R)', sub: 'GPIO27 · แกน Z', desc: 'หมุนแกน Yaw ที่ฐาน (ตัวนอกสุดของกลไก)', wires: ['s3_sig', 's3_vp', 's3_gnd'], look: [1, -1, 0.9], dist: 16, servo: 2 },
-  { id: 'psu', ic: '🔋', name: 'แหล่งจ่าย 5–6 V', sub: 'แบตเตอรี่ / อะแดปเตอร์ ≥ 5 A', desc: 'จ่ายไฟให้ Servo ทั้ง 3 ตัวผ่านรางไฟ (ขั้ว + แดง, ขั้ว − ดำ) ไม่ได้ต่อกับ ESP32 โดยตรง ยกเว้น GND ร่วม', wires: ['psu_p', 'psu_n'], note: 'ตรวจขั้ว +/− ให้ถูกก่อนเปิดสวิตช์ · Servo MG996R ทนไม่เกิน ~7.2 V', look: [1, -1, 0.9], dist: 17 },
-  { id: 'strip', ic: '🔌', name: 'รางไฟ (Terminal / Breadboard rail)', sub: 'แจกไฟ + และ GND ให้ Servo', desc: 'รางไฟบวก (แดง) และลบ (ดำ) รวมสายจากแหล่งจ่าย ตัวเก็บประจุ และ Servo ทั้ง 3 ตัว รวมทั้งรับ GND ร่วมจาก ESP32', wires: ['psu_p', 'psu_n', 's1_vp', 's2_vp', 's3_vp', 's1_gnd', 's2_gnd', 's3_gnd', 'gnd_common', 'cap_p', 'cap_n'], look: [0.7, -1, 1], dist: 18 },
+  { id: 'psu', ic: '🔋', name: 'แหล่งจ่าย 5–6 V', sub: 'แบตเตอรี่ / อะแดปเตอร์ ≥ 5 A', desc: 'จ่ายไฟให้ Servo ทั้ง 4 ตัวผ่านรางไฟ (ขั้ว + แดง, ขั้ว − ดำ) ไม่ได้ต่อกับ ESP32 โดยตรง ยกเว้น GND ร่วม', wires: ['psu_p', 'psu_n'], note: 'ตรวจขั้ว +/− ให้ถูกก่อนเปิดสวิตช์ · Servo MG996R ทนไม่เกิน ~7.2 V', look: [1, -1, 0.9], dist: 17 },
+  { id: 'strip', ic: '🔌', name: 'รางไฟ (Terminal / Breadboard rail)', sub: 'แจกไฟ + และ GND ให้ Servo', desc: 'รางไฟบวก (แดง) และลบ (ดำ) รวมสายจากแหล่งจ่าย ตัวเก็บประจุ และ Servo ทั้ง 4 ตัว รวมทั้งรับ GND ร่วมจาก ESP32', wires: ['psu_p', 'psu_n', 's1_vp', 's2_vp', 's3_vp', 's1_gnd', 's2_gnd', 's3_gnd', 'gnd_common', 'cap_p', 'cap_n'], look: [0.7, -1, 1], dist: 18 },
   { id: 'cap', ic: '🛢️', name: 'ตัวเก็บประจุ 1000 µF / 10 V', sub: 'กรองไฟ Servo', desc: 'คร่อมรางไฟ + / − ใกล้ Servo ช่วยลดไฟตกและสัญญาณรบกวนตอน Servo เริ่มหมุน', wires: ['cap_p', 'cap_n'], note: 'ขาที่มีแถบสีเทา/เงินคือขา − (ลบ)', look: [0.8, -1, 1], dist: 12 },
   { id: 'pc', ic: '💻', name: 'คอมพิวเตอร์ (PC)', sub: 'โปรแกรม Desktop หรือเว็บ', desc: 'ต่อสาย USB เข้าบอร์ด ESP32 #1 เพื่อจ่ายไฟและสื่อสาร Serial 115200 (JSON)', wires: ['usb'], note: 'ใช้สาย USB ที่มีสายข้อมูล (ไม่ใช่สายชาร์จอย่างเดียว)', look: [0.5, -1, 0.9], dist: 28 },
   { id: 'esp2', ic: '📡', name: 'ESP32 DevKit V1 #2', sub: 'ตัวเลือก — ระบบสื่อสารไร้สาย (ยังไม่ใช้)', desc: 'สำรองไว้สำหรับขยายระบบสื่อสารไร้สายด้วย NRF24L01 ซอฟต์แวร์ปัจจุบันยังไม่รองรับ (reserved)', wires: ['n_3v3', 'n_gnd', 'n_ce', 'n_csn', 'n_sck', 'n_mosi', 'n_miso'], look: [0.3, -1, 0.9], dist: 20 },
@@ -288,13 +288,49 @@ const OVERVIEW = [V(0, -52, 46), V(-2, -4, 0)];
 function overview() { flyTo(OVERVIEW[0].clone(), OVERVIEW[1].clone(), 1.1); }
 function topView() { flyTo(V(-2, -6, 66), V(-2, -4, 0), 1.0); }
 
+
+// ------------------------------------------------------------ device picture (offscreen render of the 3D model) + role in this system
+const ROLE = {
+  esp1: { role: ['รับคำสั่งหมุน/เปลี่ยนโหมดจากโปรแกรมบน PC (JSON ผ่านสาย USB)', 'สร้างสัญญาณ PWM ให้ Servo ทุกตัว (Roll GPIO25 · Pitch GPIO26 · Yaw GPIO27)', 'อ่านค่าเซนเซอร์ MPU9250 แล้วส่ง Telemetry (มุมจริง ค่าเซนเซอร์ สถานะ) กลับขึ้นจอ — ปิดลูปควบคุมให้ครบ'], spec: [['ชิป', 'ESP32 dual-core 240 MHz'], ['ลอจิก', '3.3 V (ไม่ทน 5 V บนขา GPIO)'], ['บอร์ด', 'DevKit V1 30 ขา · micro-USB']] },
+  imu: { role: ['บอกท่าทางจริงของดาวเทียมจำลอง (Roll/Pitch/Yaw) เป็นฟีดแบ็กให้ลูปควบคุม', 'Gyro + Accel ใช้คำนวณมุมด้วยตัวกรอง Mahony; Magnetometer ช่วยแก้ทิศ Yaw', 'ติดบนหน้า TOP ของ CubeSat เพื่อให้แกนของเซนเซอร์ตรงกับแกนของโมเดล'], spec: [['เซนเซอร์', 'Accel + Gyro + Magnetometer (9 แกน)'], ['บัส / address', 'I²C · 0x68 (AD0 = GND)'], ['ไฟเลี้ยง', '3.3 V']] },
+  sv1: { role: ['หมุนตัวดาวเทียมรอบแกน X (Roll) ตามมุมที่สั่ง', 'เป็นแกนในสุด — ติดกับตัว CubeSat โดยตรง'], spec: [['MG996R', 'เฟืองโลหะ · แรงบิดประมาณ 11 kg·cm ที่ 6 V'], ['ไฟ', '4.8–7.2 V (ใช้ 5–6 V)'], ['สัญญาณ', 'PWM · มุม 180°']] },
+  sv2: { role: ['ขับแกน Y (Pitch) — เอียงวงเล็บ/ตัวดาวเทียมขึ้น-ลง', 'อยู่ฝั่งเดียวกับ Servo 4 ซึ่งต่อสัญญาณร่วมกัน'], spec: [['MG996R', 'เฟืองโลหะ · แรงบิดประมาณ 11 kg·cm ที่ 6 V'], ['ไฟ', '4.8–7.2 V'], ['สัญญาณ', 'GPIO26 (ร่วมกับ Servo 4)']] },
+  sv4: { role: ['ช่วยพยุงและหมุนแกน Pitch ไปพร้อมกับ Servo 2 จากฝั่งตรงข้ามของกรอบ U', 'ใช้สัญญาณจาก Servo 2 ต่อพ่วง (ไม่ใช้ GPIO เพิ่ม) แต่ไฟ V+ / GND ต่อจากรางไฟเอง', 'หมายเหตุ: ถ้าติดฝั่งตรงข้ามกันจะหมุนสวนทิศกับ Servo 2 — ดูคำเตือนในหน้า Assembly'], spec: [['MG996R', 'รุ่นเดียวกับ Servo 2'], ['สัญญาณ', 'ต่อพ่วงจาก Servo 2 (GPIO26)']] },
+  sv3: { role: ['หมุนทั้งกรอบรอบแกน Z (Yaw) ที่ฐาน', 'เป็นแกนนอกสุด รับน้ำหนักของกลไกทั้งหมดที่อยู่ด้านบน'], spec: [['MG996R', 'เฟืองโลหะ · แรงบิดประมาณ 11 kg·cm ที่ 6 V'], ['สัญญาณ', 'GPIO27']] },
+  psu: { role: ['จ่ายพลังงานให้ Servo โดยเฉพาะ แยกจากไฟ USB ของ ESP32', 'Servo กินกระแสสูงตอนออกตัว ถ้าใช้ไฟ USB ไฟจะตกและบอร์ดรีเซ็ต', 'ต่อ GND ร่วมกับ ESP32 เพื่อให้สัญญาณ PWM อ้างอิงศูนย์เดียวกัน'], spec: [['แรงดัน', '5–6 V (ไม่เกิน ~7.2 V)'], ['กระแส', 'อย่างน้อย 5 A (Servo 4 ตัว)']] },
+  strip: { role: ['จุดรวมไฟ + และ GND ของ Servo ทุกตัว ทำให้ต่อสายเป็นระเบียบ', 'เป็นจุดต่อ GND ร่วมระหว่างแหล่งจ่าย Servo กับ ESP32', 'ตัวเก็บประจุต่อคร่อมรางนี้เพื่อกรองไฟ'], spec: [['ช่อง', '7 ช่อง (+ และ − อย่างละ 7)']] },
+  cap: { role: ['เป็นถังไฟสำรองเล็กๆ ที่รางไฟ Servo ช่วยลดไฟตกตอน Servo เริ่มหมุน', 'กรองสัญญาณรบกวนที่เกิดจากมอเตอร์ ช่วยให้ ESP32 ไม่หลุด/รีเซ็ต'], spec: [['ค่า', '1000 µF · 10 V'], ['ขั้ว', 'ขาที่มีแถบสีเทา/เงิน = ลบ (−)']] },
+  pc: { role: ['รันโปรแกรม Ground Control (Desktop หรือเว็บ) เพื่อสั่งหมุน เลือกโหมด และดู Telemetry', 'จ่ายไฟให้ ESP32 และเป็นช่องสื่อสาร Serial 115200 (โปรโตคอล JSON)'], spec: [['การเชื่อมต่อ', 'USB · Serial 115200']] },
+  esp2: { role: ['(ตัวเลือก) บอร์ดที่สองสำหรับระบบสื่อสารไร้สายรุ่นต่อไป', 'ยังไม่ถูกใช้ในซอฟต์แวร์ปัจจุบัน'], spec: [['สถานะ', 'สำรองไว้ ยังไม่รองรับ']] },
+  nrf: { role: ['(ตัวเลือก) วิทยุ 2.4 GHz เชื่อมกับ ESP32 ตัวที่สอง เพื่อสั่งงานไร้สายในอนาคต', 'ยังไม่ถูกใช้ในซอฟต์แวร์ปัจจุบัน'], spec: [['ย่าน', '2.4 GHz · SPI'], ['ไฟเลี้ยง', '3.3 V (ห้ามต่อ 5 V)']] },
+};
+let thumbR = null; const thumbCache = {};
+function devPicture(id) {
+  if (thumbCache[id] !== undefined) return thumbCache[id];
+  const dev = DEV[id]; let url = '';
+  try {
+    if (!thumbR) thumbR = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); thumbR.setPixelRatio(1); thumbR.setSize(420, 250, false);
+    const sc = new THREE.Scene(); sc.background = new THREE.Color(0x0c1a30);
+    sc.add(new THREE.HemisphereLight(0xdfe8ff, 0x303a58, 1.6)); const dl = new THREE.DirectionalLight(0xffffff, 1.1); dl.position.set(-6, -8, 12); sc.add(dl);
+    const c = dev.g.clone(true); const rm = []; c.traverse((o) => { if (o.isSprite) rm.push(o); }); rm.forEach((o) => o.parent.remove(o));
+    c.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(c), ctr = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+    sc.add(c); const d = DBY[id], dir = V(...(d.look || [0.8, -1, 0.9])).normalize(), cam = new THREE.PerspectiveCamera(32, 420 / 250, 0.1, 500); cam.up.set(0, 0, 1);
+    cam.position.copy(ctr).addScaledVector(dir, Math.max(sz.length() * 1.15, 3)); cam.lookAt(ctr); thumbR.render(sc, cam); url = thumbR.domElement.toDataURL('image/png');
+  } catch (e) { url = ''; }
+  thumbCache[id] = url; return url;
+}
+
 // ------------------------------------------------------------ UI
 const dot = (k) => `<span class="dot" style="background:#${COLORS[k][0].toString(16).padStart(6, '0')}"></span>`;
 function renderDetail(id) {
   const d = DBY[id]; const rows = d.wires.map((wid) => { const w = WBY[wid]; return `<tr class="pinrow" data-w="${wid}"><td>${dot(w.colorKey)}${COLORS[w.colorKey][1]}</td><td>${w.from}</td><td>→ ${w.to}</td></tr>`; }).join('');
   const live = d.servo != null ? `<div class="dim small" id="liveServo"></div>` : '';
-  $('detailBody').innerHTML = `<b>${d.ic} ${d.name}</b><div class="dim small" style="margin-bottom:6px">${d.sub}</div><p>${d.desc}</p>${live}<table class="pins"><tr><th>สาย</th><th>จาก</th><th></th></tr>${rows}</table>${d.note ? `<div class="note">⚠ ${d.note}</div>` : ''}`;
+  const pic = devPicture(id), R = ROLE[id];
+  const picHtml = pic ? `<img class="devPic" alt="${d.name}" src="${pic}">` : '';
+  const roleHtml = R ? `<h4 class="sub">หน้าที่ในระบบนี้</h4><ul class="role">${R.role.map((x) => `<li>${x}</li>`).join('')}</ul>${R.spec ? `<table class="pins spec">${R.spec.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>` : ''}` : '';
+  $('detailBody').innerHTML = `${picHtml}<b>${d.ic} ${d.name}</b><div class="dim small" style="margin-bottom:6px">${d.sub}</div><p>${d.desc}</p>${roleHtml}${live}<table class="pins"><tr><th>สาย</th><th>จาก</th><th></th></tr>${rows}</table>${d.note ? `<div class="note">⚠ ${d.note}</div>` : ''}`;
   $('detailBody').querySelectorAll('.pinrow').forEach((r) => (r.onclick = () => selectWire(r.dataset.w)));
+  const dt = $('detail'); if (dt && dt.scrollIntoView) dt.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 function renderWireDetail(w) { $('detailBody').innerHTML = `<b>${dot(w.colorKey)}${COLORS[w.colorKey][1]} · ${w.title}</b><p style="margin-top:6px">${w.from}<br>→ ${w.to}</p><div class="dim small">ความยาวประมาณ ${w.len.toFixed(0)} ซม. · ${w.thick ? 'สายหนา (กระแสสูง)' : 'สายสัญญาณ/ไฟเล็ก'}</div><div class="row gap" style="margin-top:8px">${w.devs.map((i) => `<button data-d="${i}">${DBY[i].ic} ${DBY[i].name.split(' (')[0]}</button>`).join('')}</div>`; $('detailBody').querySelectorAll('button').forEach((b) => (b.onclick = () => selectDevice(b.dataset.d))); }
 function renderStepDetail(i) { const s = STEPS[i]; $('detailBody').innerHTML = `<b>ขั้นที่ ${i + 1} · ${s.t}</b><p style="margin-top:6px">${s.s}</p><table class="pins"><tr><th>สาย</th><th>จาก</th><th></th></tr>${s.wires.map((wid) => { const w = WBY[wid]; return `<tr class="pinrow" data-w="${wid}"><td>${dot(w.colorKey)}${COLORS[w.colorKey][1]}</td><td>${w.from}</td><td>→ ${w.to}</td></tr>`; }).join('')}</table>`; $('detailBody').querySelectorAll('.pinrow').forEach((r) => (r.onclick = () => selectWire(r.dataset.w))); }
