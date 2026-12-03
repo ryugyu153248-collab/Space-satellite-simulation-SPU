@@ -506,7 +506,8 @@ tag(rig, 'PC (USB)', [-11.2, 0.4, -2.3], '#bfe9ff');
 bx(yawG, 3.8, 5.6, 0.15, 0x3a4260, [-0.6, 0, -2.3], 0x6a76a8, 0.7);
 bx(yawG, 3.8, 0.12, 2.9, 0x3a4260, [-0.6, 2.6, -0.85], 0x6a76a8, 0.7);
 bx(yawG, 3.8, 0.12, 2.9, 0x3a4260, [-0.6, -2.6, -0.85], 0x6a76a8, 0.7);
-cy(yawG, 0.22, 0.18, 0xe6e6ee, [0, 0, -2.37], 'z');                           // yaw horn
+cy(yawG, 0.22, 0.18, 0xe6e6ee, [0, 0, -2.37], 'z');
+{ cy(yawG, 0.17, 0.02, 0x050507, [0.65, 0, -2.215], 'z'); const gr = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.035, 8, 24), lam(0xe8821e)); gr.position.set(0.65, 0, -2.21); yawG.add(gr); tag(yawG, 'ช่องสายลอด Ø16 + ยางกันสาย', [0.65, -1.25, -1.9], '#ffb27a'); }                           // yaw horn
 reg('sv2', servo(yawG, [-0.4, 1.98, 0], [Math.PI / 2, 0, 0]));
 reg('sv4', servo(yawG, [-0.4, -1.98, 0], [-Math.PI / 2, 0, 0]));
 tag(yawG, 'Servo 2 · Pitch', [0, 3.0, 0.9], '#ffb020');
@@ -555,11 +556,12 @@ function updateCables(dynVisible) {
   const sv = (id) => DEVOBJ[id][0], CONN = (dy) => [-0.62, dy, 0.15], SC = { sv1: 0x40e65a, sv2: 0xffffff, sv3: 0xb066ff };
   let ai = 0;                                                       // running index -> position of the wire inside the bundle at the yaw-axis clip
   const slot = () => { const i = ai++, ax = ((i % 5) - 2) * 0.1, ay = (Math.floor(i / 5) - 1.5) * 0.1; return [ax, ay, i]; };
-  const A = ([ax, ay]) => P(ax, ay, -2.62), F = ([ax, ay]) => LOC(yawG, ax, ay, -2.2);            // clip below the frame / clip on the frame floor (both on the yaw axis)
+  const A = ([ax, ay]) => P(HX + ax, ay, -2.5), F = ([ax, ay]) => LOC(yawG, HX + ax, ay, -2.0);            // clip below the frame / clip on the frame floor (both on the yaw axis)
   const S = P;
   // signal wires: ESP32 left pins -> out of the board -> lane at the back -> under the frame -> yaw axis
   // main trunk: every wire from the board/strip runs together inside ONE black sleeve to the yaw axis (neat, and no loose wires to tangle)
-  const TRUNK = new THREE.CatmullRomCurve3([new THREE.Vector3(-6.1, -0.9, ZB + 0.25), new THREE.Vector3(-4.6, -0.85, ZB + 0.25), new THREE.Vector3(-2.6, -0.45, ZB + 0.3), new THREE.Vector3(-1.1, -0.1, -2.82), new THREE.Vector3(0, 0, -2.62)], false, 'centripetal');
+  const HX = 0.65;                                                    // cable hole in the U-frame floor, 32 mm beside the yaw axis (the servo sits on the axis itself)
+  const TRUNK = new THREE.CatmullRomCurve3([new THREE.Vector3(-6.1, -0.9, ZB + 0.25), new THREE.Vector3(-4.6, -1.0, ZB + 0.25), new THREE.Vector3(-2.4, -1.05, ZB + 0.25), new THREE.Vector3(-0.6, -1.0, ZB + 0.25), new THREE.Vector3(0.55, -0.7, -2.95), new THREE.Vector3(HX, -0.2, -2.75), new THREE.Vector3(HX, 0, -2.58)], false, 'centripetal');
   { const m = new THREE.Mesh(new THREE.TubeGeometry(TRUNK, 48, 0.3, 14, false), new THREE.MeshLambertMaterial({ color: 0x16181d })); scene.add(m);
     for (const t of [0, 1]) { const c = TRUNK.getPoint(t), tg = TRUNK.getTangent(t), r = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.05, 8, 20), new THREE.MeshLambertMaterial({ color: 0x9aa4b4 })); r.position.copy(c); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tg); scene.add(r); } }
   const trunkPts = (sl) => [0.05, 0.3, 0.55, 0.8].map((t) => { const p = TRUNK.getPoint(t); return S(p.x, p.y + sl[0] * 0.7, p.z + sl[1] * 0.7); });
@@ -842,3 +844,4 @@ let bc = null; try { bc = new BroadcastChannel('sat-adcs'); } catch (e) { /* uns
 setInterval(() => { const a = actual(); if (bc) bc.postMessage({ mode: S.mode, actual: a, target: S.target, t: Date.now() }); }, 100);
 requestAnimationFrame(frame);
 window.__sat = { S, link, mission, setMode, setTargets, sun, aimAngles, sunError, setSun };   // for tests / console debugging
+
