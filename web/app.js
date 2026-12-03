@@ -518,10 +518,12 @@ cy(yawG, 0.1, 0.03, 0x9aa4b4, [0, -1.89, 0], 'y');                            //
 tag(yawG, 'สลักหมุนเปล่า M5', [0, -2.5, 0.7], '#9fb8d0');
 // --- pitchG: carrier (inner 148 wide x 136 long, walls 3) around the cube. Horn of the pitch servo bolts on the +y wall; M5 pivot bolt through the -y wall.
 //     Roll servo: body outside the back wall (ears flat on its inner face), spline + horn into the cube back; passive pin through the front wall. Full roll (corner r = 70.7 < 74).
-bx(pitchG, 2.8, 0.06, 1.8, 0x48507a, [-0.1, 1.51, 0], 0x6a76a8, 0.7);          // side walls 140 x 90
-bx(pitchG, 2.8, 0.06, 1.8, 0x48507a, [-0.1, -1.51, 0], 0x6a76a8, 0.7);
-bx(pitchG, 0.06, 3.08, 1.8, 0x48507a, [-1.47, 0, 0], 0x6a76a8, 0.7);         // back wall 154 x 90 (roll servo)
-bx(pitchG, 0.06, 3.08, 1.8, 0x48507a, [1.27, 0, 0], 0x6a76a8, 0.7);          // front wall (passive roll pin)
+const carrierWalls = [
+  bx(pitchG, 2.8, 0.06, 1.8, 0x48507a, [-0.1, 1.51, 0], 0x6a76a8, 0.7),          // side walls 140 x 90
+  bx(pitchG, 2.8, 0.06, 1.8, 0x48507a, [-0.1, -1.51, 0], 0x6a76a8, 0.7),
+  bx(pitchG, 0.06, 3.08, 1.8, 0x48507a, [-1.47, 0, 0], 0x6a76a8, 0.7),           // back wall 154 x 90 (roll servo)
+  bx(pitchG, 0.06, 3.08, 1.8, 0x48507a, [1.27, 0, 0], 0x6a76a8, 0.7)];           // front wall (passive roll pin)
+for (const w of carrierWalls) { w.material.transparent = true; w.material.opacity = 0.28; w.material.depthWrite = false; }   // see-through so the satellite inside stays visible
 cy(pitchG, 0.17, 0.04, 0xe6e6ee, [0, 1.47, 0], 'y');                          // pitch horn on the +y wall (screws go through the wall)
 cy(pitchG, 0.055, 0.34, 0xc9ccd4, [0, -1.70, 0], 'y');                        // M5 pivot bolt through the -y arm
 cy(pitchG, 0.055, 0.3, 0xc9ccd4, [1.12, 0, 0], 'x'); cy(pitchG, 0.1, 0.03, 0x9aa4b4, [1.32, 0, 0], 'x');      // passive roll pin through the front wall
@@ -709,12 +711,13 @@ document.querySelectorAll('#sunCard [data-sun]').forEach((b) => (b.onclick = () 
 $('sunAz').oninput = () => setSun(+$('sunAz').value, sun.el); $('sunEl').oninput = () => setSun(sun.az, +$('sunEl').value);
 $('btnAim').onclick = aimAtSun;
 setSun(0, 60);
-const opt = { rings: true, labels: true, ghost: true };
+const opt = { rings: true, labels: true, ghost: true, walls: true };
 function render3d() {
   const w = cv.parentElement.clientWidth, h = cv.parentElement.clientHeight;
   if (cv.width !== Math.floor(w * renderer.getPixelRatio()) || cv.height !== Math.floor(h * renderer.getPixelRatio())) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
   const a = actual();
   yawG.visible = !!a;                      // moving parts hidden when HW has no data (never show a fake pose)
+  carrierWalls.forEach((w) => { w.visible = opt.walls; });
   rings.visible = opt.rings && !!a; updateRanges(); rangeG.yaw.visible = rangeG.pitch.visible = rangeG.roll.visible = opt.rings;
   ghost.visible = opt.ghost;
   hwLabels.forEach((s) => { s.visible = opt.labels; });
@@ -765,6 +768,7 @@ function refreshHw() {
 $('optRings').onchange = (e) => { opt.rings = e.target.checked; };
 $('optLabels').onchange = (e) => { opt.labels = e.target.checked; };
 $('optGhost').onchange = (e) => { opt.ghost = e.target.checked; };
+$('optWalls').onchange = (e) => { opt.walls = e.target.checked; };
 
 // ---------------------------------------------------------------- servo calibration dialog
 const calRows = [];
