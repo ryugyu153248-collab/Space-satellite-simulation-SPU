@@ -536,7 +536,7 @@ const ESP_PIN = { D25: [-5.72, 2.35, -2.84], D26: [-5.72, 2.2, -2.84], D27: [-5.
 const TP = (k) => [-4.6 + k * 0.33, -3.65, -2.78], TN = (k) => [-4.6 + k * 0.33, -3.35, -2.78];     // strip terminals (+ front, − back)
 const cables = [], cabGeo = new THREE.CylinderGeometry(1, 1, 1, 6), cabMat = {};
 function cable(pts, col, o = {}) {
-  const r = o.r || 0.05, n = o.n || 44; cabMat[col] ||= new THREE.MeshLambertMaterial({ color: col });
+  const r = (o.r || 0.05) * 0.48, n = o.n || 44; cabMat[col] ||= new THREE.MeshLambertMaterial({ color: col });
   const segs = []; for (let k = 0; k < n; k++) { const m = new THREE.Mesh(cabGeo, cabMat[col]); scene.add(m); segs.push(m); }
   cables.push({ pts, r, n, segs, dyn: !!o.dyn, done: false });
 }
@@ -557,19 +557,19 @@ function updateCables(dynVisible) {
 {
   const sv = (id) => DEVOBJ[id][0], CONN = (dy) => [-0.62, dy, 0.15], SC = { sv1: 0x40e65a, sv2: 0xffffff, sv3: 0xb066ff };
   let ai = 0;                                                       // running index -> position of the wire inside the bundle at the yaw-axis clip
-  const slot = () => { const i = ai++, ax = ((i % 5) - 2) * 0.1, ay = (Math.floor(i / 5) - 1.5) * 0.1; return [ax, ay, i]; };
+  const slot = () => { const i = ai++, ax = ((i % 5) - 2) * 0.045, ay = (Math.floor(i / 5) - 1.5) * 0.045; return [ax, ay, i]; };
   const A = ([ax, ay]) => P(ax, HY + ay, -2.05), F = ([ax, ay]) => LOC(yawG, ax, HY + ay, -1.5);            // clip below the frame / clip on the frame floor (both on the yaw axis)
   const S = P;
   // signal wires: ESP32 left pins -> out of the board -> lane at the back -> under the frame -> yaw axis
   // main trunk: every wire from the board/strip runs together inside ONE black sleeve to the yaw axis (neat, and no loose wires to tangle)
   const HY = 0.65;                                                   // cable hole in the U-frame floor, 32 mm beside the yaw axis (the servo sits on the axis itself)
   const TRUNK = new THREE.CatmullRomCurve3([new THREE.Vector3(-6.1, -0.9, ZB + 0.25), new THREE.Vector3(-4.6, -1.0, ZB + 0.25), new THREE.Vector3(-2.4, -1.05, ZB + 0.25), new THREE.Vector3(-0.8, -1.0, ZB + 0.25), new THREE.Vector3(0.65, -0.8, -2.95), new THREE.Vector3(0.65, 0.2, -2.6), new THREE.Vector3(0.12, 0.62, -2.2), new THREE.Vector3(0, HY, -1.98)], false, 'centripetal');
-  { const m = new THREE.Mesh(new THREE.TubeGeometry(TRUNK, 48, 0.3, 14, false), new THREE.MeshLambertMaterial({ color: 0x16181d })); scene.add(m);
-    for (const t of [0, 1]) { const c = TRUNK.getPoint(t), tg = TRUNK.getTangent(t), r = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.05, 8, 20), new THREE.MeshLambertMaterial({ color: 0x9aa4b4 })); r.position.copy(c); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tg); scene.add(r); } }
-  const trunkPts = (sl) => [0.05, 0.3, 0.55, 0.8].map((t) => { const p = TRUNK.getPoint(t); return S(p.x, p.y + sl[0] * 0.7, p.z + sl[1] * 0.7); });
+  { const m = new THREE.Mesh(new THREE.TubeGeometry(TRUNK, 56, 0.14, 14, false), new THREE.MeshLambertMaterial({ color: 0x16181d })); scene.add(m);
+    for (const t of [0, 1]) { const c = TRUNK.getPoint(t), tg = TRUNK.getTangent(t), r = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.03, 8, 20), new THREE.MeshLambertMaterial({ color: 0x9aa4b4 })); r.position.copy(c); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tg); scene.add(r); } }
+  const trunkPts = (sl) => [0.05, 0.3, 0.55, 0.8].map((t) => { const p = TRUNK.getPoint(t); return S(p.x, p.y + sl[0] * 0.8, p.z + sl[1] * 0.8); });
   const sigLane = { D25: 3.65, D26: 3.8, D27: 3.95 };
-  const lane = (pin, ly, sl) => { const Pp = ESP_PIN[pin]; return [S(...Pp), S(Pp[0] - 0.12, Pp[1], -2.9), S(-6.1, Pp[1], ZB), S(-6.1, -0.2 - 0.1 * sl[2], ZB + 0.1), S(-6.1, -0.9 + sl[0] * 0.7, ZB + 0.25 + sl[1] * 0.7), ...trunkPts(sl), A(sl)]; };
-  const pwr = (T, ly, sl, over) => [S(...T), S(T[0], T[1], -2.52), S(T[0], -2.3 - 0.11 * (sl[2] % 6), -2.8), S(-5.6, -1.9 - 0.06 * sl[2], ZB), S(-6.1, -1.4, ZB + 0.12), S(-6.1, -0.9 + sl[0] * 0.7, ZB + 0.25 + sl[1] * 0.7), ...trunkPts(sl), A(sl)];
+  const lane = (pin, ly, sl) => { const Pp = ESP_PIN[pin]; return [S(...Pp), S(Pp[0] - 0.12, Pp[1], -2.9), S(-6.1, Pp[1], ZB), S(-6.1, -0.2 - 0.1 * sl[2], ZB + 0.1), S(-6.1, -0.9 + sl[0] * 0.8, ZB + 0.25 + sl[1] * 0.8), ...trunkPts(sl), A(sl)]; };
+  const pwr = (T, ly, sl, over) => [S(...T), S(T[0], T[1], -2.52), S(T[0], -2.3 - 0.11 * (sl[2] % 6), -2.8), S(-5.6, -1.9 - 0.06 * sl[2], ZB), S(-6.1, -1.4, ZB + 0.12), S(-6.1, -0.9 + sl[0] * 0.8, ZB + 0.25 + sl[1] * 0.8), ...trunkPts(sl), A(sl)];
   // helper: the moving part of a wire = F clip, then a slack point, then the connector
   const droop = (p, q, dz) => () => { const a = p(), b = q(); return a.add(b).multiplyScalar(0.5).add(new THREE.Vector3(0, 0, dz)); };
   const front = [-1.2, -1.45, -1.7, -1.95, -2.2, -2.45, -2.7];
