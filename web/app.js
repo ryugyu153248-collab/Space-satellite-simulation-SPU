@@ -419,7 +419,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x050a14);
 const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200); camera.up.set(0, 0, 1);
 const controls = new OrbitControls(camera, cv); controls.enableDamping = true;
-function resetCamera() { camera.position.set(9.2, -11.2, 6.4); controls.target.set(0, 0, -0.8); controls.update(); }
+function resetCamera() { camera.position.set(11.5, -14, 8); controls.target.set(-1.5, 0, -1); controls.update(); }
 resetCamera();
 scene.add(new THREE.AmbientLight(0xffffff, 0.75)); const dl = new THREE.DirectionalLight(0xffffff, 1.1); dl.position.set(6, -8, 10); scene.add(dl);
 const grid = new THREE.GridHelper(12, 12, 0x2a5a80, 0x15304a); grid.rotation.x = Math.PI / 2; grid.position.z = -3.45; scene.add(grid);
@@ -462,37 +462,45 @@ const DEVOBJ = {};
 const reg = (id, ...o) => { (DEVOBJ[id] ||= []).push(...o); return o[0]; };
 const grp = (parent, id) => { const g = new THREE.Group(); parent.add(g); reg(id, g); return g; };
 
-// --- static: base plate, yaw servo (Servo 3), ESP32 #1 on breadboard, terminal strip + capacitor, battery pack (PSU), ESP32 #2 + NRF24, laptop (USB)
-bx(rig, 9.2, 6.6, 0.2, 0x2a3042, [0, 0, -3.3], 0x4a5578, 0.7);
+// --- static (larger base): base plate, yaw servo (Servo 3), ESP32 #1 on breadboard (back-left), terminal strip + capacitor (front), battery pack (right), ESP32 #2 + NRF24 (back-right), laptop (left)
+bx(rig, 13, 8.6, 0.2, 0x2a3042, [0, 0, -3.3], 0x4a5578, 0.7);
 reg('sv3', servo(rig, [-0.4, 0, -2.8], [0, 0, 0]));                        // yaw servo, shaft up
 tag(rig, 'Servo 3 · Yaw', [0, -1.6, -2.7], '#ffb020');
 { const g = grp(rig, 'esp1');
-  bx(g, 1.3, 2.8, 0.25, 0xe9e9ee, [-3.5, 0, -3.075], 0x8890a8);            // breadboard
-  for (let k = 0; k < 6; k++) bx(g, 0.05, 0.05, 0.02, [0xff4040, 0x40a0ff, 0xffd24a, 0x40e65a, 0xff9a1f, 0xaaaaaa][k], [-3.2 - k * 0.1, -0.9 + k * 0.35, -2.94], 0x000000, 0);
-  bx(g, 0.8, 1.9, 0.07, 0x1c2230, [-3.5, 0.3, -2.9], 0x2a7a9a);             // ESP32 DevKit V1
-  bx(g, 0.45, 0.55, 0.05, 0xb5b8c2, [-3.5, 0.05, -2.84], 0x000000, 0.3);   // ESP32 module shield
-  bx(g, 0.3, 0.3, 0.12, 0xc9ccd4, [-3.5, -0.75, -2.84], 0x000000, 0.3); }  // micro-USB
-tag(rig, 'ESP32 #1 · USB → PC', [-3.5, 1.9, -2.2], '#2ee6a0');
-tag(rig, 'Breadboard', [-3.5, -1.9, -2.55], '#9fb8d0');
+  bx(g, 1.3, 2.8, 0.25, 0xe9e9ee, [-5.3, 1.9, -3.075], 0x8890a8);           // breadboard
+  for (let k = 0; k < 6; k++) bx(g, 0.05, 0.05, 0.02, [0xff4040, 0x40a0ff, 0xffd24a, 0x40e65a, 0xff9a1f, 0xaaaaaa][k], [-5.0 - k * 0.1, 1.0 + k * 0.35, -2.94], 0x000000, 0);
+  bx(g, 0.8, 1.9, 0.07, 0x1c2230, [-5.3, 1.9, -2.9], 0x2a7a9a);              // ESP32 DevKit V1
+  bx(g, 0.45, 0.55, 0.05, 0xb5b8c2, [-5.3, 2.2, -2.84], 0x000000, 0.3);     // ESP32 module shield
+  bx(g, 0.3, 0.3, 0.12, 0xc9ccd4, [-5.3, 1.0, -2.84], 0x000000, 0.3); }      // micro-USB (points to the laptop)
+tag(rig, 'ESP32 #1 · USB → PC', [-5.3, 1.9, -2.2], '#2ee6a0');
+tag(rig, 'Breadboard', [-6.3, 3.3, -2.7], '#9fb8d0');
 { const g = grp(rig, 'strip');                                             // terminal strip: red (+) / black (−) rails
-  bx(g, 2.5, 0.8, 0.28, 0x24324f, [-1.7, 2.55, -3.05], 0x5a6590);
-  bx(g, 2.3, 0.3, 0.12, 0xb02024, [-1.7, 2.7, -2.86], 0x000000, 0.3); bx(g, 2.3, 0.3, 0.12, 0x1d1d22, [-1.7, 2.4, -2.86], 0x000000, 0.3);
-  for (let k = 0; k < 7; k++) { cy(g, 0.07, 0.1, 0xcdd2da, [-2.7 + k * 0.33, 2.7, -2.78], 'z'); cy(g, 0.07, 0.1, 0xcdd2da, [-2.7 + k * 0.33, 2.4, -2.78], 'z'); } }
-tag(rig, 'รางไฟ + / −', [-1.7, 3.2, -2.5], '#ffb27a');
-{ const g = grp(rig, 'cap'); cy(g, 0.16, 0.55, 0x2a4fa0, [0.55, 2.55, -2.9], 'z'); cy(g, 0.165, 0.5, 0x9aa4b4, [0.55, 2.55, -2.9], 'z'); cy(g, 0.17, 0.04, 0x15161b, [0.55, 2.55, -2.62], 'z'); }
-tag(rig, 'C 1000 µF', [0.55, 3.15, -2.45], '#9fc8ff');
+  bx(g, 2.5, 0.8, 0.28, 0x24324f, [-3.6, -3.5, -3.05], 0x5a6590);
+  bx(g, 2.3, 0.3, 0.12, 0xb02024, [-3.6, -3.65, -2.86], 0x000000, 0.3); bx(g, 2.3, 0.3, 0.12, 0x1d1d22, [-3.6, -3.35, -2.86], 0x000000, 0.3);
+  for (let k = 0; k < 7; k++) { cy(g, 0.07, 0.1, 0xcdd2da, [-4.6 + k * 0.33, -3.65, -2.78], 'z'); cy(g, 0.07, 0.1, 0xcdd2da, [-4.6 + k * 0.33, -3.35, -2.78], 'z'); } }
+tag(rig, 'รางไฟ + / −', [-3.6, -4.0, -2.4], '#ffb27a');
+{ const g = grp(rig, 'cap'); cy(g, 0.16, 0.55, 0x2a4fa0, [-1.6, -3.5, -2.9], 'z'); cy(g, 0.165, 0.5, 0x9aa4b4, [-1.6, -3.5, -2.9], 'z'); cy(g, 0.17, 0.04, 0x15161b, [-1.6, -3.5, -2.62], 'z'); }
+tag(rig, 'C 1000 µF', [-1.6, -4.1, -2.5], '#9fc8ff');
 { const g = grp(rig, 'psu');
-  bx(g, 1.7, 2.5, 0.35, 0x353b50, [3.3, 1.0, -3.0], 0x5a6590);               // battery holder
-  cy(g, 0.34, 2.2, 0x3a3f52, [2.95, 1.0, -2.78], 'y'); cy(g, 0.34, 2.2, 0x3a3f52, [3.65, 1.0, -2.78], 'y');   // 2 cells
-  bx(g, 0.3, 0.2, 0.12, 0xd02020, [3.3, 2.0, -2.8]); }                        // power switch
-tag(rig, 'ไฟ Servo (แบตเตอรี่)', [3.3, 1.0, -2.2], '#ff7a7a');
-{ const g = grp(rig, 'esp2'); bx(g, 0.6, 1.3, 0.07, 0x1c2230, [3.4, -2.3, -3.1], 0x2a7a9a); }                // ESP32 #2
-{ const g = grp(rig, 'nrf'); bx(g, 0.4, 0.7, 0.06, 0x2a6a3a, [3.9, -1.5, -3.08]); cy(g, 0.05, 1.3, 0x303038, [4.2, -1.3, -2.5], 'z'); }   // NRF24L01+PA+LNA + antenna
-tag(rig, 'ESP32 #2 + NRF24 (สำรอง)', [3.4, -2.3, -2.5], '#9fb8d0');
+  bx(g, 1.7, 2.5, 0.35, 0x353b50, [4.8, -0.6, -3.0], 0x5a6590);              // battery holder
+  cy(g, 0.34, 2.2, 0x3a3f52, [4.45, -0.6, -2.78], 'y'); cy(g, 0.34, 2.2, 0x3a3f52, [5.15, -0.6, -2.78], 'y');   // 2 cells
+  bx(g, 0.3, 0.2, 0.12, 0xd02020, [4.8, 0.55, -2.8]); }                       // power switch
+tag(rig, 'ไฟ Servo (แบตเตอรี่)', [4.8, -0.6, -2.2], '#ff7a7a');
+{ const g = grp(rig, 'esp2'); bx(g, 0.6, 1.3, 0.07, 0x1c2230, [4.9, 3.0, -3.1], 0x2a7a9a); }                  // ESP32 #2
+{ const g = grp(rig, 'nrf'); bx(g, 0.4, 0.7, 0.06, 0x2a6a3a, [5.6, 2.4, -3.08]); cy(g, 0.05, 1.3, 0x303038, [5.9, 2.6, -2.5], 'z'); }   // NRF24L01+PA+LNA + antenna
+tag(rig, 'ESP32 #2 + NRF24 (สำรอง)', [5.0, 3.0, -2.5], '#9fb8d0');
 { const g = grp(rig, 'pc');                                                  // laptop on the table beside the base
-  bx(g, 3.6, 2.6, 0.14, 0xaeb6c4, [-8.6, 0.2, -3.25], 0x5a6590); bx(g, 2.8, 1.2, 0.02, 0x2a2f3a, [-8.6, 0.2, -3.17]);
-  const scr = new THREE.Group(); scr.position.set(-8.6, 1.5, -3.2); scr.rotation.x = 1.75; g.add(scr); bx(scr, 3.6, 0.08, 2.2, 0x20242c, [0, 0, 1.1]); bx(scr, 3.2, 0.02, 1.8, 0x0e2a46, [0, -0.05, 1.1], 0x19d3ff, 0.6); }
-tag(rig, 'PC (USB)', [-8.6, 0.2, -2.5], '#bfe9ff');
+  const LX = -11.2, LY = 0.4, LZ = -3.31;
+  bx(g, 5.2, 3.4, 0.18, 0xb9c0cc, [LX, LY, LZ], 0x5a6590, 0.6);                                        // aluminium body
+  bx(g, 4.5, 1.7, 0.02, 0x20242c, [LX, LY + 0.5, LZ + 0.1], 0x000000, 0.3);                           // keyboard well
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 12; c++) bx(g, 0.3, 0.3, 0.03, 0x39404d, [LX - 2.0 + c * 0.364, LY + 1.05 - r * 0.36, LZ + 0.12], 0x000000, 0);   // keys
+  bx(g, 1.5, 0.9, 0.02, 0x8e97a8, [LX, LY - 1.05, LZ + 0.1], 0x000000, 0.3);                           // trackpad
+  bx(g, 0.18, 0.5, 0.1, 0x111114, [LX + 2.6, LY - 0.3, LZ], 0x000000, 0.3);                           // USB port on the right side
+  const hinge = new THREE.Group(); hinge.position.set(LX, LY + 1.7, LZ + 0.09); hinge.rotation.x = 1.78; g.add(hinge);   // open display (back edge)
+  bx(hinge, 5.2, 0.1, 3.3, 0x2c313c, [0, 0, 1.65], 0x5a6590, 0.5);                                       // lid
+  const cvs = document.createElement('canvas'); cvs.width = 640; cvs.height = 400; { const c = cvs.getContext('2d'); c.fillStyle = '#071426'; c.fillRect(0, 0, 640, 400); c.strokeStyle = '#19d3ff'; c.lineWidth = 3; c.strokeRect(14, 14, 612, 372); c.fillStyle = '#19d3ff'; c.font = 'bold 40px sans-serif'; c.fillText('SAT-ADCS', 40, 80); c.font = '26px sans-serif'; c.fillStyle = '#9fb8d0'; c.fillText('Ground Control', 40, 120); c.strokeStyle = '#2ee6a0'; c.beginPath(); for (let k = 0; k < 560; k++) { const y = 260 - 70 * Math.sin(k / 40) * Math.exp(-k / 400); k ? c.lineTo(40 + k, y) : c.moveTo(40, y); } c.stroke(); c.strokeStyle = '#ffb020'; c.beginPath(); for (let k = 0; k < 560; k++) { const y = 300 - 40 * Math.cos(k / 30); k ? c.lineTo(40 + k, y) : c.moveTo(40, y); } c.stroke(); }
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 3.0), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cvs) })); scr.rotation.x = -Math.PI / 2; scr.position.set(0, -0.06, 1.65); hinge.add(scr); }
+tag(rig, 'PC (USB)', [-11.2, 0.4, -2.3], '#bfe9ff');
 
 // --- yawG: U-frame + pitch servos (Servo 2)
 bx(yawG, 3.8, 5.6, 0.15, 0x3a4260, [-0.6, 0, -2.3], 0x6a76a8, 0.7);
@@ -516,53 +524,82 @@ bx(rollG, 1.9, 1.9, 0.02, 0xffe066, [0, 0, 1.01], 0x000000, 0);          // high
 { const gi = grp(rollG, 'imu'); bx(gi, 0.7, 0.7, 0.08, 0x1a3aa0, [0, 0, 1.04], 0x66ccff, 0.8); bx(gi, 0.22, 0.22, 0.05, 0x111118, [0, 0, 1.1]); }   // MPU9250 breakout
 cy(rollG, 0.04, 1.3, 0xd8d8e6, [0.6, 0.5, 1.65], 'z');                        // antenna
 tag(rollG, 'MPU9250 · ด้านบนสุด (TOP)', [0, 0, 2.6], '#2ee6a0');
-// --- live harness: wires drawn with the same colours as the Wiring page, following the moving frames
-const WORLDV = new THREE.Vector3(), Y_AXIS = new THREE.Vector3(0, 1, 0);
-const at = (obj, p) => () => { obj.updateMatrixWorld(true); return obj.localToWorld(new THREE.Vector3(...p)); };
-const fixed = (p) => () => new THREE.Vector3(...p);
-const ESP_PIN = { D25: [-3.9, 0.55, -2.84], D26: [-3.9, 0.7, -2.84], D27: [-3.9, 0.85, -2.84], GNDL: [-3.9, 1.05, -2.84], D22: [-3.1, 0.55, -2.84], D21: [-3.1, 0.7, -2.84], '3V3': [-3.1, 0.85, -2.84], GNDR: [-3.1, 1.05, -2.84] };
-const STRIP_P = (k) => [-2.7 + k * 0.33, 2.7, -2.7], STRIP_N = (k) => [-2.7 + k * 0.33, 2.4, -2.7];
+// --- live harness: wires with the same colours as the Wiring page. Each wire is a smooth spline: it lies flat on the base in its own lane,
+//     converges at a clip on the yaw axis, then climbs the moving frames (clips on the U-frame and the bracket) with the right amount of slack.
+const Y_AXIS = new THREE.Vector3(0, 1, 0), ZB = -3.04;
+const P = (x, y, z) => () => new THREE.Vector3(x, y, z);
+const LOC = (obj, x, y, z) => () => { obj.updateMatrixWorld(true); return obj.localToWorld(new THREE.Vector3(x, y, z)); };
+const ESP_PIN = { D25: [-5.72, 2.35, -2.84], D26: [-5.72, 2.2, -2.84], D27: [-5.72, 2.05, -2.84], GNDL: [-5.72, 1.9, -2.84], '3V3': [-4.88, 2.5, -2.84], GNDR: [-4.88, 2.35, -2.84], D21: [-4.88, 2.2, -2.84], D22: [-4.88, 2.05, -2.84] };
+const TP = (k) => [-4.6 + k * 0.33, -3.65, -2.78], TN = (k) => [-4.6 + k * 0.33, -3.35, -2.78];     // strip terminals (+ front, − back)
 const cables = [], cabGeo = new THREE.CylinderGeometry(1, 1, 1, 6), cabMat = {};
-function cable(from, to, col, o = {}) {
-  const r = o.r || 0.05, sag = o.sag == null ? 0.5 : o.sag, n = 14; cabMat[col] ||= new THREE.MeshLambertMaterial({ color: col });
+function cable(pts, col, o = {}) {
+  const r = o.r || 0.05, n = o.n || 44; cabMat[col] ||= new THREE.MeshLambertMaterial({ color: col });
   const segs = []; for (let k = 0; k < n; k++) { const m = new THREE.Mesh(cabGeo, cabMat[col]); scene.add(m); segs.push(m); }
-  cables.push({ from, to, r, sag, n, segs, dyn: !!o.dyn, ids: o.ids || [] });
+  cables.push({ pts, r, n, segs, dyn: !!o.dyn, done: false });
 }
-const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _p0 = new THREE.Vector3(), _p1 = new THREE.Vector3(), _d = new THREE.Vector3(), _q = new THREE.Quaternion();
+const _p0 = new THREE.Vector3(), _p1 = new THREE.Vector3(), _d = new THREE.Vector3(), _q = new THREE.Quaternion();
 function updateCables(dynVisible) {
   scene.updateMatrixWorld(true);
   for (const c of cables) {
-    const vis = !c.dyn || dynVisible; for (const m of c.segs) m.visible = vis; if (!vis) continue;
-    _a.copy(c.from()); _b.copy(c.to()); _c.copy(_a).add(_b).multiplyScalar(0.5); _c.z -= c.sag * 2; const lift = Math.min(_a.distanceTo(_b) * 0.15, 0.6); _c.z += lift;
+    const vis = !c.dyn || dynVisible; for (const m of c.segs) m.visible = vis; if (!vis || (!c.dyn && c.done)) continue;
+    const curve = new THREE.CatmullRomCurve3(c.pts.map((f) => f()), false, 'centripetal');
+    curve.getPoint(0, _p0);
     for (let k = 0; k < c.n; k++) {
-      const t0 = k / c.n, t1 = (k + 1) / c.n;
-      _p0.copy(_a).multiplyScalar((1 - t0) * (1 - t0)).addScaledVector(_c, 2 * t0 * (1 - t0)).addScaledVector(_b, t0 * t0);
-      _p1.copy(_a).multiplyScalar((1 - t1) * (1 - t1)).addScaledVector(_c, 2 * t1 * (1 - t1)).addScaledVector(_b, t1 * t1);
-      _d.copy(_p1).sub(_p0); const len = _d.length() || 1e-4; const m = c.segs[k];
-      m.position.copy(_p0).addScaledVector(_d, 0.5); m.scale.set(c.r, len, c.r); m.quaternion.copy(_q.setFromUnitVectors(Y_AXIS, _d.multiplyScalar(1 / len)));
+      curve.getPoint((k + 1) / c.n, _p1); _d.copy(_p1).sub(_p0); const len = _d.length() || 1e-4, m = c.segs[k];
+      m.position.copy(_p0).addScaledVector(_d, 0.5); m.scale.set(c.r, len, c.r); m.quaternion.copy(_q.setFromUnitVectors(Y_AXIS, _d.multiplyScalar(1 / len))); _p0.copy(_p1);
     }
+    c.done = true;
   }
 }
-{ const sv = (id) => DEVOBJ[id][0], SC = [0x40e65a, 0xffffff, 0xffffff, 0xb066ff];   // signal colours: Roll green · Pitch white · Pitch(2) white · Yaw purple
-  const CONN = [-0.62, 0, 0.15];
-  [['sv1', 'D25', 0, 0], ['sv2', 'D26', 1, 1], ['sv3', 'D27', 3, 3]].forEach(([id, pin, ci, k]) => {
-    const g = sv(id); cable(fixed(ESP_PIN[pin]), at(g, CONN), SC[ci], { dyn: id !== 'sv3', sag: 0.3 });
-    cable(fixed(STRIP_P(k)), at(g, [CONN[0], CONN[1] + 0.07, CONN[2]]), 0xe02020, { dyn: id !== 'sv3', r: 0.065, sag: 0.35 });
-    cable(fixed(STRIP_N(k)), at(g, [CONN[0], CONN[1] - 0.07, CONN[2]]), 0x1d1d22, { dyn: id !== 'sv3', r: 0.065, sag: 0.35 });
-  });
-  const g4 = sv('sv4'), g2 = sv('sv2');                                      // Servo 4 shares Servo 2's signal; its own power from the strip
-  cable(at(g2, CONN), at(g4, CONN), 0xffffff, { dyn: true, sag: 0.6 });
-  cable(fixed(STRIP_P(4)), at(g4, [CONN[0], CONN[1] + 0.07, CONN[2]]), 0xe02020, { dyn: true, r: 0.065, sag: 0.35 });
-  cable(fixed(STRIP_N(4)), at(g4, [CONN[0], CONN[1] - 0.07, CONN[2]]), 0x1d1d22, { dyn: true, r: 0.065, sag: 0.35 });
-  const gi = DEVOBJ.imu[0];                                                    // MPU9250: 3V3 / GND / SDA / SCL
-  [['3V3', 0xff9a1f, -0.12], ['GNDR', 0x222228, -0.04], ['D21', 0x3a7bff, 0.04], ['D22', 0xffd24a, 0.12]].forEach(([pin, col, dx]) => cable(fixed(ESP_PIN[pin]), at(gi, [dx, -0.3, 1.08]), col, { dyn: true, sag: 0.9 }));
-  // static: PSU -> strip, GND common, capacitor, USB
-  cable(fixed([3.1, 1.9, -2.75]), fixed(STRIP_P(6)), 0xe02020, { r: 0.08, sag: 0.1 });
-  cable(fixed([3.5, 1.9, -2.75]), fixed(STRIP_N(6)), 0x1d1d22, { r: 0.08, sag: 0.1 });
-  cable(fixed(ESP_PIN.GNDL), fixed(STRIP_N(5)), 0x1d1d22, { sag: 0.2 });
-  cable(fixed([0.55, 2.62, -2.6]), fixed(STRIP_P(5)), 0xe02020, { sag: 0.15 }); cable(fixed([0.45, 2.48, -2.6]), fixed(STRIP_N(3.2)), 0x1d1d22, { sag: 0.15 });
-  cable(fixed([-3.5, -0.75, -2.78]), fixed([-7.0, 0.2, -3.1]), 0x9aa7b5, { r: 0.05, sag: 0.4 });
+{
+  const sv = (id) => DEVOBJ[id][0], CONN = (dy) => [-0.62, dy, 0.15], SC = { sv1: 0x40e65a, sv2: 0xffffff, sv3: 0xb066ff };
+  let ai = 0;                                                       // running index -> position of the wire inside the bundle at the yaw-axis clip
+  const slot = () => { const i = ai++, ax = ((i % 5) - 2) * 0.1, ay = (Math.floor(i / 5) - 1.5) * 0.1; return [ax, ay]; };
+  const A = ([ax, ay]) => P(ax, ay, -2.62), F = ([ax, ay]) => LOC(yawG, ax, ay, -2.2);            // clip below the frame / clip on the frame floor (both on the yaw axis)
+  const S = P;
+  // signal wires: ESP32 left pins -> out of the board -> lane at the back -> under the frame -> yaw axis
+  const sigLane = { D25: 3.65, D26: 3.8, D27: 3.95 };
+  const lane = (pin, ly, sl) => [S(...ESP_PIN[pin]), S(ESP_PIN[pin][0] - 0.12, ESP_PIN[pin][1], -2.9), S(-6.2 + (ly - 3.65) * 0.1, ESP_PIN[pin][1], ZB), S(-6.2 + (ly - 3.65) * 0.1, ly, ZB), S(-3.2, ly, ZB), S(-1.2, ly * 0.45, ZB), A(sl)];
+  // power: strip terminal -> arch over the rails -> lane in front -> yaw axis
+  const pwr = (T, ly, sl, over) => [S(...T), S(T[0], T[1], -2.52), S(T[0] + (over ? 0.0 : 0), ly, -2.75), S(T[0], ly, ZB), S(-1.9, ly * 0.55, ZB), A(sl)];
+  // helper: the moving part of a wire = F clip, then a slack point, then the connector
+  const droop = (p, q, dz) => () => { const a = p(), b = q(); return a.add(b).multiplyScalar(0.5).add(new THREE.Vector3(0, 0, dz)); };
+  const front = [-1.2, -1.45, -1.7, -1.95, -2.2, -2.45, -2.7];
+  // ---- Servo 3 (yaw, static on the base): lane straight to its connector
+  { const g = sv('sv3'), cn = LOC(g, ...CONN(0)), s1 = slot(), s2 = slot(), s3 = slot();
+    cable([...lane('D27', sigLane.D27, s1), S(-1.0, 0.45, ZB), cn], SC.sv3);
+    cable([...pwr(TP(2), front[0], s2, true), S(-1.0, -0.4, ZB), LOC(g, -0.62, 0.07, 0.15)], 0xe02020, { r: 0.065 });
+    cable([...pwr(TN(2), front[1], s3, true), S(-1.0, -0.3, ZB), LOC(g, -0.62, -0.07, 0.15)], 0x1d1d22, { r: 0.065 }); }
+  // ---- Servo 2 / Servo 4 (pitch pair on the U-frame walls)
+  const pitchSv = (id, sgn, k, sigPin) => {
+    const g = sv(id), clipY = sgn * 1.2, cn = (dy) => LOC(g, -0.62, dy, 0.15), floor = LOC(yawG, -1.0, sgn * 1.7, -2.2);
+    if (sigPin) { const s = slot(); cable([...lane(sigPin, sigLane[sigPin], s), F(s), LOC(yawG, -0.9, clipY, -2.2), floor, cn(0)], SC.sv2, { dyn: true }); }
+    const sp = slot(), sn = slot();
+    cable([...pwr(TP(k), front[2 + (k - 1) * 2], sp, true), F(sp), LOC(yawG, -0.9, clipY + 0.08, -2.2), floor, cn(0.07)], 0xe02020, { dyn: true, r: 0.065 });
+    cable([...pwr(TN(k), front[3 + (k - 1) * 2], sn, true), F(sn), LOC(yawG, -0.9, clipY - 0.08, -2.2), floor, cn(-0.07)], 0x1d1d22, { dyn: true, r: 0.065 });
+  };
+  pitchSv('sv2', 1, 1, 'D26'); pitchSv('sv4', -1, 3, null);
+  cable([LOC(sv('sv2'), ...CONN(0)), LOC(yawG, -1.0, 1.0, -2.0), LOC(yawG, -1.0, -1.0, -2.0), LOC(sv('sv4'), ...CONN(0))], 0xffffff, { dyn: true });   // Servo 4 signal: daisy-chained from Servo 2 (same GPIO26)
+  // ---- Servo 1 (roll, on the bracket's back wall): up the back of the U-frame, then the back of the bracket
+  { const g = sv('sv1'), s1 = slot(), s2 = slot(), s3 = slot();
+    const back = (y) => [F(s1), LOC(yawG, -2.45, y, -2.05), LOC(pitchG, -2.38, y, -0.7)];
+    cable([...lane('D25', sigLane.D25, s1), LOC(yawG, -2.45, 0, -2.05), LOC(pitchG, -2.38, 0, -0.5), LOC(g, -0.62, 0, 0.15)], SC.sv1, { dyn: true });
+    cable([...pwr(TP(0), front[0] - 0.35, s2, true), F(s2), LOC(yawG, -2.45, 0.1, -2.05), LOC(pitchG, -2.38, 0.1, -0.5), LOC(g, -0.62, 0.07, 0.15)], 0xe02020, { dyn: true, r: 0.065 });
+    cable([...pwr(TN(0), front[1] - 0.35, s3, true), F(s3), LOC(yawG, -2.45, -0.1, -2.05), LOC(pitchG, -2.38, -0.1, -0.5), LOC(g, -0.62, -0.07, 0.15)], 0x1d1d22, { dyn: true, r: 0.065 }); void back; }
+  // ---- MPU9250 on the cube top: 4 wires climb the back of the U-frame and the bracket, then cross the cube top
+  { const gi = DEVOBJ.imu[0];
+    [['3V3', 0xff9a1f, -0.15, 2.15], ['GNDR', 0x222228, -0.05, 2.3], ['D21', 0x3a7bff, 0.05, 2.45], ['D22', 0xffd24a, 0.15, 2.6]].forEach(([pin, col, dx, ly], j) => {
+      const s = slot(), y = (j - 1.5) * 0.12, Pp = ESP_PIN[pin];
+      cable([S(...Pp), S(Pp[0] + 0.15, Pp[1], -2.9), S(Pp[0] + 0.7, ly, ZB), S(-3.0, ly * 0.5, ZB), S(-1.6, ly * 0.2, ZB), A(s), F(s), LOC(yawG, -2.45, y, -2.05), LOC(pitchG, -2.38, y, 0.2), LOC(pitchG, -2.38, y, 1.05), LOC(gi, dx, -0.3, 1.1)], col, { dyn: true });
+    }); }
+  // ---- static wires: PSU -> strip (along the front edge), GND common, capacitor, USB
+  cable([P(4.6, -1.95, -2.8), P(4.6, -2.4, ZB), P(4.6, -4.0, ZB), P(-2.62, -4.0, ZB), P(-2.62, -3.9, -2.8), S(...TP(6))], 0xe02020, { r: 0.085 });
+  cable([P(5.0, -1.95, -2.8), P(5.0, -2.4, ZB), P(5.0, -4.15, ZB), P(-2.55, -4.15, ZB), P(-2.55, -3.5, -2.75), S(...TN(6))], 0x1d1d22, { r: 0.085 });
+  cable([S(...ESP_PIN.GNDL), S(-5.95, 1.7, -2.9), S(-6.1, 0.2, ZB), S(-6.1, -3.0, ZB), S(-5.1, -3.75, -2.9), S(...TN(5))], 0x1d1d22, {});
+  cable([P(-1.55, -3.4, -2.58), P(-1.7, -3.7, -2.6), S(...TP(4))], 0xe02020, {}); cable([P(-1.65, -3.4, -2.58), P(-1.8, -3.1, -2.6), S(...TN(4))], 0x1d1d22, {});
+  cable([P(-5.3, 1.0, -2.78), P(-5.3, 0.55, -2.98), P(-6.2, 0.25, ZB), P(-7.6, 0.2, ZB), P(-8.3, 0.1, ZB + 0.1), P(-8.6, -0.2, -3.2)], 0x9aa7b5, { r: 0.07 });
 }
+
 // --- pick a device in the list -> fly to it + highlight on the rig (same ids as the Wiring page)
 const hlBox = new THREE.Box3Helper(new THREE.Box3(), 0xffe066); hlBox.visible = false; scene.add(hlBox);
 const rigSel = { id: null, fly: null };
