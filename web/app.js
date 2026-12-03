@@ -521,17 +521,16 @@ tag(yawG, 'สลักหมุนเปล่า M5', [0, -2.5, 0.7], '#9fb8d0
 const carrierWalls = [
   bx(pitchG, 2.8, 0.06, 1.8, 0x48507a, [-0.1, 1.51, 0], 0x6a76a8, 0.7),          // side walls 140 x 90
   bx(pitchG, 2.8, 0.06, 1.8, 0x48507a, [-0.1, -1.51, 0], 0x6a76a8, 0.7),
-  bx(pitchG, 0.06, 3.08, 1.8, 0x48507a, [-1.47, 0, 0], 0x6a76a8, 0.7),           // back wall 154 x 90 (roll servo)
-  bx(pitchG, 0.06, 3.08, 1.8, 0x48507a, [1.27, 0, 0], 0x6a76a8, 0.7)];           // front wall (passive roll pin)
+  bx(pitchG, 0.06, 3.08, 1.8, 0x48507a, [-1.47, 0, 0], 0x6a76a8, 0.7)];          // back wall 154 x 90 (roll servo). NO front wall: the carrier is an open 3-sided U
 for (const w of carrierWalls) { w.material.transparent = true; w.material.opacity = 0.28; w.material.depthWrite = false; }   // see-through so the satellite inside stays visible
 cy(pitchG, 0.17, 0.04, 0xe6e6ee, [0, 1.47, 0], 'y');                          // pitch horn on the +y wall (screws go through the wall)
 cy(pitchG, 0.055, 0.34, 0xc9ccd4, [0, -1.70, 0], 'y');                        // M5 pivot bolt through the -y arm
-cy(pitchG, 0.055, 0.3, 0xc9ccd4, [1.12, 0, 0], 'x'); cy(pitchG, 0.1, 0.03, 0x9aa4b4, [1.32, 0, 0], 'x');      // passive roll pin through the front wall
 reg('sv1', servo(pitchG, [-1.656, 0, 0.207], [0, Math.PI / 2, 0]));
 tag(pitchG, 'Servo 1 · Roll', [-2.2, 0, 1.55], '#ffb020');
 
 // --- rollG: CubeSat 1U, antenna, MPU9250
 { const cube = bx(rollG, 2, 2, 2, 0xf2b830, [0, 0, 0]); cube.material.transparent = true; cube.material.opacity = 0.55; cube.material.depthWrite = false; }   // CubeSat 1U shell (see-through so the IMU inside is visible)
+bx(rollG, 0.06, 1.2, 1.2, 0xb8bcc7, [-1.04, 0, 0], 0x6a76a8, 0.6);   // 60 x 60 x 3 mm horn backing plate (cube is held from the back only)
 bx(rollG, 1.9, 1.9, 0.02, 0xffe066, [0, 0, 1.01], 0x000000, 0);          // highlighted TOP face (the face that is aimed at the Sun)
 { const gi = grp(rollG, 'imu'); bx(gi, 0.7, 0.7, 0.08, 0x1a3aa0, [0, 0, 0.55], 0x66ccff, 0.8); bx(gi, 0.22, 0.22, 0.05, 0x111118, [0, 0, 0.61]); }   // MPU9250 mounted INSIDE the cube, flat, just under the TOP face   // MPU9250 breakout
 tag(rollG, 'MPU9250 (อยู่ในกล่อง ใต้หน้า TOP)', [0, 0, 1.7], '#2ee6a0');

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1180" height="960" viewBox="0 0 1180 960" font-family="Segoe UI, Noto Sans Thai, sans-serif" font-size="12">
 <rect width="100%" height="100%" fill="#fff"/>
 <rect x="8" y="8" width="1164" height="944" fill="none" stroke="#000" stroke-width="1.5"/>
-<text x="590.0" y="36" text-anchor="middle" font-size="17" font-weight="bold">แบบตัวพา (carrier) — ใน 148 × 134 มม. · ผนัง 4 แผ่น (ไม่มีฝาบน/ล่าง) · ให้กล่อง 1U หมุน Roll ได้เต็ม</text>
+<text x="590.0" y="36" text-anchor="middle" font-size="17" font-weight="bold">แบบตัวพา (carrier) — ใน 148 × 134 มม. · รูปตัว U 3 ผนัง (ไม่มีผนังหน้า/ฝาบน/ฝาล่าง) · ให้กล่อง 1U หมุน Roll ได้เต็ม</text>
 <text x="242.0" y="68.0" text-anchor="middle" font-size="13" fill="#000" font-weight="bold">ผนังข้าง A ×1 (ฝั่ง servo): 140 × 90</text>
 <rect x="60.0" y="80.0" width="364.0" height="234.0" fill="#e8ecf5" stroke="#000" stroke-width="1.8"/>
 <circle cx="242.0" cy="197.0" r="10.4" fill="none" stroke="#000" stroke-width="1.5"/>
@@ -54,22 +54,8 @@
 <line x1="36.0" y1="674.0" x2="48.0" y2="674.0" stroke="#1a5fb4" stroke-width="1"/>
 <text x="37.0" y="557.0" text-anchor="middle" font-size="11" fill="#1a5fb4" transform="rotate(-90 37.0 557.0)">90</text>
 <text x="260.2" y="728.0" text-anchor="middle" font-size="10.5" fill="#c04a00" font-weight="normal">ช่องตัด 20.6×41 + รูหู Ø4.4 ×4 (49.5×10) — ตัว servo อยู่นอกผนัง เพลาชี้เข้ากล่อง</text>
-<text x="260.2" y="743.0" text-anchor="middle" font-size="10.5" fill="#c04a00" font-weight="normal">ร่องสาย 12×8 มม. ด้านล่างสำหรับสาย IMU</text>
-<text x="728.2" y="428.0" text-anchor="middle" font-size="13" fill="#000" font-weight="bold">ผนังหน้า ×1: 154 × 90 (สลัก Roll)</text>
-<rect x="528.0" y="440.0" width="400.4" height="234.0" fill="#e8ecf5" stroke="#000" stroke-width="1.8"/>
-<circle cx="728.2" cy="557.0" r="7.2" fill="none" stroke="#000" stroke-width="1.5"/>
-<line x1="688.2" y1="557.0" x2="768.2" y2="557.0" stroke="#c00" stroke-width="1" stroke-dasharray="10 3 2 3"/>
-<line x1="728.2" y1="517.0" x2="728.2" y2="597.0" stroke="#c00" stroke-width="1" stroke-dasharray="10 3 2 3"/>
-<line x1="528.0" y1="700.0" x2="928.4" y2="700.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="528.0" y1="694.0" x2="528.0" y2="706.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="928.4" y1="694.0" x2="928.4" y2="706.0" stroke="#1a5fb4" stroke-width="1"/>
-<text x="728.2" y="696.0" text-anchor="middle" font-size="11" fill="#1a5fb4" font-weight="normal">154</text>
-<line x1="510.0" y1="440.0" x2="510.0" y2="674.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="504.0" y1="440.0" x2="516.0" y2="440.0" stroke="#1a5fb4" stroke-width="1"/>
-<line x1="504.0" y1="674.0" x2="516.0" y2="674.0" stroke="#1a5fb4" stroke-width="1"/>
-<text x="505.0" y="557.0" text-anchor="middle" font-size="11" fill="#1a5fb4" transform="rotate(-90 505.0 557.0)">90</text>
-<text x="728.2" y="728.0" text-anchor="middle" font-size="10.5" fill="#c04a00" font-weight="normal">รู Ø5.5 สำหรับสลัก M5 (จุดหมุนเปล่า Roll)</text>
+<text x="260.2" y="743.0" text-anchor="middle" font-size="10.5" fill="#c04a00" font-weight="normal">ร่องสาย 12×8 มม. ด้านล่างสำหรับสาย IMU · กล่องยึดกับแผ่นรอง horn 60×60 มม. (ไม่มีผนังหน้ารับ)</text>
 <rect x="60.0" y="820.0" width="1060.0" height="100.0" fill="none" stroke="#000" stroke-width="1.2"/>
-<text x="72.0" y="850.0" text-anchor="start" font-size="11" fill="#000" font-weight="normal">• ภายในกว้าง 148 มม. (มุมกล่องกวาดรัศมี 70.7 &lt; 74 → Roll หมุนได้เต็ม) · ภายในยาว 134 มม. (ผนังหลังห่างกล่อง 22 สำหรับ spline+horn, ผนังหน้าห่าง 12) · กล่อง 1U จริงยาว 113.5 → เพิ่มความยาว 13.5</text>
+<text x="72.0" y="850.0" text-anchor="start" font-size="11" fill="#000" font-weight="normal">• ภายในกว้าง 148 มม. (มุมกล่องกวาดรัศมี 70.7 &lt; 74 → Roll หมุนได้เต็ม) · ภายในยาว 134 มม. (ผนังหลังห่างกล่อง 22 สำหรับ spline + horn + แผ่นรอง · ด้านหน้าเปิดโล่ง) · กล่อง 1U จริงยาว 113.5 → เพิ่มความยาว 13.5</text>
 <text x="72.0" y="880.0" text-anchor="start" font-size="11" fill="#000" font-weight="normal">• ความหนาผนัง 3 มม. (อะลูมิเนียม/อะคริลิก) — ถ้าพิมพ์ 3 มิติให้ ≥ 4 มม. และเพิ่มขนาดภายนอกตามนั้น · ต่อมุมด้วยฉาก/สกรู M3 · ตำแหน่งรูหูยึด/ช่องตัดเป็นค่าตามสเปกทั่วไปของ MG996R — ตรวจกับตัวจริง (DRAFT)</text>
 </svg>
