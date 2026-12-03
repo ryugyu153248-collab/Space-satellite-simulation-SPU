@@ -522,11 +522,10 @@ reg('sv1', servo(pitchG, [-1.55, 0, 0.29], [0, Math.PI / 2, 0]));
 tag(pitchG, 'Servo 1 · Roll', [-1.9, 0, 1.55], '#ffb020');
 
 // --- rollG: CubeSat 1U, antenna, MPU9250
-bx(rollG, 2, 2, 2, 0xf2b830, [0, 0, 0]);
+{ const cube = bx(rollG, 2, 2, 2, 0xf2b830, [0, 0, 0]); cube.material.transparent = true; cube.material.opacity = 0.55; cube.material.depthWrite = false; }   // CubeSat 1U shell (see-through so the IMU inside is visible)
 bx(rollG, 1.9, 1.9, 0.02, 0xffe066, [0, 0, 1.01], 0x000000, 0);          // highlighted TOP face (the face that is aimed at the Sun)
-{ const gi = grp(rollG, 'imu'); bx(gi, 0.7, 0.7, 0.08, 0x1a3aa0, [0, 0, 1.04], 0x66ccff, 0.8); bx(gi, 0.22, 0.22, 0.05, 0x111118, [0, 0, 1.1]); }   // MPU9250 breakout
-cy(rollG, 0.04, 1.3, 0xd8d8e6, [0.6, 0.5, 1.65], 'z');                        // antenna
-tag(rollG, 'MPU9250 · ด้านบนสุด (TOP)', [0, 0, 2.6], '#2ee6a0');
+{ const gi = grp(rollG, 'imu'); bx(gi, 0.7, 0.7, 0.08, 0x1a3aa0, [0, 0, 0.55], 0x66ccff, 0.8); bx(gi, 0.22, 0.22, 0.05, 0x111118, [0, 0, 0.61]); }   // MPU9250 mounted INSIDE the cube, flat, just under the TOP face   // MPU9250 breakout
+tag(rollG, 'MPU9250 (อยู่ในกล่อง ใต้หน้า TOP)', [0, 0, 1.7], '#2ee6a0');
 // --- live harness: wires with the same colours as the Wiring page. Each wire is a smooth spline: it lies flat on the base in its own lane,
 //     converges at a clip on the yaw axis, then climbs the moving frames (clips on the U-frame and the bracket) with the right amount of slack.
 const Y_AXIS = new THREE.Vector3(0, 1, 0), ZB = -3.04;
@@ -597,7 +596,7 @@ function updateCables(dynVisible) {
   { const gi = DEVOBJ.imu[0];
     [['3V3', 0xff9a1f, -0.15, 2.15], ['GNDR', 0x222228, -0.05, 2.3], ['D21', 0x3a7bff, 0.05, 2.45], ['D22', 0xffd24a, 0.15, 2.6]].forEach(([pin, col, dx], j) => {
       const s = slot(), y = (j - 1.5) * 0.12, Pp = ESP_PIN[pin];
-      cable([S(...Pp), S(Pp[0] + 0.15, Pp[1], -2.9), S(Pp[0] + 0.45, Pp[1] - 0.3, ZB + 0.1), S(Pp[0] + 0.45, -0.7, ZB + 0.2), ...trunkPts(s).slice(1), A(s), F(s), LOC(yawG, 0, y, -1.62), LOC(pitchG, -1.22, y, -0.6), LOC(pitchG, -1.22, y, 0.9), LOC(pitchG, -1.2, y, 1.08), LOC(gi, dx, -0.3, 1.1)], col, { dyn: true });
+      cable([S(...Pp), S(Pp[0] + 0.15, Pp[1], -2.9), S(Pp[0] + 0.45, Pp[1] - 0.3, ZB + 0.1), S(Pp[0] + 0.45, -0.7, ZB + 0.2), ...trunkPts(s).slice(1), A(s), F(s), LOC(yawG, 0, y, -1.62), LOC(pitchG, -1.22, y, -0.6), LOC(rollG, -1.08, y, -0.55), LOC(rollG, -0.75, y, -0.15), LOC(gi, dx, -0.3, 0.52)], col, { dyn: true });
     }); }
   // ---- static wires: PSU -> strip (along the front edge), GND common, capacitor, USB
   cable([P(4.6, -1.95, -2.8), P(4.6, -2.4, ZB), P(4.6, -4.0, ZB), P(-2.62, -4.0, ZB), P(-2.62, -3.9, -2.8), S(...TP(6))], 0xe02020, { r: 0.085 });
