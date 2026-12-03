@@ -25,11 +25,11 @@ table.spec td:first-child{color:var(--dim);white-space:nowrap;padding-right:10px
 /* wiring page: wider right column; device list is compact and the detail panel stays in view beside the 3D model */
 .wiringPage{grid-template-columns:minmax(260px,300px) minmax(0,1fr) minmax(420px,500px)}
 .wiringPage .col.right{position:sticky;top:60px;align-self:start;max-height:calc(100vh - 72px);overflow:hidden;display:flex;flex-direction:column;gap:10px}
-.wiringPage .col.right .devList{max-height:210px;overflow:auto;padding-right:2px}
+.wiringPage .col.right .devList{max-height:150px;overflow:auto;padding-right:2px}
 .wiringPage .col.right #detail{flex:1 1 auto;min-height:0;overflow:hidden}
 .wiringPage .devPic{max-height:270px;object-fit:contain}
 @media(max-width:1100px){.wiringPage{grid-template-columns:1fr}.wiringPage .col.right{position:static;max-height:none;overflow:visible}}
-.devView{position:relative;height:260px;flex:0 0 auto;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.devView{position:relative;height:230px;flex:0 0 auto;border:1px solid var(--border);border-radius:8px;overflow:hidden}
 .devView[hidden]{display:none}
 .devHint{position:absolute;right:8px;bottom:6px;font-size:11px;color:var(--dim);background:rgba(6,14,28,.7);padding:1px 6px;border-radius:6px;pointer-events:none}
 .wiringPage #detail{display:flex;flex-direction:column;overflow:hidden}

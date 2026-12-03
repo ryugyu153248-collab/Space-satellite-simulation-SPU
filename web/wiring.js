@@ -212,7 +212,9 @@ const WBY = Object.fromEntries(WIRES.map((w) => [w.id, w]));
 // pin labels (only for pins that are used) with leader lines
 const used = {};
 for (const w of WIRES) { used[w.devs[0] + ':' + 'a' + w.id] = 1; }
+const PINTAGS = {};
 function pinTag(dev, key, text, off, color = '#ffe9a6') {
+  (PINTAGS[dev] ||= []).push({ key, text, off, color });
   const p = pinW(dev, key), q = p.clone().add(V(...off)); sprite(text, color, 2.0, 0.42, q, pinLabels, { w: 256, h: 54, fs: 28 });
   const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([p.clone(), q]), new THREE.LineBasicMaterial({ color: 0xffe9a6, transparent: true, opacity: 0.6 })); scene.add(l); pinLabels.push(l);
 }
@@ -283,7 +285,7 @@ function selectDevice(id, fit = true) {
 function wireBox(ids) { const b = new THREE.Box3(); ids.forEach((i) => b.expandByObject(WBY[i].mesh)); return b; }
 function selectWire(id) { sel.dev = null; sel.wire = id; sel.step = -1; const w = WBY[id]; sel.wires = new Set([id]); applySelection(); renderWireDetail(w); focusBox(wireBox([id]), [0.5, -1, 1.1], 1.1); }
 function selectStep(i) { sel.dev = null; sel.wire = null; sel.step = i; sel.wires = new Set(STEPS[i].wires); applySelection(); renderStepDetail(i); focusBox(wireBox(STEPS[i].wires), [0.5, -1, 1.1], 1.0); }
-function clearSel() { hideDv(); sel.dev = null; sel.wire = null; sel.step = -1; sel.wires = new Set(); applySelection(); $('detailBody').innerHTML = '<span class="dim">เลือกอุปกรณ์จากรายการด้านบน หรือคลิกในฉาก 3D</span>'; }
+function clearSel() { hideDv(); sel.dev = null; sel.wire = null; sel.step = -1; sel.wires = new Set(); applySelection(); $('detailBody').innerHTML = '<span class="dim">เลือกอุปกรณ์จากรายการด้านล่าง หรือคลิกในฉาก 3D</span>'; }
 const OVERVIEW = [V(0, -52, 46), V(-2, -4, 0)];
 function overview() { flyTo(OVERVIEW[0].clone(), OVERVIEW[1].clone(), 1.1); }
 function topView() { flyTo(V(-2, -6, 66), V(-2, -4, 0), 1.0); }
@@ -320,9 +322,16 @@ function initDv() {
 function showDv(id) {
   initDv(); const dev = DEV[id]; if (!dev) { hideDv(); return; }
   if (dv.obj) dv.sc.remove(dv.obj);
-  const c = dev.g.clone(true); const rm = []; c.traverse((o) => { if (o.isSprite) rm.push(o); }); rm.forEach((o) => o.parent.remove(o));
-  c.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(c), ctr = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
-  dv.sc.add(c); dv.obj = c; const d = DBY[id], dir = V(...(d.look || [0.8, -1, 0.9])).normalize(), dist = Math.max(sz.length() * 1.7, 4);
+  const c = new THREE.Group(); const body = dev.g.clone(true); const rm = []; body.traverse((o) => { if (o.isSprite) rm.push(o); }); rm.forEach((o) => o.parent.remove(o)); c.add(body);
+  body.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(body), ctr = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+  // pin-name labels live in the 3D model too, so they rotate with it (same pins/offsets as the main view)
+  const ls = Math.max(0.55, Math.min(1.1, sz.length() / 7));
+  for (const t of PINTAGS[id] || []) {
+    const p = pinW(id, t.key), q = p.clone().add(V(...t.off).multiplyScalar(ls));
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTex(t.text, t.color, 256, 54, 28), depthTest: false, transparent: true })); sp.scale.set(2.0 * ls, 0.42 * ls, 1); sp.position.copy(q); sp.renderOrder = 20; c.add(sp);
+    c.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([p, q]), new THREE.LineBasicMaterial({ color: 0xffe9a6, transparent: true, opacity: 0.7 })));
+  }
+  dv.sc.add(c); dv.obj = c; const d = DBY[id], dir = V(...(d.look || [0.8, -1, 0.9])).normalize(), dist = Math.max(sz.length() * 2.1, 5);
   dv.cam.position.copy(ctr).addScaledVector(dir, dist); dv.ctl.target.copy(ctr); dv.ctl.minDistance = dist * 0.4; dv.ctl.maxDistance = dist * 3; dv.ctl.autoRotate = true; dv.ctl.update();
   dv.el.hidden = false; dv.on = true;
 }
