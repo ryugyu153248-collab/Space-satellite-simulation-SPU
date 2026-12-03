@@ -16,7 +16,7 @@ const fmt = (v, d = 1) => (v >= 0 ? '+' : '') + v.toFixed(d);
 const S = {
   mode: 'SIM',
   target: [0, 0, 0], sim: [0, 0, 0], simVel: [0, 0, 0], simVmax: 60, simAmax: 180,
-  limSim: [[-90, 90], [-90, 90], [-90, 90]], limHw: [[-90, 90], [-90, 90], [-90, 90]],
+  limSim: [[-80, 80], [-55, 55], [-80, 80]], limHw: [[-80, 80], [-55, 55], [-80, 80]],
   hw: null, cfg: null, needSync: false, dirty: false, pending: [null, null, null], mission: '',
 };
 const limits = () => (S.mode === 'SIM' ? S.limSim : S.limHw);
@@ -253,7 +253,7 @@ function onLinkState(st, msg) {
   $('btnConnect').textContent = st === 'DISCONNECTED' ? 'Connect · เลือกพอร์ต' : 'Disconnect · ตัดการเชื่อมต่อ';
   $('btnConnect').className = (st === 'DISCONNECTED' ? 'primary' : 'danger') + ' grow';
   if (st === 'CONNECTED') $('devInfo').textContent = `Device: ${link.device.device || 'ESP32'} · fw ${link.device.fw || '?'}`;
-  if (st === 'DISCONNECTED') { $('devInfo').textContent = 'Device: -'; S.hw = null; S.cfg = null; S.limHw = [[-90, 90], [-90, 90], [-90, 90]]; buildAxisRanges(); }
+  if (st === 'DISCONNECTED') { $('devInfo').textContent = 'Device: -'; S.hw = null; S.cfg = null; S.limHw = [[-80, 80], [-55, 55], [-80, 80]]; buildAxisRanges(); }
   if (msg) notice(st === 'DISCONNECTED' && /ไม่|Cannot|error/i.test(msg) ? 'error' : 'info', msg);
   for (const id of ['btnArm', 'btnDisarm', 'btnServoCal', 'calGyro', 'calMag', 'calZero']) $(id).disabled = st !== 'CONNECTED';
 }
@@ -449,7 +449,7 @@ function servo(parent, pos, rot) {          // MG996R, output shaft along local 
   bx(g, 1.2, 0.6, 1.05, 0x2f3444, [0, 0, 0], 0x5566aa);
   bx(g, 1.7, 0.6, 0.08, 0x2f3444, [0, 0, 0.3], 0x5566aa);
   bx(g, 0.7, 0.03, 0.5, 0xe8581c, [0, 0.31, 0], 0xffffff, 0.2);
-  cy(g, 0.2, 0.12, 0xe6e6ee, [0.4, 0, 0.585], 'z');
+  cy(g, 0.2, 0.12, 0xe6e6ee, [0.288, 0, 0.64], 'z');
   g.scale.setScalar(0.72);                    // true size: MG996R ≈ 41 × 20 × 43 mm (1 unit = 50 mm)
   parent.add(g); return g;
 }
@@ -465,8 +465,8 @@ const grp = (parent, id) => { const g = new THREE.Group(); parent.add(g); reg(id
 
 // --- static (larger base): base plate, yaw servo (Servo 3), ESP32 #1 on breadboard (back-left), terminal strip + capacitor (front), battery pack (right), ESP32 #2 + NRF24 (back-right), laptop (left)
 bx(rig, 13, 8.6, 0.2, 0x2a3042, [0, 0, -3.3], 0x4a5578, 0.7);
-bx(rig, 1.1, 0.7, 0.6, 0x3a4260, [-0.29, 0, -2.9], 0x6a76a8, 0.7);                   // servo pedestal
-reg('sv3', servo(rig, [-0.29, 0, -2.21], [0, 0, 0]));                      // yaw servo, shaft up (horn on the yaw axis)
+bx(rig, 1.1, 0.7, 0.36, 0x3a4260, [-0.207, 0, -3.02], 0x6a76a8, 0.7);                  // servo pedestal
+reg('sv3', servo(rig, [-0.207, 0, -2.46], [0, 0, 0]));                      // yaw servo, shaft up (horn on the yaw axis)
 tag(rig, 'Servo 3 · Yaw', [0, -1.4, -2.4], '#ffb020');
 { const g = grp(rig, 'esp1');
   bx(g, 1.3, 2.8, 0.25, 0xe9e9ee, [-5.3, 1.9, -3.075], 0x8890a8);           // breadboard
@@ -504,22 +504,29 @@ tag(rig, 'ESP32 #2 + NRF24 (สำรอง)', [5.0, 3.0, -2.5], '#9fb8d0');
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 3.0), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cvs) })); scr.rotation.x = -Math.PI / 2; scr.position.set(0, -0.06, 1.65); hinge.add(scr); }
 tag(rig, 'PC (USB)', [-11.2, 0.4, -2.3], '#bfe9ff');
 
-// --- yawG: U-frame per the plan drawing: outer width 216 mm, arm height 105 mm, pitch axis 90 mm above the floor, strip 30 mm wide, wall 6 mm  (1 unit = 50 mm)
-bx(yawG, 0.6, 4.32, 0.12, 0x3a4260, [0, 0, -1.74], 0x6a76a8, 0.7);          // floor 216 x 30 x 6
-bx(yawG, 0.6, 0.12, 2.1, 0x3a4260, [0, 2.1, -0.75], 0x6a76a8, 0.7);         // arms 105 mm high
-bx(yawG, 0.6, 0.12, 2.1, 0x3a4260, [0, -2.1, -0.75], 0x6a76a8, 0.7);
-for (const sy of [-1, 1]) bx(yawG, 0.6, 0.24, 0.24, 0x3a4260, [0, sy * 1.98, -1.62], 0x6a76a8, 0.5);   // inner corner fillets (12 mm)
-cy(yawG, 0.16, 0.08, 0xe6e6ee, [0, 0, -1.84], 'z');                          // yaw horn on the floor centre (O8 + 4 x O3 on O14)
-{ cy(yawG, 0.16, 0.02, 0x050507, [0, 0.65, -1.675], 'z'); const gr = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 8, 24), lam(0xe8821e)); gr.position.set(0, 0.65, -1.67); yawG.add(gr); tag(yawG, 'ช่องสายลอด Ø16 + ยางกันสาย', [0, -0.2, -1.45], '#ffb27a'); }
-// --- pitchG: carrier (110 mm wide) around the cube; the two pitch servos are bolted on its OUTER side walls, their horns go to the U arms; roll servo on the back wall
-bx(pitchG, 2.25, 0.06, 2.1, 0x48507a, [-0.02, 1.07, 0], 0x6a76a8, 0.7);
-bx(pitchG, 2.25, 0.06, 2.1, 0x48507a, [-0.02, -1.07, 0], 0x6a76a8, 0.7);
-bx(pitchG, 0.06, 2.2, 2.1, 0x48507a, [-1.15, 0, 0], 0x6a76a8, 0.7);
-reg('sv2', servo(pitchG, [-0.29, 1.52, 0], [-Math.PI / 2, 0, 0]));          // shaft points outwards (+y) to the U arm
-reg('sv4', servo(pitchG, [-0.29, -1.52, 0], [Math.PI / 2, 0, 0]));          // mirror (shaft points -y)
-tag(pitchG, 'Servo 2 · Pitch', [0, 2.2, 0.95], '#ffb020');
-reg('sv1', servo(pitchG, [-1.55, 0, 0.29], [0, Math.PI / 2, 0]));
-tag(pitchG, 'Servo 1 · Roll', [-1.9, 0, 1.55], '#ffb020');
+// --- yawG: U-frame per the build plan (1 unit = 50 mm): outer 196, inner 184, strip 30, wall/floor 6, pitch axis 100 above the floor bottom, arms 125 high.
+//     Gaps from the carrier: servo side 22 (spline + horn), passive-pivot side 8 -> the strip is 7 mm off the yaw axis, which passes through the cube centre.
+bx(yawG, 0.6, 3.92, 0.12, 0x3a4260, [0, 0.14, -1.94], 0x6a76a8, 0.7);       // floor 196 x 30 x 6
+bx(yawG, 0.6, 0.12, 2.5, 0x3a4260, [0, 2.04, -0.75], 0x6a76a8, 0.7);        // arm on the servo side (servo body goes through a cut-out, ears flat on the inner face)
+bx(yawG, 0.6, 0.12, 2.5, 0x3a4260, [0, -1.76, -0.75], 0x6a76a8, 0.7);       // arm on the passive-pivot side (M5 pivot bolt)
+for (const sy of [-1.58, 1.86]) bx(yawG, 0.6, 0.24, 0.24, 0x3a4260, [0, sy, -1.76], 0x6a76a8, 0.5);   // inner corner fillets (12 mm)
+cy(yawG, 0.16, 0.08, 0xe6e6ee, [0, 0, -2.04], 'z');                          // yaw horn on the yaw axis (O8 + 4 x O3 on O14)
+{ cy(yawG, 0.16, 0.02, 0x050507, [0, 0.65, -1.875], 'z'); const gr = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 8, 24), lam(0xe8821e)); gr.position.set(0, 0.65, -1.87); yawG.add(gr); tag(yawG, 'ช่องสายลอด Ø16 + ยางกันสาย', [0, -0.2, -1.55], '#ffb27a'); }
+reg('sv2', servo(yawG, [0, 2.196, -0.207], [Math.PI / 2, 0, Math.PI / 2]));  // single pitch servo FIXED on the +y arm: body outside, spline + horn point at the carrier wall
+tag(yawG, 'Servo 2 · Pitch (ติดที่แขน U)', [0, 2.9, 0.9], '#ffb020');
+cy(yawG, 0.1, 0.03, 0x9aa4b4, [0, -1.89, 0], 'y');                            // nut + washers of the passive pivot bolt (outside the -y arm)
+tag(yawG, 'สลักหมุนเปล่า M5', [0, -2.5, 0.7], '#9fb8d0');
+// --- pitchG: carrier (inner 148 wide x 136 long, walls 3) around the cube. Horn of the pitch servo bolts on the +y wall; M5 pivot bolt through the -y wall.
+//     Roll servo: body outside the back wall (ears flat on its inner face), spline + horn into the cube back; passive pin through the front wall. Full roll (corner r = 70.7 < 74).
+bx(pitchG, 2.8, 0.06, 1.8, 0x48507a, [-0.1, 1.51, 0], 0x6a76a8, 0.7);          // side walls 140 x 90
+bx(pitchG, 2.8, 0.06, 1.8, 0x48507a, [-0.1, -1.51, 0], 0x6a76a8, 0.7);
+bx(pitchG, 0.06, 3.08, 1.8, 0x48507a, [-1.47, 0, 0], 0x6a76a8, 0.7);         // back wall 154 x 90 (roll servo)
+bx(pitchG, 0.06, 3.08, 1.8, 0x48507a, [1.27, 0, 0], 0x6a76a8, 0.7);          // front wall (passive roll pin)
+cy(pitchG, 0.17, 0.04, 0xe6e6ee, [0, 1.47, 0], 'y');                          // pitch horn on the +y wall (screws go through the wall)
+cy(pitchG, 0.055, 0.34, 0xc9ccd4, [0, -1.70, 0], 'y');                        // M5 pivot bolt through the -y arm
+cy(pitchG, 0.055, 0.3, 0xc9ccd4, [1.12, 0, 0], 'x'); cy(pitchG, 0.1, 0.03, 0x9aa4b4, [1.32, 0, 0], 'x');      // passive roll pin through the front wall
+reg('sv1', servo(pitchG, [-1.656, 0, 0.207], [0, Math.PI / 2, 0]));
+tag(pitchG, 'Servo 1 · Roll', [-2.2, 0, 1.55], '#ffb020');
 
 // --- rollG: CubeSat 1U, antenna, MPU9250
 { const cube = bx(rollG, 2, 2, 2, 0xf2b830, [0, 0, 0]); cube.material.transparent = true; cube.material.opacity = 0.55; cube.material.depthWrite = false; }   // CubeSat 1U shell (see-through so the IMU inside is visible)
@@ -557,12 +564,12 @@ function updateCables(dynVisible) {
   const sv = (id) => DEVOBJ[id][0], CONN = (dy) => [-0.62, dy, 0.15], SC = { sv1: 0x40e65a, sv2: 0xffffff, sv3: 0xb066ff };
   let ai = 0;                                                       // running index -> position of the wire inside the bundle at the yaw-axis clip
   const slot = () => { const i = ai++, ax = ((i % 5) - 2) * 0.045, ay = (Math.floor(i / 5) - 1.5) * 0.045; return [ax, ay, i]; };
-  const A = ([ax, ay]) => P(ax, HY + ay, -2.05), F = ([ax, ay]) => LOC(yawG, ax, HY + ay, -1.5);            // clip below the frame / clip on the frame floor (both on the yaw axis)
+  const A = ([ax, ay]) => P(ax, HY + ay, -2.12), F = ([ax, ay]) => LOC(yawG, ax, HY + ay, -1.7);            // clip below the frame / clip on the frame floor (both on the yaw axis)
   const S = P;
   // signal wires: ESP32 left pins -> out of the board -> lane at the back -> under the frame -> yaw axis
   // main trunk: every wire from the board/strip runs together inside ONE black sleeve to the yaw axis (neat, and no loose wires to tangle)
   const HY = 0.65;                                                   // cable hole in the U-frame floor, 32 mm beside the yaw axis (the servo sits on the axis itself)
-  const TRUNK = new THREE.CatmullRomCurve3([new THREE.Vector3(-6.1, -0.9, ZB + 0.25), new THREE.Vector3(-4.6, -1.0, ZB + 0.25), new THREE.Vector3(-2.4, -1.05, ZB + 0.25), new THREE.Vector3(-0.8, -1.0, ZB + 0.25), new THREE.Vector3(0.65, -0.8, -2.95), new THREE.Vector3(0.65, 0.2, -2.6), new THREE.Vector3(0.12, 0.62, -2.2), new THREE.Vector3(0, HY, -1.98)], false, 'centripetal');
+  const TRUNK = new THREE.CatmullRomCurve3([new THREE.Vector3(-6.1, -0.9, ZB + 0.25), new THREE.Vector3(-4.6, -1.0, ZB + 0.25), new THREE.Vector3(-2.4, -1.05, ZB + 0.25), new THREE.Vector3(-0.8, -1.0, ZB + 0.25), new THREE.Vector3(0.65, -0.8, -2.95), new THREE.Vector3(0.65, 0.2, -2.6), new THREE.Vector3(0.12, 0.62, -2.35), new THREE.Vector3(0, HY, -2.12)], false, 'centripetal');
   { const m = new THREE.Mesh(new THREE.TubeGeometry(TRUNK, 56, 0.14, 14, false), new THREE.MeshLambertMaterial({ color: 0x16181d })); scene.add(m);
     for (const t of [0, 1]) { const c = TRUNK.getPoint(t), tg = TRUNK.getTangent(t), r = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.03, 8, 20), new THREE.MeshLambertMaterial({ color: 0x9aa4b4 })); r.position.copy(c); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tg); scene.add(r); } }
   const trunkPts = (sl) => [0.05, 0.3, 0.55, 0.8].map((t) => { const p = TRUNK.getPoint(t); return S(p.x, p.y + sl[0] * 0.8, p.z + sl[1] * 0.8); });
@@ -577,18 +584,14 @@ function updateCables(dynVisible) {
     cable([...lane('D27', sigLane.D27, s1), S(-1.0, 0.45, ZB), cn], SC.sv3);
     cable([...pwr(TP(2), front[0], s2, true), S(-1.0, -0.4, ZB), LOC(g, -0.62, 0.07, 0.15)], 0xe02020, { r: 0.065 });
     cable([...pwr(TN(2), front[1], s3, true), S(-1.0, -0.3, ZB), LOC(g, -0.62, -0.07, 0.15)], 0x1d1d22, { r: 0.065 }); }
-  // ---- Servo 2 / Servo 4 (pitch pair on the carrier side walls): floor clip -> arm clip -> servo (slack for the pitch swing)
-  const pitchSv = (id, sgn, k, sigPin) => {
-    const g = sv(id), cn = (dy) => LOC(g, -0.62, dy, 0.15), armClip = (dz) => LOC(yawG, 0, sgn * 1.92, -1.2 + dz), floorClip = (dx) => LOC(yawG, dx, sgn * 1.2, -1.62);
-    if (sigPin) { const s = slot(); cable([...lane(sigPin, sigLane[sigPin], s), F(s), floorClip(0.15), armClip(0.0), cn(0)], SC.sv2, { dyn: true }); }
-    const sp = slot(), sn = slot();
-    cable([...pwr(TP(k), front[2 + (k - 1) * 2], sp, true), F(sp), floorClip(0.2), armClip(0.08), cn(0.07)], 0xe02020, { dyn: true, r: 0.065 });
-    cable([...pwr(TN(k), front[3 + (k - 1) * 2], sn, true), F(sn), floorClip(0.25), armClip(0.16), cn(-0.07)], 0x1d1d22, { dyn: true, r: 0.065 });
-  };
-  pitchSv('sv2', 1, 1, 'D26'); pitchSv('sv4', -1, 3, null);
-  cable([LOC(sv('sv2'), ...CONN(0)), LOC(pitchG, -0.5, 1.15, -1.0), LOC(pitchG, -1.1, 0.6, -1.05), LOC(pitchG, -1.1, -0.6, -1.05), LOC(pitchG, -0.5, -1.15, -1.0), LOC(sv('sv4'), ...CONN(0))], 0xffffff, { dyn: true });   // Servo 4 signal: daisy-chained from Servo 2 (same GPIO26) along the carrier's bottom edge
+  // ---- Servo 2 (the single pitch servo, on the +y carrier wall): floor clip -> clip on the +y arm -> servo connector (slack for the pitch swing)
+  { const g = sv('sv2'), cn = (dy) => LOC(g, -0.62, dy, 0.15), armClip = (dz) => LOC(yawG, 0, 1.93, -1.3 + dz), floorClip = (dx) => LOC(yawG, dx, 1.5, -1.82), k = 1;
+    const s0 = slot(), sp = slot(), sn = slot();
+    cable([...lane('D26', sigLane.D26, s0), F(s0), floorClip(0.15), armClip(0.0), cn(0)], SC.sv2, { dyn: true });
+    cable([...pwr(TP(k), front[2], sp, true), F(sp), floorClip(0.2), armClip(0.08), cn(0.07)], 0xe02020, { dyn: true, r: 0.065 });
+    cable([...pwr(TN(k), front[3], sn, true), F(sn), floorClip(0.25), armClip(0.16), cn(-0.07)], 0x1d1d22, { dyn: true, r: 0.065 }); }
   // ---- Servo 1 (roll, on the carrier's back wall): from the floor clip up the back of the carrier
-  { const g = sv('sv1'), s1 = slot(), s2 = slot(), s3 = slot(), up = (y, z) => [LOC(yawG, -0.0, y, -1.6), LOC(pitchG, -1.22, y, z)];
+  { const g = sv('sv1'), s1 = slot(), s2 = slot(), s3 = slot(), up = (y, z) => [LOC(yawG, -0.0, y, -1.82), LOC(pitchG, -1.58, y, z)];
     cable([...lane('D25', sigLane.D25, s1), F(s1), ...up(0.0, -0.85), LOC(g, -0.62, 0, 0.15)], SC.sv1, { dyn: true });
     cable([...pwr(TP(0), front[0] - 0.35, s2, true), F(s2), ...up(0.1, -0.85), LOC(g, -0.62, 0.07, 0.15)], 0xe02020, { dyn: true, r: 0.065 });
     cable([...pwr(TN(0), front[1] - 0.35, s3, true), F(s3), ...up(-0.1, -0.85), LOC(g, -0.62, -0.07, 0.15)], 0x1d1d22, { dyn: true, r: 0.065 }); }
@@ -596,7 +599,7 @@ function updateCables(dynVisible) {
   { const gi = DEVOBJ.imu[0];
     [['3V3', 0xff9a1f, -0.15, 2.15], ['GNDR', 0x222228, -0.05, 2.3], ['D21', 0x3a7bff, 0.05, 2.45], ['D22', 0xffd24a, 0.15, 2.6]].forEach(([pin, col, dx], j) => {
       const s = slot(), y = (j - 1.5) * 0.12, Pp = ESP_PIN[pin];
-      cable([S(...Pp), S(Pp[0] + 0.15, Pp[1], -2.9), S(Pp[0] + 0.45, Pp[1] - 0.3, ZB + 0.1), S(Pp[0] + 0.45, -0.7, ZB + 0.2), ...trunkPts(s).slice(1), A(s), F(s), LOC(yawG, 0, y, -1.62), LOC(pitchG, -1.22, y, -0.6), LOC(rollG, -1.08, y, -0.55), LOC(rollG, -0.75, y, -0.15), LOC(gi, dx, -0.3, 0.52)], col, { dyn: true });
+      cable([S(...Pp), S(Pp[0] + 0.15, Pp[1], -2.9), S(Pp[0] + 0.45, Pp[1] - 0.3, ZB + 0.1), S(Pp[0] + 0.45, -0.7, ZB + 0.2), ...trunkPts(s).slice(1), A(s), F(s), LOC(yawG, 0, y, -1.82), LOC(pitchG, -1.58, y, -0.6), LOC(rollG, -1.08, y, -0.55), LOC(rollG, -0.75, y, -0.15), LOC(gi, dx, -0.3, 0.52)], col, { dyn: true });
     }); }
   // ---- static wires: PSU -> strip (along the front edge), GND common, capacitor, USB
   cable([P(4.6, -1.95, -2.8), P(4.6, -2.4, ZB), P(4.6, -4.0, ZB), P(-2.62, -4.0, ZB), P(-2.62, -3.9, -2.8), S(...TP(6))], 0xe02020, { r: 0.085 });
@@ -729,10 +732,10 @@ function render3d() {
 
 // ---------------------------------------------------------------- hardware status card
 const HW_ROWS = [['esp1', 'ESP32 #1 · USB'], ['imu', 'MPU9250 · I²C'], ['mag', 'Magnetometer'],
-  ['sv0', 'Servo 1 · Roll · GP25'], ['sv1', 'Servo 2 · Pitch · GP26'], ['sv3', 'Servo 4 · Pitch คู่ · GP26'], ['sv2', 'Servo 3 · Yaw · GP27'],
+  ['sv0', 'Servo 1 · Roll · GP25'], ['sv1', 'Servo 2 · Pitch · GP26'], ['sv2', 'Servo 3 · Yaw · GP27'],
   ['pwr', 'ไฟ Servo 5–6 V'], ['esp2', 'ESP32 #2 + NRF24']];
 // หน้า Wiring ใช้ id อุปกรณ์ชุดเดียวกัน — กดแถวเพื่อดูรูป 3D หมุนได้ + หน้าที่ + สเปก (ข้อมูลชุดเดียวกับหน้า Wiring)
-const HW_DEV = { esp1: 'esp1', imu: 'imu', mag: 'imu', sv0: 'sv1', sv1: 'sv2', sv3: 'sv4', sv2: 'sv3', pwr: 'psu', esp2: 'esp2' };
+const HW_DEV = { esp1: 'esp1', imu: 'imu', mag: 'imu', sv0: 'sv1', sv1: 'sv2', sv2: 'sv3', pwr: 'psu', esp2: 'esp2' };
 const hwCells = {};
 (function buildHwTable() {
   const t = $('hwTable');
@@ -756,7 +759,6 @@ function refreshHw() {
     const info = h ? servoInfo(i) : null;
     hwCells['sv' + i].innerHTML = !h ? na : (info ? `<span class="mono">${info}</span> ` : '') + pill(h.status === 'ESTOP' ? 'E-STOP' : !h.cal_servo ? 'NOT CAL' : h.armed ? 'ARMED' : 'DISARMED', h.status === 'ESTOP' ? 'bad' : !h.cal_servo ? 'warn' : h.armed ? 'ok' : 'off');
   }
-  hwCells.sv3.innerHTML = hwCells.sv1.innerHTML;       // Servo 4 ใช้สัญญาณ GPIO26 ร่วมกับ Servo 2
   hwCells.pwr.innerHTML = pill('วัดไม่ได้', 'off');
   hwCells.esp2.innerHTML = pill('ไม่รองรับ', 'off');
 }
