@@ -283,7 +283,7 @@ function selectDevice(id, fit = true) {
 function wireBox(ids) { const b = new THREE.Box3(); ids.forEach((i) => b.expandByObject(WBY[i].mesh)); return b; }
 function selectWire(id) { sel.dev = null; sel.wire = id; sel.step = -1; const w = WBY[id]; sel.wires = new Set([id]); applySelection(); renderWireDetail(w); focusBox(wireBox([id]), [0.5, -1, 1.1], 1.1); }
 function selectStep(i) { sel.dev = null; sel.wire = null; sel.step = i; sel.wires = new Set(STEPS[i].wires); applySelection(); renderStepDetail(i); focusBox(wireBox(STEPS[i].wires), [0.5, -1, 1.1], 1.0); }
-function clearSel() { sel.dev = null; sel.wire = null; sel.step = -1; sel.wires = new Set(); applySelection(); $('detailBody').innerHTML = '<span class="dim">เลือกอุปกรณ์จากรายการด้านบน หรือคลิกในฉาก 3D</span>'; }
+function clearSel() { hideDv(); sel.dev = null; sel.wire = null; sel.step = -1; sel.wires = new Set(); applySelection(); $('detailBody').innerHTML = '<span class="dim">เลือกอุปกรณ์จากรายการด้านบน หรือคลิกในฉาก 3D</span>'; }
 const OVERVIEW = [V(0, -52, 46), V(-2, -4, 0)];
 function overview() { flyTo(OVERVIEW[0].clone(), OVERVIEW[1].clone(), 1.1); }
 function topView() { flyTo(V(-2, -6, 66), V(-2, -4, 0), 1.0); }
@@ -304,36 +304,43 @@ const ROLE = {
   esp2: { role: ['(ตัวเลือก) บอร์ดที่สองสำหรับระบบสื่อสารไร้สายรุ่นต่อไป', 'ยังไม่ถูกใช้ในซอฟต์แวร์ปัจจุบัน'], spec: [['สถานะ', 'สำรองไว้ ยังไม่รองรับ']] },
   nrf: { role: ['(ตัวเลือก) วิทยุ 2.4 GHz เชื่อมกับ ESP32 ตัวที่สอง เพื่อสั่งงานไร้สายในอนาคต', 'ยังไม่ถูกใช้ในซอฟต์แวร์ปัจจุบัน'], spec: [['ย่าน', '2.4 GHz · SPI'], ['ไฟเลี้ยง', '3.3 V (ห้ามต่อ 5 V)']] },
 };
-let thumbR = null; const thumbCache = {};
-function devPicture(id) {
-  if (thumbCache[id] !== undefined) return thumbCache[id];
-  const dev = DEV[id]; let url = '';
-  try {
-    if (!thumbR) thumbR = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); thumbR.setPixelRatio(1); thumbR.setSize(420, 250, false);
-    const sc = new THREE.Scene(); sc.background = new THREE.Color(0x0c1a30);
-    sc.add(new THREE.HemisphereLight(0xdfe8ff, 0x303a58, 1.6)); const dl = new THREE.DirectionalLight(0xffffff, 1.1); dl.position.set(-6, -8, 12); sc.add(dl);
-    const c = dev.g.clone(true); const rm = []; c.traverse((o) => { if (o.isSprite) rm.push(o); }); rm.forEach((o) => o.parent.remove(o));
-    c.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(c), ctr = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
-    sc.add(c); const d = DBY[id], dir = V(...(d.look || [0.8, -1, 0.9])).normalize(), cam = new THREE.PerspectiveCamera(32, 420 / 250, 0.1, 500); cam.up.set(0, 0, 1);
-    cam.position.copy(ctr).addScaledVector(dir, Math.max(sz.length() * 1.15, 3)); cam.lookAt(ctr); thumbR.render(sc, cam); url = thumbR.domElement.toDataURL('image/png');
-  } catch (e) { url = ''; }
-  thumbCache[id] = url; return url;
+// interactive device viewer pinned at the top of the detail panel (own renderer; drag = rotate, wheel = zoom)
+const dv = { el: null, r: null, sc: null, cam: null, ctl: null, obj: null, on: false };
+function initDv() {
+  if (dv.r) return; dv.el = $('devView');
+  dv.r = new THREE.WebGLRenderer({ antialias: true }); dv.r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); dv.el.prepend(dv.r.domElement); dv.r.domElement.style.cssText = 'width:100%;height:100%;display:block;border-radius:8px;touch-action:none';
+  dv.sc = new THREE.Scene(); dv.sc.background = new THREE.Color(0x0c1a30);
+  dv.sc.add(new THREE.HemisphereLight(0xdfe8ff, 0x303a58, 1.6)); const dl = new THREE.DirectionalLight(0xffffff, 1.1); dl.position.set(-6, -8, 12); dv.sc.add(dl);
+  dv.cam = new THREE.PerspectiveCamera(32, 1.6, 0.1, 500); dv.cam.up.set(0, 0, 1);
+  dv.ctl = new OrbitControls(dv.cam, dv.r.domElement); dv.ctl.enableDamping = true; dv.ctl.autoRotate = true; dv.ctl.autoRotateSpeed = 1.6; dv.ctl.enablePan = false;
+  dv.r.domElement.addEventListener('pointerdown', () => { dv.ctl.autoRotate = false; });
+  const tick = () => { requestAnimationFrame(tick); if (!dv.on) return; const w = dv.el.clientWidth, h = dv.el.clientHeight; if (w && (dv.r.domElement.width !== Math.floor(w * dv.r.getPixelRatio()) || dv.r.domElement.height !== Math.floor(h * dv.r.getPixelRatio()))) { dv.r.setSize(w, h, false); dv.cam.aspect = w / h; dv.cam.updateProjectionMatrix(); } dv.ctl.update(); dv.r.render(dv.sc, dv.cam); };
+  tick();
 }
+function showDv(id) {
+  initDv(); const dev = DEV[id]; if (!dev) { hideDv(); return; }
+  if (dv.obj) dv.sc.remove(dv.obj);
+  const c = dev.g.clone(true); const rm = []; c.traverse((o) => { if (o.isSprite) rm.push(o); }); rm.forEach((o) => o.parent.remove(o));
+  c.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(c), ctr = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+  dv.sc.add(c); dv.obj = c; const d = DBY[id], dir = V(...(d.look || [0.8, -1, 0.9])).normalize(), dist = Math.max(sz.length() * 1.7, 4);
+  dv.cam.position.copy(ctr).addScaledVector(dir, dist); dv.ctl.target.copy(ctr); dv.ctl.minDistance = dist * 0.4; dv.ctl.maxDistance = dist * 3; dv.ctl.autoRotate = true; dv.ctl.update();
+  dv.el.hidden = false; dv.on = true;
+}
+function hideDv() { if (dv.el) dv.el.hidden = true; dv.on = false; }
 
 // ------------------------------------------------------------ UI
 const dot = (k) => `<span class="dot" style="background:#${COLORS[k][0].toString(16).padStart(6, '0')}"></span>`;
 function renderDetail(id) {
   const d = DBY[id]; const rows = d.wires.map((wid) => { const w = WBY[wid]; return `<tr class="pinrow" data-w="${wid}"><td>${dot(w.colorKey)}${COLORS[w.colorKey][1]}</td><td>${w.from}</td><td>→ ${w.to}</td></tr>`; }).join('');
   const live = d.servo != null ? `<div class="dim small" id="liveServo"></div>` : '';
-  const pic = devPicture(id), R = ROLE[id];
-  const picHtml = pic ? `<img class="devPic" alt="${d.name}" src="${pic}">` : '';
+  const R = ROLE[id]; const picHtml = '';
   const roleHtml = R ? `<h4 class="sub">หน้าที่ในระบบนี้</h4><ul class="role">${R.role.map((x) => `<li>${x}</li>`).join('')}</ul>${R.spec ? `<table class="pins spec">${R.spec.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>` : ''}` : '';
   $('detailBody').innerHTML = `${picHtml}<b>${d.ic} ${d.name}</b><div class="dim small" style="margin-bottom:6px">${d.sub}</div><p>${d.desc}</p>${roleHtml}${live}<table class="pins"><tr><th>สาย</th><th>จาก</th><th></th></tr>${rows}</table>${d.note ? `<div class="note">⚠ ${d.note}</div>` : ''}`;
   $('detailBody').querySelectorAll('.pinrow').forEach((r) => (r.onclick = () => selectWire(r.dataset.w)));
-  const dtl = $('detail'); if (dtl) dtl.scrollTop = 0;
+  showDv(id); $('detailBody').scrollTop = 0;
 }
-function renderWireDetail(w) { $('detailBody').innerHTML = `<b>${dot(w.colorKey)}${COLORS[w.colorKey][1]} · ${w.title}</b><p style="margin-top:6px">${w.from}<br>→ ${w.to}</p><div class="dim small">ความยาวประมาณ ${w.len.toFixed(0)} ซม. · ${w.thick ? 'สายหนา (กระแสสูง)' : 'สายสัญญาณ/ไฟเล็ก'}</div><div class="row gap" style="margin-top:8px">${w.devs.map((i) => `<button data-d="${i}">${DBY[i].ic} ${DBY[i].name.split(' (')[0]}</button>`).join('')}</div>`; $('detailBody').querySelectorAll('button').forEach((b) => (b.onclick = () => selectDevice(b.dataset.d))); }
-function renderStepDetail(i) { const s = STEPS[i]; $('detailBody').innerHTML = `<b>ขั้นที่ ${i + 1} · ${s.t}</b><p style="margin-top:6px">${s.s}</p><table class="pins"><tr><th>สาย</th><th>จาก</th><th></th></tr>${s.wires.map((wid) => { const w = WBY[wid]; return `<tr class="pinrow" data-w="${wid}"><td>${dot(w.colorKey)}${COLORS[w.colorKey][1]}</td><td>${w.from}</td><td>→ ${w.to}</td></tr>`; }).join('')}</table>`; $('detailBody').querySelectorAll('.pinrow').forEach((r) => (r.onclick = () => selectWire(r.dataset.w))); }
+function renderWireDetail(w) { hideDv(); $('detailBody').innerHTML = `<b>${dot(w.colorKey)}${COLORS[w.colorKey][1]} · ${w.title}</b><p style="margin-top:6px">${w.from}<br>→ ${w.to}</p><div class="dim small">ความยาวประมาณ ${w.len.toFixed(0)} ซม. · ${w.thick ? 'สายหนา (กระแสสูง)' : 'สายสัญญาณ/ไฟเล็ก'}</div><div class="row gap" style="margin-top:8px">${w.devs.map((i) => `<button data-d="${i}">${DBY[i].ic} ${DBY[i].name.split(' (')[0]}</button>`).join('')}</div>`; $('detailBody').querySelectorAll('button').forEach((b) => (b.onclick = () => selectDevice(b.dataset.d))); }
+function renderStepDetail(i) { hideDv(); const s = STEPS[i]; $('detailBody').innerHTML = `<b>ขั้นที่ ${i + 1} · ${s.t}</b><p style="margin-top:6px">${s.s}</p><table class="pins"><tr><th>สาย</th><th>จาก</th><th></th></tr>${s.wires.map((wid) => { const w = WBY[wid]; return `<tr class="pinrow" data-w="${wid}"><td>${dot(w.colorKey)}${COLORS[w.colorKey][1]}</td><td>${w.from}</td><td>→ ${w.to}</td></tr>`; }).join('')}</table>`; $('detailBody').querySelectorAll('.pinrow').forEach((r) => (r.onclick = () => selectWire(r.dataset.w))); }
 (function buildLists() {
   $('devList').innerHTML = DEVICES.map((d) => `<div class="dv" data-id="${d.id}"><span class="ic">${d.ic}</span><span class="nm">${d.name}<small>${d.sub}</small></span><span class="cnt">${d.wires.length} สาย</span></div>`).join('');
   $('devList').querySelectorAll('.dv').forEach((e) => (e.onclick = () => selectDevice(e.dataset.id)));
