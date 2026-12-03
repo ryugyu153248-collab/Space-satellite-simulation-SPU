@@ -595,11 +595,16 @@ function render3d() {
 const HW_ROWS = [['esp1', 'ESP32 #1 · USB'], ['imu', 'MPU9250 · I²C'], ['mag', 'Magnetometer'],
   ['sv0', 'Servo 1 · Roll · GP25'], ['sv1', 'Servo 2 · Pitch · GP26'], ['sv3', 'Servo 4 · Pitch คู่ · GP26 (ร่วม)'], ['sv2', 'Servo 3 · Yaw · GP27'],
   ['pwr', 'ไฟ Servo 5–6 V'], ['esp2', 'ESP32 #2 + NRF24']];
+// หน้า Wiring ใช้ id อุปกรณ์ชุดเดียวกัน — กดแถวเพื่อดูรูป 3D หมุนได้ + หน้าที่ + สเปก (ข้อมูลชุดเดียวกับหน้า Wiring)
+const HW_DEV = { esp1: 'esp1', imu: 'imu', mag: 'imu', sv0: 'sv1', sv1: 'sv2', sv3: 'sv4', sv2: 'sv3', pwr: 'psu', esp2: 'esp2' };
 const hwCells = {};
 (function buildHwTable() {
   const t = $('hwTable');
-  HW_ROWS.forEach(([id, name]) => { const r = document.createElement('tr'); r.innerHTML = `<td>${name}</td><td class="st"></td>`; t.appendChild(r); hwCells[id] = r.querySelector('.st'); });
+  HW_ROWS.forEach(([id, name]) => { const r = document.createElement('tr'); r.innerHTML = `<td>${name} <span class="infoI">ⓘ</span></td><td class="st"></td>`; r.dataset.dev = HW_DEV[id]; r.title = 'กดเพื่อดูรายละเอียดอุปกรณ์'; r.onclick = () => openDevInfo(HW_DEV[id]); t.appendChild(r); hwCells[id] = r.querySelector('.st'); });
 })();
+function openDevInfo(id) { const f = $('devFrame'); f.src = `wiring.html?embed=1&dev=${encodeURIComponent(id)}`; $('devOpen').href = `wiring.html?dev=${encodeURIComponent(id)}`; $('devDlg').showModal(); }
+$('devClose').onclick = () => { $('devDlg').close(); $('devFrame').src = 'about:blank'; };
+$('devDlg').addEventListener('click', (e) => { if (e.target === $('devDlg')) { $('devDlg').close(); $('devFrame').src = 'about:blank'; } });
 function pill(text, kind) { return `<span class="pill ${kind}">${text}</span>`; }
 function servoInfo(i) {
   if (!S.hw || !S.cfg || !S.cfg.axes[i] || !S.hw.cmd_pos) return null;

@@ -34,3 +34,9 @@ table.spec td:first-child{color:var(--dim);white-space:nowrap;padding-right:10px
 .devHint{position:absolute;right:8px;bottom:6px;font-size:11px;color:var(--dim);background:rgba(6,14,28,.7);padding:1px 6px;border-radius:6px;pointer-events:none}
 .wiringPage #detail{display:flex;flex-direction:column;overflow:hidden}
 .wiringPage #detail #detailBody{flex:1 1 auto;min-height:0;overflow:auto}
+
+/* embedded device-info view (used by the Ground Rig page): only the detail panel */
+body.embed #topbar,body.embed footer,body.embed .col.left,body.embed .col.center,body.embed .col.right>.card:not(#detail){display:none!important}
+body.embed .orbitMain{display:block;padding:8px}
+body.embed .col.right{position:static;max-height:none;overflow:visible}
+body.embed #detail{height:calc(100vh - 16px)}

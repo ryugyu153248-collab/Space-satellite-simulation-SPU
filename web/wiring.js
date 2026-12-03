@@ -383,8 +383,10 @@ $('srcNote').textContent = 'Servo หมุนตามมุมจากแท�
 function setCamInit() { camera.position.copy(OVERVIEW[0]); controls.target.copy(OVERVIEW[1]); controls.update(); }
 setCamInit();
 
+const QP = new URLSearchParams(location.search), EMBED = !!QP.get('embed'); if (EMBED) document.body.classList.add('embed');
 let last = performance.now();
 function frame(now) {
+  if (EMBED) { requestAnimationFrame(frame); return; }   // embedded in another page: only the detail viewer is shown
   const dt = Math.min((now - last) / 1000, 0.1); last = now;
   const w = cv.parentElement.clientWidth, h = cv.parentElement.clientHeight;
   if (cv.width !== Math.floor(w * renderer.getPixelRatio()) || cv.height !== Math.floor(h * renderer.getPixelRatio())) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
@@ -405,3 +407,4 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 window.__wiring = { DEV, WIRES, selectDevice, selectWire, selectStep, camera, controls, sel };
+{ const qd = QP.get('dev'); if (qd && DBY[qd]) selectDevice(qd, !EMBED); }
