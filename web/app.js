@@ -453,6 +453,7 @@ function servo(parent, pos, rot) {          // MG996R, output shaft along local 
   g.scale.setScalar(0.72);                    // true size: MG996R ≈ 41 × 20 × 43 mm (1 unit = 50 mm)
   parent.add(g); return g;
 }
+let cubeMesh = null;
 const rig = new THREE.Group(); scene.add(rig);
 const yawG = new THREE.Group(); yawG.position.z = 0.6; scene.add(yawG);     // pitch axis 130 mm above the U floor (floor stays at the same world height)
 const pitchG = new THREE.Group(); yawG.add(pitchG);
@@ -522,14 +523,14 @@ const carrierWalls = [
   bx(pitchG, 2.8, 0.06, 1.8, 0x48507a, [-0.1, 1.51, 0], 0x6a76a8, 0.7),          // side walls 140 x 90
   bx(pitchG, 2.8, 0.06, 1.8, 0x48507a, [-0.1, -1.51, 0], 0x6a76a8, 0.7),
   bx(pitchG, 0.06, 3.08, 1.8, 0x48507a, [-1.47, 0, 0], 0x6a76a8, 0.7)];          // back wall 154 x 90 (roll servo). NO front wall: the carrier is an open 3-sided U
-for (const w of carrierWalls) { w.material.transparent = true; w.material.opacity = 0.28; w.material.depthWrite = false; }   // see-through so the satellite inside stays visible
+
 cy(pitchG, 0.17, 0.04, 0xe6e6ee, [0, 1.47, 0], 'y');                          // pitch horn on the +y wall (screws go through the wall)
 cy(pitchG, 0.055, 0.34, 0xc9ccd4, [0, -1.70, 0], 'y');                        // M5 pivot bolt through the -y arm
 reg('sv1', servo(pitchG, [-1.656, 0, 0.207], [0, Math.PI / 2, 0]));
 tag(pitchG, 'Servo 1 · Roll', [-2.2, 0, 1.55], '#ffb020');
 
 // --- rollG: CubeSat 1U, antenna, MPU9250
-{ const cube = bx(rollG, 2, 2, 2, 0xf2b830, [0, 0, 0]); cube.material.transparent = true; cube.material.opacity = 0.55; cube.material.depthWrite = false; }   // CubeSat 1U shell (see-through so the IMU inside is visible)
+cubeMesh = bx(rollG, 2, 2, 2, 0xf2b830, [0, 0, 0]);   // CubeSat 1U shell (see-through so the IMU inside is visible)
 bx(rollG, 0.06, 1.2, 1.2, 0xb8bcc7, [-1.04, 0, 0], 0x6a76a8, 0.6);   // 60 x 60 x 3 mm horn backing plate (cube is held from the back only)
 bx(rollG, 1.9, 1.9, 0.02, 0xffe066, [0, 0, 1.01], 0x000000, 0);          // highlighted TOP face (the face that is aimed at the Sun)
 { const gi = grp(rollG, 'imu'); bx(gi, 0.7, 0.7, 0.08, 0x1a3aa0, [0, 0, 0.55], 0x66ccff, 0.8); bx(gi, 0.22, 0.22, 0.05, 0x111118, [0, 0, 0.61]); }   // MPU9250 mounted INSIDE the cube, flat, just under the TOP face   // MPU9250 breakout
@@ -766,10 +767,18 @@ function refreshHw() {
   hwCells.pwr.innerHTML = pill('วัดไม่ได้', 'off');
   hwCells.esp2.innerHTML = pill('ไม่รองรับ', 'off');
 }
+// ---- model style: 'real' = opaque like the built rig, 'glass' = see-through frame / carrier / cube (to see inside)
+function applyStyle(style) {
+  const glass = style === 'glass', setM = (m, op) => { m.material.transparent = true; m.material.opacity = glass ? op : 1; m.material.depthWrite = !glass; m.material.needsUpdate = true; };
+  for (const g of [yawG, pitchG]) g.children.forEach((m) => { if (m.isMesh && m.geometry.type === 'BoxGeometry') setM(m, 0.28); });
+  if (cubeMesh) setM(cubeMesh, 0.5);
+}
 $('optRings').onchange = (e) => { opt.rings = e.target.checked; };
 $('optLabels').onchange = (e) => { opt.labels = e.target.checked; };
 $('optGhost').onchange = (e) => { opt.ghost = e.target.checked; };
 $('optWalls').onchange = (e) => { opt.walls = e.target.checked; };
+$('optStyle').onchange = (e) => { applyStyle(e.target.value); try { localStorage.setItem('rigStyle', e.target.value); } catch (x) { /* ignore */ } };
+{ let st = 'real'; try { st = localStorage.getItem('rigStyle') || 'real'; } catch (x) { /* ignore */ } $('optStyle').value = st; applyStyle(st); }
 
 // ---------------------------------------------------------------- servo calibration dialog
 const calRows = [];
