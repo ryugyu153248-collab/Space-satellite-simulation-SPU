@@ -554,14 +554,18 @@ function updateCables(dynVisible) {
 {
   const sv = (id) => DEVOBJ[id][0], CONN = (dy) => [-0.62, dy, 0.15], SC = { sv1: 0x40e65a, sv2: 0xffffff, sv3: 0xb066ff };
   let ai = 0;                                                       // running index -> position of the wire inside the bundle at the yaw-axis clip
-  const slot = () => { const i = ai++, ax = ((i % 5) - 2) * 0.1, ay = (Math.floor(i / 5) - 1.5) * 0.1; return [ax, ay]; };
+  const slot = () => { const i = ai++, ax = ((i % 5) - 2) * 0.1, ay = (Math.floor(i / 5) - 1.5) * 0.1; return [ax, ay, i]; };
   const A = ([ax, ay]) => P(ax, ay, -2.62), F = ([ax, ay]) => LOC(yawG, ax, ay, -2.2);            // clip below the frame / clip on the frame floor (both on the yaw axis)
   const S = P;
   // signal wires: ESP32 left pins -> out of the board -> lane at the back -> under the frame -> yaw axis
+  // main trunk: every wire from the board/strip runs together inside ONE black sleeve to the yaw axis (neat, and no loose wires to tangle)
+  const TRUNK = new THREE.CatmullRomCurve3([new THREE.Vector3(-6.1, -0.9, ZB + 0.25), new THREE.Vector3(-4.6, -0.85, ZB + 0.25), new THREE.Vector3(-2.6, -0.45, ZB + 0.3), new THREE.Vector3(-1.1, -0.1, -2.82), new THREE.Vector3(0, 0, -2.62)], false, 'centripetal');
+  { const m = new THREE.Mesh(new THREE.TubeGeometry(TRUNK, 48, 0.3, 14, false), new THREE.MeshLambertMaterial({ color: 0x16181d })); scene.add(m);
+    for (const t of [0, 1]) { const c = TRUNK.getPoint(t), tg = TRUNK.getTangent(t), r = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.05, 8, 20), new THREE.MeshLambertMaterial({ color: 0x9aa4b4 })); r.position.copy(c); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tg); scene.add(r); } }
+  const trunkPts = (sl) => [0.05, 0.3, 0.55, 0.8].map((t) => { const p = TRUNK.getPoint(t); return S(p.x, p.y + sl[0] * 0.7, p.z + sl[1] * 0.7); });
   const sigLane = { D25: 3.65, D26: 3.8, D27: 3.95 };
-  const lane = (pin, ly, sl) => [S(...ESP_PIN[pin]), S(ESP_PIN[pin][0] - 0.12, ESP_PIN[pin][1], -2.9), S(-6.2 + (ly - 3.65) * 0.1, ESP_PIN[pin][1], ZB), S(-6.2 + (ly - 3.65) * 0.1, ly, ZB), S(-3.2, ly, ZB), S(-1.2, ly * 0.45, ZB), A(sl)];
-  // power: strip terminal -> arch over the rails -> lane in front -> yaw axis
-  const pwr = (T, ly, sl, over) => [S(...T), S(T[0], T[1], -2.52), S(T[0] + (over ? 0.0 : 0), ly, -2.75), S(T[0], ly, ZB), S(-1.9, ly * 0.55, ZB), A(sl)];
+  const lane = (pin, ly, sl) => { const Pp = ESP_PIN[pin]; return [S(...Pp), S(Pp[0] - 0.12, Pp[1], -2.9), S(-6.1, Pp[1], ZB), S(-6.1, -0.2 - 0.1 * sl[2], ZB + 0.1), S(-6.1, -0.9 + sl[0] * 0.7, ZB + 0.25 + sl[1] * 0.7), ...trunkPts(sl), A(sl)]; };
+  const pwr = (T, ly, sl, over) => [S(...T), S(T[0], T[1], -2.52), S(T[0], -2.3 - 0.11 * (sl[2] % 6), -2.8), S(-5.6, -1.9 - 0.06 * sl[2], ZB), S(-6.1, -1.4, ZB + 0.12), S(-6.1, -0.9 + sl[0] * 0.7, ZB + 0.25 + sl[1] * 0.7), ...trunkPts(sl), A(sl)];
   // helper: the moving part of a wire = F clip, then a slack point, then the connector
   const droop = (p, q, dz) => () => { const a = p(), b = q(); return a.add(b).multiplyScalar(0.5).add(new THREE.Vector3(0, 0, dz)); };
   const front = [-1.2, -1.45, -1.7, -1.95, -2.2, -2.45, -2.7];
@@ -590,7 +594,7 @@ function updateCables(dynVisible) {
   { const gi = DEVOBJ.imu[0];
     [['3V3', 0xff9a1f, -0.15, 2.15], ['GNDR', 0x222228, -0.05, 2.3], ['D21', 0x3a7bff, 0.05, 2.45], ['D22', 0xffd24a, 0.15, 2.6]].forEach(([pin, col, dx, ly], j) => {
       const s = slot(), y = (j - 1.5) * 0.12, Pp = ESP_PIN[pin];
-      cable([S(...Pp), S(Pp[0] + 0.15, Pp[1], -2.9), S(Pp[0] + 0.7, ly, ZB), S(-3.0, ly * 0.5, ZB), S(-1.6, ly * 0.2, ZB), A(s), F(s), LOC(yawG, -2.45, y, -2.05), LOC(pitchG, -2.38, y, 0.2), LOC(pitchG, -2.38, y, 1.05), LOC(gi, dx, -0.3, 1.1)], col, { dyn: true });
+      cable([S(...Pp), S(Pp[0] + 0.15, Pp[1], -2.9), S(Pp[0] + 0.45, Pp[1] - 0.3, ZB + 0.1), S(Pp[0] + 0.45, -0.7, ZB + 0.2), ...trunkPts(s).slice(1), A(s), F(s), LOC(yawG, -2.45, y, -2.05), LOC(pitchG, -2.38, y, 0.2), LOC(pitchG, -2.38, y, 1.05), LOC(gi, dx, -0.3, 1.1)], col, { dyn: true });
     }); }
   // ---- static wires: PSU -> strip (along the front edge), GND common, capacitor, USB
   cable([P(4.6, -1.95, -2.8), P(4.6, -2.4, ZB), P(4.6, -4.0, ZB), P(-2.62, -4.0, ZB), P(-2.62, -3.9, -2.8), S(...TP(6))], 0xe02020, { r: 0.085 });
@@ -632,6 +636,22 @@ const rings = new THREE.Group(); scene.add(rings);
 rings.add(ring(4.2, 'xy', 0x4d8cff));
 const ringsPitch = new THREE.Group(); ringsPitch.add(ring(3.15, 'xz', 0x40e65a)); rings.add(ringsPitch);
 const ringsRoll = new THREE.Group(); ringsRoll.add(ring(2.8, 'yz', 0xff4040)); ringsPitch.add(ringsRoll);
+// --- safe rotation range of each axis (from the axis limits): green arc = allowed travel, red ticks = end stops (wires are slack for this range only)
+const rangeG = { roll: new THREE.Group(), pitch: new THREE.Group(), yaw: new THREE.Group() };
+scene.add(rangeG.yaw); ringsPitch.add(rangeG.pitch); ringsRoll.add(rangeG.roll); let rangeKey = '';
+function buildArc(group, R, lo, hi, pt) {
+  while (group.children.length) { const c = group.children.pop(); c.geometry.dispose(); }
+  const pts = []; for (let k = 0; k <= 48; k++) pts.push(new THREE.Vector3(...pt(R, (lo + (hi - lo) * k / 48) * D2R)));
+  group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x2ee6a0 })));
+  for (const v of [lo, hi]) group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...pt(R - 0.25, v * D2R)), new THREE.Vector3(...pt(R + 0.25, v * D2R))]), new THREE.LineBasicMaterial({ color: 0xff5050 })));
+}
+function updateRanges() {
+  const lim = limits(), key = JSON.stringify(lim); if (key === rangeKey) return; rangeKey = key;
+  buildArc(rangeG.roll, 2.8, lim[0][0], lim[0][1], (R, t) => [0, R * Math.cos(t + Math.PI / 2), R * Math.sin(t + Math.PI / 2)]);
+  buildArc(rangeG.pitch, 3.15, lim[1][0], lim[1][1], (R, t) => [R * Math.sin(t), 0, R * Math.cos(t)]);
+  buildArc(rangeG.yaw, 5.2, lim[2][0], lim[2][1], (R, t) => [R * Math.cos(t), R * Math.sin(t), -3.15]);
+}
+
 // --- target ghost
 const ghost = new THREE.Group();
 ghost.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.3, 2.3, 2.3)), new THREE.LineBasicMaterial({ color: 0x19d3ff })));
@@ -690,7 +710,7 @@ function render3d() {
   if (cv.width !== Math.floor(w * renderer.getPixelRatio()) || cv.height !== Math.floor(h * renderer.getPixelRatio())) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
   const a = actual();
   yawG.visible = !!a;                      // moving parts hidden when HW has no data (never show a fake pose)
-  rings.visible = opt.rings && !!a;
+  rings.visible = opt.rings && !!a; updateRanges(); rangeG.yaw.visible = rangeG.pitch.visible = rangeG.roll.visible = opt.rings;
   ghost.visible = opt.ghost;
   hwLabels.forEach((s) => { s.visible = opt.labels; });
   if (a) {
