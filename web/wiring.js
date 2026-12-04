@@ -143,7 +143,7 @@ makeServo('sv3', 'Servo 3', [-17, -5, 0]);
 makeStrip([-11, -12, 0]);
 makePsu([-21, -15, 0]);
 makeCap([-4.5, -15, 0]);
-makePc([5, -16, 0]);
+makePc([16, -14, 0]);       // moved to the right so the USB cable stays clear of the power wires
 makeEsp('esp2', 'ESP32 #2', [7, 13, 0], 0x1b2030);
 makeNrf([16, 13, 0]);
 
@@ -194,7 +194,7 @@ wire('gnd_common', 'black', 'GND ร่วม (สำคัญมาก)', 'ESP3
 wire('cap_p', 'red', 'ตัวเก็บประจุ + → รางไฟ +', 'C 1000µF · +', 'รางไฟ · + (ช่อง 5)', ['cap', 'strip'], ['cap', '+'], ['strip', '+4'], { axis: 'x', z: 2.4, bend: -6.6 }, { r: 0.07, noPlug: true });
 wire('cap_n', 'black', 'ตัวเก็บประจุ − → รางไฟ −', 'C 1000µF · −', 'รางไฟ · − (ช่อง 5)', ['cap', 'strip'], ['cap', '-'], ['strip', '-4'], { axis: 'x', z: 2.0, bend: -7.2 }, { r: 0.07, noPlug: true });
 // USB
-wire('usb', 'grey', 'สาย USB (ไฟ + Serial)', 'ESP32 #1 · micro-USB', 'PC · USB', ['esp1', 'pc'], ['esp1', 'USB'], ['pc', 'USB'], null, { pts: [V(0, -0.2, 0.6), V(0, -3.5, 0.9), V(-3, -8.5, 1.4), V(-6.5, -10.0, 1.2)], r: 0.2, round: 1.6, noPlug: true });
+wire('usb', 'grey', 'สาย USB (ไฟ + Serial)', 'ESP32 #1 · micro-USB', 'PC · USB', ['esp1', 'pc'], ['esp1', 'USB'], ['pc', 'USB'], null, { pts: [V(0, -0.2, 0.6), V(2.5, -3.5, 1.0), V(7, -8, 1.4), V(10, -12.5, 1.3)], r: 0.2, round: 1.6, noPlug: true });
 // ESP32 #2 <-> NRF24L01 (optional)
 wire('n_3v3', 'orange', 'NRF 3V3 → VCC', 'ESP32 #2 · 3V3', 'NRF24 · VCC', ['esp2', 'nrf'], ['esp2', '3V3'], ['nrf', 'VCC'], { axis: 'x', z: 3.0, bend: 10.4 });
 wire('n_gnd', 'black', 'NRF GND', 'ESP32 #2 · GND', 'NRF24 · GND', ['esp2', 'nrf'], ['esp2', 'GNDR'], ['nrf', 'GND'], { axis: 'x', z: 2.6, bend: 11.0 });
@@ -281,9 +281,9 @@ function wireBox(ids) { const b = new THREE.Box3(); ids.forEach((i) => b.expandB
 function selectWire(id) { sel.dev = null; sel.wire = id; sel.step = -1; const w = WBY[id]; sel.wires = new Set([id]); applySelection(); renderWireDetail(w); focusBox(wireBox([id]), [0.5, -1, 1.1], 1.1); }
 function selectStep(i) { sel.dev = null; sel.wire = null; sel.step = i; sel.wires = new Set(STEPS[i].wires); applySelection(); renderStepDetail(i); focusBox(wireBox(STEPS[i].wires), [0.5, -1, 1.1], 1.0); }
 function clearSel() { hideDv(); sel.dev = null; sel.wire = null; sel.step = -1; sel.wires = new Set(); applySelection(); $('detailBody').innerHTML = '<span class="dim">เลือกอุปกรณ์จากรายการด้านล่าง หรือคลิกในฉาก 3D</span>'; }
-const OVERVIEW = [V(0, -52, 46), V(-2, -4, 0)];
+const OVERVIEW = [V(-1, -56, 52), V(-1, -4, 0)];
 function overview() { flyTo(OVERVIEW[0].clone(), OVERVIEW[1].clone(), 1.1); }
-function topView() { flyTo(V(-2, -6, 66), V(-2, -4, 0), 1.0); }
+function topView() { flyTo(V(-1, -6, 70), V(-1, -4, 0), 1.0); }
 
 
 // ------------------------------------------------------------ device picture (offscreen render of the 3D model) + role in this system
@@ -352,7 +352,7 @@ function renderStepDetail(i) { hideDv(); const s = STEPS[i]; $('detailBody').inn
   $('steps').innerHTML = STEPS.map((s, i) => `<li data-i="${i}"><b>${s.t}</b><small>${s.s}</small></li>`).join('');
   $('steps').querySelectorAll('li').forEach((e) => (e.onclick = () => selectStep(+e.dataset.i)));
 })();
-$('btnOverview').onclick = () => { clearSel(); overview(); }; $('btnTop').onclick = topView; $('btnClear').onclick = clearSel;
+$('btnOverview').onclick = () => { clearSel(); overview(); }; $('btnResetView').onclick = () => { clearSel(); overview(); }; $('btnTop').onclick = topView; $('btnClear').onclick = clearSel;
 $('btnFs').onclick = () => { const w = $('viewWrap'); if (document.fullscreenElement) document.exitFullscreen(); else w.requestFullscreen && w.requestFullscreen(); };
 const opt = { names: true, pins: true, flow: true };
 $('vNames').onchange = (e) => { opt.names = e.target.checked; }; $('vPins').onchange = (e) => { opt.pins = e.target.checked; }; $('vFlow').onchange = (e) => { opt.flow = e.target.checked; };
