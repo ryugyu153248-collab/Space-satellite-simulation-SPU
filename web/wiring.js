@@ -127,10 +127,22 @@ function makeNrf(pos) {
 }
 function makePc(pos) {
   const g = new THREE.Group(); g.position.set(...pos); scene.add(g); const pins = {};
-  bx(g, 14, 9, 0.7, 0xaeb6c4, [0, 0, 0.35], { metalness: 0.5 }); bx(g, 11.5, 4.2, 0.05, 0x2a2f3a, [0, 0.8, 0.72]); bx(g, 4, 2.4, 0.05, 0x8e97a8, [0, -3, 0.72]);
-  const scr = new THREE.Group(); scr.position.set(0, 4.5, 0.7); scr.rotation.x = 1.75; g.add(scr);
-  bx(scr, 14, 0.4, 8.6, 0x20242c, [0, 0, 4.3]);
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(13, 7.6), new THREE.MeshBasicMaterial({ map: textTex('SAT-ADCS Ground Control', '#19d3ff', 640, 360, 46, '#071426') })); face.rotation.x = Math.PI / 2; face.position.set(0, -0.22, 4.3); scr.add(face);
+  bx(g, 14, 9, 0.7, 0xaeb6c4, [0, 0, 0.35], 0x6a7488, 0.5);                                   // aluminium body
+  bx(g, 12.6, 4.6, 0.05, 0x1d2129, [0, 1.3, 0.72], 0x000000, 0.3);                            // keyboard well
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 13; c++) bx(g, 0.78, 0.8, 0.12, 0x39404d, [-5.6 + c * 0.93, 2.7 - r * 1.0, 0.78], 0x000000, 0.15);   // keys
+  bx(g, 6.5, 0.8, 0.12, 0x39404d, [0, -0.35, 0.78], 0x000000, 0.15);                          // space bar
+  bx(g, 4.6, 2.7, 0.04, 0x8e97a8, [0, -3.0, 0.72], 0x5a6590, 0.4);                            // trackpad
+  bx(g, 14.2, 0.45, 0.45, 0x2b303a, [0, 4.5, 0.85], 0x000000, 0.3);                           // hinge bar
+  const scr = new THREE.Group(); scr.position.set(0, 4.5, 0.9); scr.rotation.x = -0.3; g.add(scr);   // lid hinged at the back edge, tilted back about 17 deg
+  bx(scr, 14, 0.4, 8.8, 0x20242c, [0, 0, 4.4], 0x5a6590, 0.5);                                // lid
+  const c = document.createElement('canvas'); c.width = 800; c.height = 440; const x = c.getContext('2d');
+  x.fillStyle = '#071426'; x.fillRect(0, 0, 800, 440); x.strokeStyle = '#19d3ff'; x.lineWidth = 4; x.strokeRect(10, 10, 780, 420);
+  x.fillStyle = '#0d2a4a'; x.fillRect(10, 10, 780, 52); x.fillStyle = '#19d3ff'; x.font = "bold 30px 'Segoe UI','Noto Sans Thai',sans-serif"; x.fillText('SAT-ADCS  Ground Control', 30, 46);
+  x.fillStyle = '#2ee6a0'; x.font = '20px sans-serif'; x.fillText('● Connected   115200', 520, 46);
+  x.strokeStyle = '#1d3a5c'; x.lineWidth = 1; for (let k = 0; k < 6; k++) { x.beginPath(); x.moveTo(40, 100 + k * 55); x.lineTo(760, 100 + k * 55); x.stroke(); }
+  x.lineWidth = 3; [['#ff5050', 0], ['#40e65a', 1.6], ['#4d8cff', 3.1]].forEach(([col, ph]) => { x.strokeStyle = col; x.beginPath(); for (let k = 0; k <= 720; k += 4) { const yy = 260 - 70 * Math.sin(k / 70 + ph) * Math.exp(-k / 900); k ? x.lineTo(40 + k, yy) : x.moveTo(40, yy); } x.stroke(); });
+  x.fillStyle = '#9fb8d0'; x.font = '20px sans-serif'; x.fillText('Roll  Pitch  Yaw', 40, 410);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(13.2, 7.3), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) })); face.rotation.x = Math.PI / 2; face.position.set(0, -0.215, 4.4); scr.add(face);
   bx(g, 0.5, 0.8, 0.3, 0x111114, [-7.1, -2.6, 0.45]); pins.USB = V(-7.7, -2.6, 0.5);
   const d = { id: 'pc', name: 'PC', g, pins }; DEV.pc = d; return d;
 }
