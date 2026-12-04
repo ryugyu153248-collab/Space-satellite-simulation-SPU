@@ -166,35 +166,43 @@ function roundedPath(pts, radius = 0.8) {
 }
 const WIRES = [], wireGroup = new THREE.Group(); scene.add(wireGroup);
 function wire(id, colorKey, title, from, to, devs, pa, pb, route, o = {}) {
-  const a = pinW(...pa), b = pinW(...pb), pts = o.pts ? [a, ...o.pts, b] : manhattan(a, b, route), path = roundedPath(pts, o.round || 0.9);
+  const a = pinW(...pa), b = pinW(...pb), pts0 = o.pts ? [a, ...o.pts, b] : manhattan(a, b, route), pts = pts0.filter((p, i) => i === 0 || p.distanceTo(pts0[i - 1]) > 1e-3), path = roundedPath(pts, o.round || 1.1);
   const r = o.r || 0.075, len = path.getLength(), mat = std(COLORS[colorKey][0], { roughness: 0.4, transparent: true, opacity: 1, emissive: COLORS[colorKey][0], emissiveIntensity: 0 });
   const mesh = new THREE.Mesh(new THREE.TubeGeometry(path, Math.max(24, Math.round(len * 5)), r, 8, false), mat); mesh.userData.wire = id; wireGroup.add(mesh);
   for (const p of [a, b]) if (!o.noPlug) { const pl = bx(wireGroup, 0.27, 0.27, 0.62, 0x0d0d10, [p.x, p.y, p.z - 0.28], 0x000000); pl.userData.wire = id; pl.material.transparent = true; }
   const w = { id, colorKey, title, from, to, devs, path, mesh, mat, len, r, thick: !!o.r }; WIRES.push(w); return w;
 }
-// MPU9250 <-> ESP32 #1 (I2C + 3V3 + GND)
-wire('imu_3v3', 'orange', '3V3 → VCC', 'ESP32 #1 · 3V3', 'MPU9250 · VCC', ['esp1', 'imu'], ['esp1', '3V3'], ['imu', 'VCC'], { axis: 'x', z: 3.0, bend: 6.0 });
-wire('imu_gnd', 'black', 'GND → GND', 'ESP32 #1 · GND (ขวา)', 'MPU9250 · GND', ['esp1', 'imu'], ['esp1', 'GNDR'], ['imu', 'GND'], { axis: 'x', z: 2.5, bend: 6.8 });
-wire('imu_sda', 'blue', 'GPIO21 (SDA)', 'ESP32 #1 · D21', 'MPU9250 · SDA', ['esp1', 'imu'], ['esp1', 'D21'], ['imu', 'SDA'], { axis: 'x', z: 2.0, bend: 7.6 });
-wire('imu_scl', 'yellow', 'GPIO22 (SCL)', 'ESP32 #1 · D22', 'MPU9250 · SCL', ['esp1', 'imu'], ['esp1', 'D22'], ['imu', 'SCL'], { axis: 'x', z: 1.5, bend: 8.4 });
-// Servo signals
-wire('s1_sig', 'green', 'GPIO25 → Servo 1 (Roll)', 'ESP32 #1 · D25', 'Servo 1 · สัญญาณ (ส้ม)', ['esp1', 'sv1'], ['esp1', 'D25'], ['sv1', 'SIG'], { axis: 'x', z: 3.0, bend: -5 });
-wire('s2_sig', 'white', 'GPIO26 → Servo 2 (Pitch)', 'ESP32 #1 · D26', 'Servo 2 · สัญญาณ (ส้ม)', ['esp1', 'sv2'], ['esp1', 'D26'], ['sv2', 'SIG'], { axis: 'x', z: 2.5, bend: -6.4 });
-wire('s3_sig', 'purple', 'GPIO27 → Servo 3 (Yaw)', 'ESP32 #1 · D27', 'Servo 3 · สัญญาณ (ส้ม)', ['esp1', 'sv3'], ['esp1', 'D27'], ['sv3', 'SIG'], { axis: 'x', z: 2.0, bend: -7.8 });
-// Power: PSU -> strip -> servos (+ capacitor, common GND)
-wire('psu_p', 'red', 'แหล่งจ่าย + → รางไฟ +', 'PSU · +', 'รางไฟ · + (ช่อง 1)', ['psu', 'strip'], ['psu', 'P+'], ['strip', '+0'], { axis: 'x', z: 4.2, bend: -16.8 }, { r: 0.13 });
-wire('psu_n', 'black', 'แหล่งจ่าย − → รางไฟ −', 'PSU · −', 'รางไฟ · − (ช่อง 1)', ['psu', 'strip'], ['psu', 'P-'], ['strip', '-0'], { axis: 'x', z: 3.6, bend: -17.6 }, { r: 0.13 });
-wire('s1_vp', 'red', 'V+ → Servo 1', 'รางไฟ · + (ช่อง 2)', 'Servo 1 · V+ (แดง)', ['strip', 'sv1'], ['strip', '+1'], ['sv1', 'V+'], { axis: 'x', z: 5.0, bend: -12.2 }, { r: 0.1 });
-wire('s2_vp', 'red', 'V+ → Servo 2', 'รางไฟ · + (ช่อง 3)', 'Servo 2 · V+ (แดง)', ['strip', 'sv2'], ['strip', '+2'], ['sv2', 'V+'], { axis: 'x', z: 5.6, bend: -11.4 }, { r: 0.1 });
-wire('s3_vp', 'red', 'V+ → Servo 3', 'รางไฟ · + (ช่อง 4)', 'Servo 3 · V+ (แดง)', ['strip', 'sv3'], ['strip', '+3'], ['sv3', 'V+'], { axis: 'x', z: 6.2, bend: -10.6 }, { r: 0.1 });
-wire('s1_gnd', 'black', 'GND → Servo 1', 'รางไฟ · − (ช่อง 2)', 'Servo 1 · GND (น้ำตาล)', ['strip', 'sv1'], ['strip', '-1'], ['sv1', 'GND'], { axis: 'x', z: 4.6, bend: -9.6 }, { r: 0.1 });
-wire('s2_gnd', 'black', 'GND → Servo 2', 'รางไฟ · − (ช่อง 3)', 'Servo 2 · GND (น้ำตาล)', ['strip', 'sv2'], ['strip', '-2'], ['sv2', 'GND'], { axis: 'x', z: 5.2, bend: -8.8 }, { r: 0.1 });
-wire('s3_gnd', 'black', 'GND → Servo 3', 'รางไฟ · − (ช่อง 4)', 'Servo 3 · GND (น้ำตาล)', ['strip', 'sv3'], ['strip', '-3'], ['sv3', 'GND'], { axis: 'x', z: 5.8, bend: -8.0 }, { r: 0.1 });
-wire('gnd_common', 'black', 'GND ร่วม (สำคัญมาก)', 'ESP32 #1 · GND (ซ้าย)', 'รางไฟ · − (ช่อง 6)', ['esp1', 'strip'], ['esp1', 'GNDL'], ['strip', '-5'], { axis: 'x', z: 3.4, bend: -3.4 }, { r: 0.1 });
-wire('cap_p', 'red', 'ตัวเก็บประจุ + → รางไฟ +', 'C 1000µF · +', 'รางไฟ · + (ช่อง 5)', ['cap', 'strip'], ['cap', '+'], ['strip', '+4'], { axis: 'x', z: 2.4, bend: -6.6 }, { r: 0.07, noPlug: true });
-wire('cap_n', 'black', 'ตัวเก็บประจุ − → รางไฟ −', 'C 1000µF · −', 'รางไฟ · − (ช่อง 5)', ['cap', 'strip'], ['cap', '-'], ['strip', '-4'], { axis: 'x', z: 2.0, bend: -7.2 }, { r: 0.07, noPlug: true });
+// ---- routing helpers: wires are drawn like clean traces — straight orthogonal runs with rounded corners. Each wire group has its own height,
+//      so crossing wires always pass over/under each other (never overlap).
+const pw = (ref) => pinW(...ref);
+const hvh = (pa, pb, L, z) => { const a = pw(pa), b = pw(pb); return { pts: [V(a.x, a.y, z), V(L, a.y, z), V(L, b.y, z), V(b.x, b.y, z)] }; };            // horizontal - vertical (lane x = L) - horizontal
+const vhv = (pa, pb, z, dx = 0) => { const a = pw(pa), b = pw(pb); return { pts: [V(a.x, a.y, z), V(a.x + dx, a.y, z), V(a.x + dx, b.y, z), V(b.x, b.y, z)] }; };  // (optional sideways step) - vertical lane - horizontal into the pin
+// MPU9250 <-> ESP32 #1 (I2C + 3V3 + GND): the four wires leave the right-hand pins and enter the breakout from the left, each in its own lane/height
+wire('imu_3v3', 'orange', '3V3 → VCC', 'ESP32 #1 · 3V3', 'MPU9250 · VCC', ['esp1', 'imu'], ['esp1', '3V3'], ['imu', 'VCC'], null, hvh(['esp1', '3V3'], ['imu', 'VCC'], 3.4, 2.0));
+wire('imu_gnd', 'black', 'GND → GND', 'ESP32 #1 · GND (ขวา)', 'MPU9250 · GND', ['esp1', 'imu'], ['esp1', 'GNDR'], ['imu', 'GND'], null, hvh(['esp1', 'GNDR'], ['imu', 'GND'], 4.3, 2.5));
+wire('imu_sda', 'blue', 'GPIO21 (SDA)', 'ESP32 #1 · D21', 'MPU9250 · SDA', ['esp1', 'imu'], ['esp1', 'D21'], ['imu', 'SDA'], null, hvh(['esp1', 'D21'], ['imu', 'SDA'], 6.4, 3.0));
+wire('imu_scl', 'yellow', 'GPIO22 (SCL)', 'ESP32 #1 · D22', 'MPU9250 · SCL', ['esp1', 'imu'], ['esp1', 'D22'], ['imu', 'SCL'], null, hvh(['esp1', 'D22'], ['imu', 'SCL'], 7.6, 3.5));
+// Servo signals: left-hand pins, lanes nested (Servo 1 closest to the board) so the three never cross each other
+wire('s1_sig', 'green', 'GPIO25 → Servo 1 (Roll)', 'ESP32 #1 · D25', 'Servo 1 · สัญญาณ (ส้ม)', ['esp1', 'sv1'], ['esp1', 'D25'], ['sv1', 'SIG'], null, hvh(['esp1', 'D25'], ['sv1', 'SIG'], -5.0, 1.9));
+wire('s2_sig', 'white', 'GPIO26 → Servo 2 (Pitch)', 'ESP32 #1 · D26', 'Servo 2 · สัญญาณ (ส้ม)', ['esp1', 'sv2'], ['esp1', 'D26'], ['sv2', 'SIG'], null, hvh(['esp1', 'D26'], ['sv2', 'SIG'], -6.0, 2.2));
+wire('s3_sig', 'purple', 'GPIO27 → Servo 3 (Yaw)', 'ESP32 #1 · D27', 'Servo 3 · สัญญาณ (ส้ม)', ['esp1', 'sv3'], ['esp1', 'D27'], ['sv3', 'SIG'], null, hvh(['esp1', 'D27'], ['sv3', 'SIG'], -7.0, 2.5));
+// Power: PSU -> strip -> servos (+ capacitor, common GND). Strip terminals: 1 PSU · 3 Servo 3 · 4 Servo 2 · 5 Servo 1 · 6 GND ร่วม · 7 ตัวเก็บประจุ
+wire('psu_p', 'red', 'แหล่งจ่าย + → รางไฟ +', 'PSU · +', 'รางไฟ · + (ช่อง 1)', ['psu', 'strip'], ['psu', 'P+'], ['strip', '+0'], null, { ...hvh(['psu', 'P+'], ['strip', '+0'], -17.6, 4.0), r: 0.13 });
+wire('psu_n', 'black', 'แหล่งจ่าย − → รางไฟ −', 'PSU · −', 'รางไฟ · − (ช่อง 1)', ['psu', 'strip'], ['psu', 'P-'], ['strip', '-0'], null, { ...hvh(['psu', 'P-'], ['strip', '-0'], -16.6, 3.6), r: 0.13 });
+// V+ : up the terminal's own column, then horizontally into the servo pin   (Servo 1 gets the right-most column so nothing crosses)
+wire('s1_vp', 'red', 'V+ → Servo 1', 'รางไฟ · + (ช่อง 5)', 'Servo 1 · V+ (แดง)', ['strip', 'sv1'], ['strip', '+4'], ['sv1', 'V+'], null, { ...vhv(['strip', '+4'], ['sv1', 'V+'], 3.1), r: 0.1 });
+wire('s2_vp', 'red', 'V+ → Servo 2', 'รางไฟ · + (ช่อง 4)', 'Servo 2 · V+ (แดง)', ['strip', 'sv2'], ['strip', '+3'], ['sv2', 'V+'], null, { ...vhv(['strip', '+3'], ['sv2', 'V+'], 3.1), r: 0.1 });
+wire('s3_vp', 'red', 'V+ → Servo 3', 'รางไฟ · + (ช่อง 3)', 'Servo 3 · V+ (แดง)', ['strip', 'sv3'], ['strip', '+2'], ['sv3', 'V+'], null, { ...vhv(['strip', '+2'], ['sv3', 'V+'], 3.1), r: 0.1 });
+// GND: same columns, lane shifted 0.75 to the side so it runs parallel to its V+ wire
+wire('s1_gnd', 'black', 'GND → Servo 1', 'รางไฟ · − (ช่อง 5)', 'Servo 1 · GND (น้ำตาล)', ['strip', 'sv1'], ['strip', '-4'], ['sv1', 'GND'], null, { ...vhv(['strip', '-4'], ['sv1', 'GND'], 3.6, 0.75), r: 0.1 });
+wire('s2_gnd', 'black', 'GND → Servo 2', 'รางไฟ · − (ช่อง 4)', 'Servo 2 · GND (น้ำตาล)', ['strip', 'sv2'], ['strip', '-3'], ['sv2', 'GND'], null, { ...vhv(['strip', '-3'], ['sv2', 'GND'], 3.6, 0.75), r: 0.1 });
+wire('s3_gnd', 'black', 'GND → Servo 3', 'รางไฟ · − (ช่อง 3)', 'Servo 3 · GND (น้ำตาล)', ['strip', 'sv3'], ['strip', '-2'], ['sv3', 'GND'], null, { ...vhv(['strip', '-2'], ['sv3', 'GND'], 3.6, 0.75), r: 0.1 });
+wire('gnd_common', 'black', 'GND ร่วม (สำคัญมาก)', 'ESP32 #1 · GND (ซ้าย)', 'รางไฟ · − (ช่อง 6)', ['esp1', 'strip'], ['esp1', 'GNDL'], ['strip', '-5'], null, hvh(['esp1', 'GNDL'], ['strip', '-5'], -8.0, 4.4));
+// capacitor: short and tidy — leaves the strip to the right, drops straight into the capacitor leads
+wire('cap_p', 'red', 'ตัวเก็บประจุ + → รางไฟ +', 'C 1000µF · +', 'รางไฟ · + (ช่อง 7)', ['cap', 'strip'], ['strip', '+6'], ['cap', '+'], null, { pts: [V(-6.5, -11.2, 2.0), V(pw(['cap', '+']).x, -11.2, 2.0), V(pw(['cap', '+']).x, pw(['cap', '+']).y, 2.0)], r: 0.1 });
+wire('cap_n', 'black', 'ตัวเก็บประจุ − → รางไฟ −', 'C 1000µF · −', 'รางไฟ · − (ช่อง 7)', ['cap', 'strip'], ['strip', '-6'], ['cap', '-'], null, { pts: [V(-6.5, -12.8, 2.0), V(pw(['cap', '-']).x, -12.8, 2.0), V(pw(['cap', '-']).x, pw(['cap', '-']).y, 2.0)], r: 0.1 });
 // USB
-wire('usb', 'grey', 'สาย USB (ไฟ + Serial)', 'ESP32 #1 · micro-USB', 'PC · USB', ['esp1', 'pc'], ['esp1', 'USB'], ['pc', 'USB'], null, { pts: [V(0, -0.2, 0.6), V(2.5, -3.5, 1.0), V(7, -8, 1.4), V(10, -12.5, 1.3)], r: 0.2, round: 1.6, noPlug: true });
+wire('usb', 'grey', 'สาย USB (ไฟ + Serial)', 'ESP32 #1 · micro-USB', 'PC · USB', ['esp1', 'pc'], ['esp1', 'USB'], ['pc', 'USB'], null, { pts: [V(0, -2.5, 1.0), V(0, -10, 1.0), V(8.3, -10, 1.0), V(8.3, -16.6, 1.0)], r: 0.2, round: 2.6, noPlug: true });
 // ESP32 #2 <-> NRF24L01 (optional)
 wire('n_3v3', 'orange', 'NRF 3V3 → VCC', 'ESP32 #2 · 3V3', 'NRF24 · VCC', ['esp2', 'nrf'], ['esp2', '3V3'], ['nrf', 'VCC'], { axis: 'x', z: 3.0, bend: 10.4 });
 wire('n_gnd', 'black', 'NRF GND', 'ESP32 #2 · GND', 'NRF24 · GND', ['esp2', 'nrf'], ['esp2', 'GNDR'], ['nrf', 'GND'], { axis: 'x', z: 2.6, bend: 11.0 });
@@ -218,7 +226,7 @@ pinTag('esp1', 'D25', 'GPIO25', [-2.3, 0, 2.6]); pinTag('esp1', 'D26', 'GPIO26',
 pinTag('esp1', 'D22', 'GPIO22 SCL', [2.5, 0.6, 2.8]); pinTag('esp1', 'D21', 'GPIO21 SDA', [2.5, 0.2, 2.1]); pinTag('esp1', 'GNDR', 'GND', [2.5, -0.5, 1.2]); pinTag('esp1', '3V3', '3V3', [2.5, -1.1, 0.5]);
 ['VCC', 'GND', 'SCL', 'SDA'].forEach((n, i) => pinTag('imu', n, n, [1.6, 0.0 + (i - 1.5) * 0.0, 0.6 + i * 0.75]));
 for (const s of ['sv1', 'sv2', 'sv3']) { pinTag(s, 'SIG', 'SIG', [0.9, 1.0, 0.8], '#ffb27a'); pinTag(s, 'V+', 'V+', [0.9, 1.0, 0.1], '#ff8a8a'); pinTag(s, 'GND', 'GND', [0.9, 1.0, -0.6], '#c9a27a'); }
-['+0', '+1', '+2', '+3', '+4', '+6'].forEach((k, i) => pinTag('strip', k, '+', [0, 1.4, 0.6], '#ff8a8a')); pinTag('strip', '-5', '− GND', [0, -1.6, 0.6], '#cfcfd6');
+['+0', '+2', '+3', '+4', '+6'].forEach((k, i) => pinTag('strip', k, '+', [0, 1.4, 0.6], '#ff8a8a')); pinTag('strip', '-5', '− GND', [0, -1.6, 0.6], '#cfcfd6');
 pinTag('psu', 'P+', '+ 5–6V', [0, 1.2, 1.0], '#ff8a8a'); pinTag('psu', 'P-', '− GND', [0, -1.2, 1.0], '#cfcfd6');
 for (const [n, t] of [['VCC', 'VCC'], ['GND', 'GND'], ['CE', 'CE'], ['CSN', 'CSN'], ['SCK', 'SCK'], ['MOSI', 'MOSI'], ['MISO', 'MISO']]) pinTag('nrf', n, t, [-1.9, 0.5, 0.5 + ['VCC', 'GND', 'CE', 'CSN', 'SCK', 'MOSI', 'MISO'].indexOf(n) * 0.5]);
 
