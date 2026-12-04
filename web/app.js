@@ -499,10 +499,10 @@ tag(rig, 'ESP32 #2 + NRF24 (สำรอง)', [5.0, 3.0, -2.5], '#9fb8d0');
   for (let r = 0; r < 4; r++) for (let c = 0; c < 12; c++) bx(g, 0.3, 0.3, 0.03, 0x39404d, [LX - 2.0 + c * 0.364, LY + 1.05 - r * 0.36, LZ + 0.12], 0x000000, 0);   // keys
   bx(g, 1.5, 0.9, 0.02, 0x8e97a8, [LX, LY - 1.05, LZ + 0.1], 0x000000, 0.3);                           // trackpad
   bx(g, 0.18, 0.5, 0.1, 0x111114, [LX + 2.6, LY - 0.3, LZ], 0x000000, 0.3);                           // USB port on the right side
-  const hinge = new THREE.Group(); hinge.position.set(LX, LY + 1.7, LZ + 0.09); hinge.rotation.x = 1.78; g.add(hinge);   // open display (back edge)
+  const hinge = new THREE.Group(); hinge.position.set(LX, LY + 1.7, LZ + 0.09); hinge.rotation.x = -0.3; g.add(hinge);   // open display (back edge)
   bx(hinge, 5.2, 0.1, 3.3, 0x2c313c, [0, 0, 1.65], 0x5a6590, 0.5);                                       // lid
   const cvs = document.createElement('canvas'); cvs.width = 640; cvs.height = 400; { const c = cvs.getContext('2d'); c.fillStyle = '#071426'; c.fillRect(0, 0, 640, 400); c.strokeStyle = '#19d3ff'; c.lineWidth = 3; c.strokeRect(14, 14, 612, 372); c.fillStyle = '#19d3ff'; c.font = 'bold 40px sans-serif'; c.fillText('SAT-ADCS', 40, 80); c.font = '26px sans-serif'; c.fillStyle = '#9fb8d0'; c.fillText('Ground Control', 40, 120); c.strokeStyle = '#2ee6a0'; c.beginPath(); for (let k = 0; k < 560; k++) { const y = 260 - 70 * Math.sin(k / 40) * Math.exp(-k / 400); k ? c.lineTo(40 + k, y) : c.moveTo(40, y); } c.stroke(); c.strokeStyle = '#ffb020'; c.beginPath(); for (let k = 0; k < 560; k++) { const y = 300 - 40 * Math.cos(k / 30); k ? c.lineTo(40 + k, y) : c.moveTo(40, y); } c.stroke(); }
-  const scr = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 3.0), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cvs) })); scr.rotation.x = -Math.PI / 2; scr.position.set(0, -0.06, 1.65); hinge.add(scr); }
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 3.0), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cvs) })); scr.rotation.x = Math.PI / 2; scr.position.set(0, -0.06, 1.65); hinge.add(scr); }
 tag(rig, 'PC (USB)', [-11.2, 0.4, -2.3], '#bfe9ff');
 
 // --- yawG: U-frame per the build plan (1 unit = 50 mm): outer 196, inner 184, strip 30, wall/floor 6, pitch axis 130 above the floor bottom, arms 155 high (lets the pitch swing +-85 deg).
