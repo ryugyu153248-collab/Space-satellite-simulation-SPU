@@ -32,8 +32,8 @@ for a in range(0, 90):
     z = -xs * math.sin(t) + zs * math.cos(t)
     if z <= floor_top:
         lim = a; break
-reach = max(abs(xs) * math.sin(math.radians(85)) + abs(zs) * math.cos(math.radians(85)), 0)
-print(f'2) pitch: back servo block reaches x={xs:.0f}; at +-85 deg its lowest point is {reach:.0f} mm below the axis; floor top is {-floor_top:.0f} mm below -> clearance {-floor_top - reach:.0f} mm' + ('' if lim is None else f' (first touch at {lim} deg)'))
+reach = max(abs(xs) * math.sin(math.radians(90)) + abs(zs) * math.cos(math.radians(90)), 0)
+print(f'2) pitch: back servo block reaches x={xs:.0f}; at +-90 deg its lowest point is {reach:.0f} mm below the axis; floor top is {-floor_top:.0f} mm below -> clearance {-floor_top - reach:.0f} mm' + ('' if lim is None else f' (first touch at {lim} deg)'))
 r_front = math.hypot(back_outer, 45)
 print(f'   front/back wall corners swing radius {r_front:.0f} mm < floor distance {axis_h - floor_t:.0f} mm -> OK')
 

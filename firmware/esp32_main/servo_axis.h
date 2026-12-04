@@ -3,7 +3,7 @@
 //
 //   servo_deg = offset + dir * attitude_deg           (ห้ามสมมติ servo = attitude)
 //   pulse_us  = min_us + servo_deg/180 * (max_us - min_us)
-//   attitude ถูกจำกัดด้วย [lim_min, lim_max] และ servo_deg ถูกจำกัดด้วย [5, 175]
+//   attitude ถูกจำกัดด้วย [lim_min, lim_max] และ servo_deg ถูกจำกัดด้วย [0, 180]
 // ============================================================================
 #pragma once
 #include <Arduino.h>
@@ -50,10 +50,10 @@ public:
     bypassLimits = false;
     target = clampf(att, cfg->limMin, cfg->limMax);
   }
-  // ใช้ตอน Calibrate: สั่งมุม Servo ตรง ๆ (จำกัด 10..170)
+  // ใช้ตอน Calibrate: สั่งมุม Servo ตรง ๆ (จำกัด 0..180)
   void setTargetServoDeg(float sd) {
     bypassLimits = true;
-    sd = clampf(sd, 10.0f, 170.0f);
+    sd = clampf(sd, 0.0f, 180.0f);
     target = (sd - cfg->offset) / cfg->dir;
   }
 

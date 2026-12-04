@@ -32,7 +32,7 @@ class ServoCalibrationDialog(QDialog):
 
         g = QGridLayout()
         g.setHorizontalSpacing(8)
-        heads = ["", "Direction", "Offset (servo°)", "Min pulse µs", "Max pulse µs", "Limit min °", "Limit max °", "Test servo° (10-170)"]
+        heads = ["", "Direction", "Offset (servo°)", "Min pulse µs", "Max pulse µs", "Limit min °", "Limit max °", "Test servo° (0-180)"]
         for c, t in enumerate(heads):
             l = QLabel(t)
             l.setObjectName("dim")
@@ -51,7 +51,7 @@ class ServoCalibrationDialog(QDialog):
             lm = self._spin(-180, 0, a.get("lim_min", -45), 1)
             lx = self._spin(0, 180, a.get("lim_max", 45), 1)
             s = QSlider(Qt.Horizontal)
-            s.setRange(10, 170)
+            s.setRange(0, 180)
             s.setValue(int(a.get("offset", 90)))
             s.setEnabled(False)
             for c, w in enumerate((d, o, mn, mx, lm, lx, s), 1):

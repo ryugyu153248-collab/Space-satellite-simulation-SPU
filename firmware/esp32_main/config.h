@@ -34,14 +34,14 @@
 #define DEF_OFFSET_DEG      90.0f    // มุมของ Servo (0..180) ที่ตรงกับ Attitude = 0
 #define DEF_MIN_US          600.0f   // พัลส์ที่มุม Servo 0 องศา
 #define DEF_MAX_US          2400.0f  // พัลส์ที่มุม Servo 180 องศา
-#define DEF_LIM_MIN         -45.0f   // ขอบเขต Attitude (องศา)
-#define DEF_LIM_MAX         45.0f
+#define DEF_LIM_MIN         -90.0f   // ขอบเขต Attitude (องศา)
+#define DEF_LIM_MAX         90.0f
 #define DEF_MAX_SPEED       40.0f    // deg/s
 #define DEF_MAX_ACCEL       120.0f   // deg/s^2  (ลดการกระชาก)
 #define SERVO_PWM_MIN_US    500      // ขอบเขตสูงสุดของ ESP32Servo
 #define SERVO_PWM_MAX_US    2500
-#define SERVO_DEG_MIN       5.0f     // ไม่ขับ Servo ชนปลายสุดทางกล
-#define SERVO_DEG_MAX       175.0f
+#define SERVO_DEG_MIN       0.0f     // ขับได้ถึงปลายสุดของ servo (±90° จากกลาง) — ต้อง Calibrate pulse ให้ 0°/180° ตรงปลายจริงก่อน
+#define SERVO_DEG_MAX       180.0f
 
 // ---- Sensor fusion ---------------------------------------------------------
 #define AHRS_KP             2.0f     // Mahony proportional gain

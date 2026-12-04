@@ -37,7 +37,7 @@ Roll = servo ติดผนังหลังของตัวพา (กล�
 ```
 carrier inner: 148 wide x 134 long
 1) roll: cube corner radius 70.7 mm vs half inner width 74.0 mm -> clearance 3.3 mm => full roll OK
-2) pitch: back servo block reaches x=-106; with the axis 130 above the floor it clears the floor at +-85 deg (clearance ~17 mm)
+2) pitch: back servo block reaches x=-106; with the axis 130 above the floor it clears the floor at +-90 deg (clearance ~18 mm)
    wall corners swing radius 87 mm < floor distance 94 mm -> OK
 3) yaw: frame sweeps radius ~105 mm (+ servo body outside ~31) ; keep other parts outside ~150 mm
 4) pitch load: moving mass ~515 g, imbalance ~0.55 kg*cm vs MG996R ~11 kg*cm (x20 margin)
@@ -46,7 +46,7 @@ carrier inner: 148 wide x 134 long
 6) yaw +-80° moves the cable hole ~45 mm -> keep >= 50 mm slack
 ```
 
-**ขีดจำกัดหมุนที่ตั้งเป็นค่าเริ่มต้นในโปรแกรม:** ทุกแกน **±85°** (servo 180° ใช้ช่วง 5–175° ในเฟิร์มแวร์) ปรับได้ที่ Servo Calibration
+**ขีดจำกัดหมุนที่ตั้งเป็นค่าเริ่มต้นในโปรแกรม:** ทุกแกน **±90°** (servo 180° ใช้เต็มช่วง 0–180° ในเฟิร์มแวร์ — ต้อง Calibrate pulse ให้ปลายสุดตรงก่อน) ปรับได้ที่ Servo Calibration
 
 ### ข้อจำกัดที่ยังต้องรู้
 - **กล่อง 1U จริงยาว ~113.5 มม.** (แบบนี้คิดจากกล่อง 100 มม.) ถ้าใช้ตัวจริง เพิ่มความยาวภายในตัวพา 13.5 มม. → ปลายผนังหลังไกลขึ้น Pitch ต่ำสุดจะลดลงเล็กน้อย

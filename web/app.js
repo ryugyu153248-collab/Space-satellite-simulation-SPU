@@ -16,7 +16,7 @@ const fmt = (v, d = 1) => (v >= 0 ? '+' : '') + v.toFixed(d);
 const S = {
   mode: 'SIM',
   target: [0, 0, 0], sim: [0, 0, 0], simVel: [0, 0, 0], simVmax: 60, simAmax: 180,
-  limSim: [[-85, 85], [-85, 85], [-85, 85]], limHw: [[-85, 85], [-85, 85], [-85, 85]],
+  limSim: [[-90, 90], [-90, 90], [-90, 90]], limHw: [[-90, 90], [-90, 90], [-90, 90]],
   hw: null, cfg: null, needSync: false, dirty: false, pending: [null, null, null], mission: '',
 };
 const limits = () => (S.mode === 'SIM' ? S.limSim : S.limHw);
@@ -253,7 +253,7 @@ function onLinkState(st, msg) {
   $('btnConnect').textContent = st === 'DISCONNECTED' ? 'Connect · เลือกพอร์ต' : 'Disconnect · ตัดการเชื่อมต่อ';
   $('btnConnect').className = (st === 'DISCONNECTED' ? 'primary' : 'danger') + ' grow';
   if (st === 'CONNECTED') $('devInfo').textContent = `Device: ${link.device.device || 'ESP32'} · fw ${link.device.fw || '?'}`;
-  if (st === 'DISCONNECTED') { $('devInfo').textContent = 'Device: -'; S.hw = null; S.cfg = null; S.limHw = [[-85, 85], [-85, 85], [-85, 85]]; buildAxisRanges(); }
+  if (st === 'DISCONNECTED') { $('devInfo').textContent = 'Device: -'; S.hw = null; S.cfg = null; S.limHw = [[-90, 90], [-90, 90], [-90, 90]]; buildAxisRanges(); }
   if (msg) notice(st === 'DISCONNECTED' && /ไม่|Cannot|error/i.test(msg) ? 'error' : 'info', msg);
   for (const id of ['btnArm', 'btnDisarm', 'btnServoCal', 'calGyro', 'calMag', 'calZero']) $(id).disabled = st !== 'CONNECTED';
 }
@@ -752,7 +752,7 @@ $('devDlg').addEventListener('click', (e) => { if (e.target === $('devDlg')) { $
 function pill(text, kind) { return `<span class="pill ${kind}">${text}</span>`; }
 function servoInfo(i) {
   if (!S.hw || !S.cfg || !S.cfg.axes[i] || !S.hw.cmd_pos) return null;
-  const a = S.cfg.axes[i], sd = clamp(a.offset + a.dir * S.hw.cmd_pos[i], 5, 175), us = a.min_us + (sd / 180) * (a.max_us - a.min_us);
+  const a = S.cfg.axes[i], sd = clamp(a.offset + a.dir * S.hw.cmd_pos[i], 0, 180), us = a.min_us + (sd / 180) * (a.max_us - a.min_us);
   return `${sd.toFixed(1)}° · ${Math.round(us)} µs`;
 }
 function refreshHw() {
@@ -784,11 +784,11 @@ $('optStyle').onchange = (e) => { applyStyle(e.target.value); try { localStorage
 const calRows = [];
 function buildCal() {
   const t = $('calTable');
-  t.innerHTML = '<tr><th></th><th>Direction</th><th>Offset (servo°)</th><th>Min µs</th><th>Max µs</th><th>Limit min °</th><th>Limit max °</th><th>Test servo° (10-170)</th></tr>';
+  t.innerHTML = '<tr><th></th><th>Direction</th><th>Offset (servo°)</th><th>Min µs</th><th>Max µs</th><th>Limit min °</th><th>Limit max °</th><th>Test servo° (0-180)</th></tr>';
   for (let i = 0; i < 3; i++) {
     const r = document.createElement('tr');
     r.innerHTML = `<td>${['Roll (Servo 1)', 'Pitch (Servo 2)', 'Yaw (Servo 3)'][i]}</td><td><select><option>+1</option><option>-1</option></select></td>` +
-      ['90', '600', '2400', '-45', '45'].map((v) => `<td><input class="num" type="number" value="${v}"></td>`).join('') + '<td><input type="range" min="10" max="170" value="90" disabled></td>';
+      ['90', '600', '2400', '-90', '90'].map((v) => `<td><input class="num" type="number" value="${v}"></td>`).join('') + '<td><input type="range" min="0" max="180" value="90" disabled></td>';
     t.appendChild(r);
     const [sel, ...ins] = [r.querySelector('select'), ...r.querySelectorAll('input.num')], rg = r.querySelector('input[type=range]');
     calRows.push({ sel, ins, rg });
