@@ -419,6 +419,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x050a14);
 const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200); camera.up.set(0, 0, 1);
 const controls = new OrbitControls(camera, cv); controls.enableDamping = true;
+const MOUNT = Math.PI / 2;      // the whole gimbal (and its attitude frame, Sun, rings, axes) is mounted turned +90 deg so that at yaw 0 the open front faces the viewer / laptop side
 function resetCamera() { camera.position.set(11.5, -14, 8); controls.target.set(-1.5, 0, -1); controls.update(); }
 resetCamera();
 scene.add(new THREE.AmbientLight(0xffffff, 0.75)); const dl = new THREE.DirectionalLight(0xffffff, 1.1); dl.position.set(6, -8, 10); scene.add(dl);
@@ -566,12 +567,12 @@ function updateCables(dynVisible) {
   const sv = (id) => DEVOBJ[id][0], CONN = (dy) => [-0.62, dy, 0.15], SC = { sv1: 0x40e65a, sv2: 0xffffff, sv3: 0xb066ff };
   let ai = 0;                                                       // running index -> position of the wire inside the bundle at the yaw-axis clip
   const slot = () => { const i = ai++, ax = ((i % 5) - 2) * 0.045, ay = (Math.floor(i / 5) - 1.5) * 0.045; return [ax, ay, i]; };
-  const A = ([ax, ay]) => P(ax, HY + ay, -2.12), F = ([ax, ay]) => LOC(yawG, ax, HY + ay, -2.3);            // clip below the frame / clip on the frame floor (both on the yaw axis)
+  const A = ([ax, ay]) => P(-(HY + ay), ax, -2.12), F = ([ax, ay]) => LOC(yawG, ax, HY + ay, -2.3);            // clip below the frame / clip on the frame floor (both on the yaw axis)
   const S = P;
   // signal wires: ESP32 left pins -> out of the board -> lane at the back -> under the frame -> yaw axis
   // main trunk: every wire from the board/strip runs together inside ONE black sleeve to the yaw axis (neat, and no loose wires to tangle)
   const HY = 0.65;                                                   // cable hole in the U-frame floor, 32 mm beside the yaw axis (the servo sits on the axis itself)
-  const TRUNK = new THREE.CatmullRomCurve3([new THREE.Vector3(-3.0, -0.35, ZB + 0.25), new THREE.Vector3(-1.9, -0.6, ZB + 0.25), new THREE.Vector3(-0.8, -1.0, ZB + 0.25), new THREE.Vector3(0.65, -0.8, -2.95), new THREE.Vector3(0.65, 0.2, -2.6), new THREE.Vector3(0.12, 0.62, -2.35), new THREE.Vector3(0, HY, -2.12)], false, 'centripetal');
+  const TRUNK = new THREE.CatmullRomCurve3([new THREE.Vector3(-3.0, -0.35, ZB + 0.25), new THREE.Vector3(-1.9, -0.6, ZB + 0.25), new THREE.Vector3(-0.8, -1.0, ZB + 0.25), new THREE.Vector3(0.8, 0.65, -2.95), new THREE.Vector3(-0.2, 0.65, -2.6), new THREE.Vector3(-0.62, 0.12, -2.35), new THREE.Vector3(-HY, 0, -2.12)], false, 'centripetal');
   { const m = new THREE.Mesh(new THREE.TubeGeometry(TRUNK, 48, 0.14, 14, false), new THREE.MeshLambertMaterial({ color: 0x16181d })); scene.add(m);
     for (const t of [0, 1]) { const c = TRUNK.getPoint(t), tg = TRUNK.getTangent(t), r = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.03, 8, 20), new THREE.MeshLambertMaterial({ color: 0x9aa4b4 })); r.position.copy(c); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tg); scene.add(r); } }
   const trunkPts = (sl) => [0.05, 0.3, 0.55, 0.8].map((t) => { const p = TRUNK.getPoint(t); return S(p.x, p.y + sl[0] * 0.8, p.z + sl[1] * 0.8); });
@@ -629,7 +630,7 @@ function label(text, color) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.font = 'bold 34px sans-serif'; g.fillStyle = color; g.textAlign = 'center'; g.fillText(text, 128, 44);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); s.scale.set(1.6, 0.4, 1); return s;
 }
-const worldAx = new THREE.Group(); worldAx.position.z = 0.6; scene.add(worldAx);
+const worldAx = new THREE.Group(); worldAx.position.z = 0.6; worldAx.rotation.z = MOUNT; scene.add(worldAx);
 axVec.forEach((v, i) => {
   const p = v.map((x) => x * 3.6);
   rollG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(...p)]), new THREE.LineBasicMaterial({ color: axCol[i] })));
@@ -641,13 +642,13 @@ axVec.forEach((v, i) => {
 // --- gimbal reference rings (yaw fixed, pitch follows yaw, roll follows yaw+pitch)
 const circle = (r, plane) => { const pts = []; for (let k = 0; k <= 96; k++) { const a = (k / 96) * Math.PI * 2, c = r * Math.cos(a), s = r * Math.sin(a); pts.push(plane === 'xy' ? new THREE.Vector3(c, s, 0) : plane === 'xz' ? new THREE.Vector3(c, 0, s) : new THREE.Vector3(0, c, s)); } return pts; };
 const ring = (r, plane, col) => new THREE.Line(new THREE.BufferGeometry().setFromPoints(circle(r, plane)), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.6 }));
-const rings = new THREE.Group(); rings.position.z = 0.6; scene.add(rings);
+const rings = new THREE.Group(); rings.position.z = 0.6; rings.rotation.z = MOUNT; scene.add(rings);
 rings.add(ring(4.2, 'xy', 0x4d8cff));
 const ringsPitch = new THREE.Group(); ringsPitch.add(ring(3.15, 'xz', 0x40e65a)); rings.add(ringsPitch);
 const ringsRoll = new THREE.Group(); ringsRoll.add(ring(2.8, 'yz', 0xff4040)); ringsPitch.add(ringsRoll);
 // --- safe rotation range of each axis (from the axis limits): green arc = allowed travel, red ticks = end stops (wires are slack for this range only)
 const rangeG = { roll: new THREE.Group(), pitch: new THREE.Group(), yaw: new THREE.Group() };
-scene.add(rangeG.yaw); ringsPitch.add(rangeG.pitch); ringsRoll.add(rangeG.roll); let rangeKey = '';
+rangeG.yaw.rotation.z = MOUNT; scene.add(rangeG.yaw); ringsPitch.add(rangeG.pitch); ringsRoll.add(rangeG.roll); let rangeKey = '';
 function buildArc(group, R, lo, hi, pt) {
   while (group.children.length) { const c = group.children.pop(); c.geometry.dispose(); }
   const pts = []; for (let k = 0; k <= 48; k++) pts.push(new THREE.Vector3(...pt(R, (lo + (hi - lo) * k / 48) * D2R)));
@@ -665,7 +666,7 @@ function updateRanges() {
 const ghost = new THREE.Group();
 ghost.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.3, 2.3, 2.3)), new THREE.LineBasicMaterial({ color: 0x19d3ff })));
 ghost.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([[0, 0, 0], [3.4, 0, 0], [0, 0, 0], [0, 3.4, 0], [0, 0, 0], [0, 0, 3.4]].map((p) => new THREE.Vector3(...p))), new THREE.LineBasicMaterial({ color: 0x19d3ff, transparent: true, opacity: 0.5 })));
-ghost.position.z = 0.6; scene.add(ghost);
+const ghostWrap = new THREE.Group(); ghostWrap.position.z = 0.6; ghostWrap.rotation.z = MOUNT; ghostWrap.add(ghost); scene.add(ghostWrap);
 const D2R = Math.PI / 180;
 const R2D = 180 / Math.PI;
 // ---------------------------------------------------------------- simulated Sun + "aim the top face at the Sun" helper
@@ -684,6 +685,7 @@ scene.add(sunRay);
 const sunVec = () => { const e = sun.el * D2R, z = sun.az * D2R; return new THREE.Vector3(Math.cos(e) * Math.cos(z), Math.cos(e) * Math.sin(z), Math.sin(e)); };
 function updateSunScene() {
   const v = sunVec();
+  v.applyAxisAngle(new THREE.Vector3(0, 0, 1), MOUNT);
   sunG.position.copy(v).multiplyScalar(7.6); dl.position.copy(v).multiplyScalar(12);
   sunRay.geometry.setFromPoints([sunG.position.clone(), new THREE.Vector3(0, 0, 0.6)]); sunRay.computeLineDistances();
 }
@@ -724,7 +726,7 @@ function render3d() {
   ghost.visible = opt.ghost;
   hwLabels.forEach((s) => { s.visible = opt.labels; });
   if (a) {
-    yawG.rotation.z = a[2] * D2R; pitchG.rotation.y = a[1] * D2R; rollG.rotation.x = a[0] * D2R;
+    yawG.rotation.z = a[2] * D2R + MOUNT; pitchG.rotation.y = a[1] * D2R; rollG.rotation.x = a[0] * D2R;
     ringsPitch.rotation.z = a[2] * D2R; ringsRoll.rotation.y = a[1] * D2R;
   }
   ghost.rotation.set(S.target[0] * D2R, S.target[1] * D2R, S.target[2] * D2R, 'ZYX');
