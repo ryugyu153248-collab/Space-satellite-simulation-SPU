@@ -572,7 +572,7 @@ function updateCables(dynVisible) {
   // signal wires: ESP32 left pins -> out of the board -> lane at the back -> under the frame -> yaw axis
   // main trunk: every wire from the board/strip runs together inside ONE black sleeve to the yaw axis (neat, and no loose wires to tangle)
   const HY = 0.65;                                                   // cable hole in the U-frame floor, 32 mm beside the yaw axis (the servo sits on the axis itself)
-  const TRUNK = new THREE.CatmullRomCurve3([new THREE.Vector3(-3.0, -0.35, ZB + 0.25), new THREE.Vector3(-1.9, -0.6, ZB + 0.25), new THREE.Vector3(-0.8, -1.0, ZB + 0.25), new THREE.Vector3(0.8, 0.65, -2.95), new THREE.Vector3(-0.2, 0.65, -2.6), new THREE.Vector3(-0.62, 0.12, -2.35), new THREE.Vector3(-HY, 0, -2.12)], false, 'centripetal');
+  const TRUNK = new THREE.CatmullRomCurve3([new THREE.Vector3(-3.0, -0.35, ZB + 0.25), new THREE.Vector3(-2.1, -0.25, ZB + 0.3), new THREE.Vector3(-1.45, -0.08, -2.55), new THREE.Vector3(-1.0, 0, -2.3), new THREE.Vector3(-HY, 0, -2.12)], false, 'centripetal');
   { const m = new THREE.Mesh(new THREE.TubeGeometry(TRUNK, 48, 0.14, 14, false), new THREE.MeshLambertMaterial({ color: 0x16181d })); scene.add(m);
     for (const t of [0, 1]) { const c = TRUNK.getPoint(t), tg = TRUNK.getTangent(t), r = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.03, 8, 20), new THREE.MeshLambertMaterial({ color: 0x9aa4b4 })); r.position.copy(c); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tg); scene.add(r); } }
   const trunkPts = (sl) => [0.05, 0.3, 0.55, 0.8].map((t) => { const p = TRUNK.getPoint(t); return S(p.x, p.y + sl[0] * 0.8, p.z + sl[1] * 0.8); });
