@@ -520,18 +520,18 @@ tag(yawG, 'สลักหมุนเปล่า M5', [0, -2.5, 0.7], '#9fb8d0
 // --- pitchG: carrier (inner 148 wide x 136 long, walls 3) around the cube. Horn of the pitch servo bolts on the +y wall; M5 pivot bolt through the -y wall.
 //     Roll servo: body outside the back wall (ears flat on its inner face), spline + horn into the cube back; passive pin through the front wall. Full roll (corner r = 70.7 < 74).
 const carrierWalls = [
-  bx(pitchG, 2.8, 0.06, 1.8, 0x48507a, [-0.1, 1.51, 0], 0x6a76a8, 0.7),          // side walls 140 x 90
-  bx(pitchG, 2.8, 0.06, 1.8, 0x48507a, [-0.1, -1.51, 0], 0x6a76a8, 0.7),
-  bx(pitchG, 0.06, 3.08, 1.8, 0x48507a, [-1.47, 0, 0], 0x6a76a8, 0.7)];          // back wall 154 x 90 (roll servo). NO front wall: the carrier is an open 3-sided U
+  bx(pitchG, 2.8, 0.06, 1.8, 0x48507a, [0.1, 1.51, 0], 0x6a76a8, 0.7),          // side walls 140 x 90
+  bx(pitchG, 2.8, 0.06, 1.8, 0x48507a, [0.1, -1.51, 0], 0x6a76a8, 0.7),
+  bx(pitchG, 0.06, 3.08, 1.8, 0x48507a, [1.47, 0, 0], 0x6a76a8, 0.7)];          // back wall 154 x 90 (roll servo). NO front wall: the carrier is an open 3-sided U
 
 cy(pitchG, 0.17, 0.04, 0xe6e6ee, [0, 1.47, 0], 'y');                          // pitch horn on the +y wall (screws go through the wall)
 cy(pitchG, 0.055, 0.34, 0xc9ccd4, [0, -1.70, 0], 'y');                        // M5 pivot bolt through the -y arm
-reg('sv1', servo(pitchG, [-1.656, 0, 0.207], [0, Math.PI / 2, 0]));
-tag(pitchG, 'Servo 1 · Roll', [-2.2, 0, 1.55], '#ffb020');
+reg('sv1', servo(pitchG, [1.656, 0, -0.207], [0, -Math.PI / 2, 0]));   // roll servo on the far side (+x), shaft points back into the cube
+tag(pitchG, 'Servo 1 · Roll', [2.2, 0, 1.55], '#ffb020');
 
 // --- rollG: CubeSat 1U, antenna, MPU9250
 cubeMesh = bx(rollG, 2, 2, 2, 0xf2b830, [0, 0, 0]);   // CubeSat 1U shell (see-through so the IMU inside is visible)
-bx(rollG, 0.06, 1.2, 1.2, 0xb8bcc7, [-1.04, 0, 0], 0x6a76a8, 0.6);   // 60 x 60 x 3 mm horn backing plate (cube is held from the back only)
+bx(rollG, 0.06, 1.2, 1.2, 0xb8bcc7, [1.04, 0, 0], 0x6a76a8, 0.6);   // 60 x 60 x 3 mm horn backing plate (cube is held from the back only)
 bx(rollG, 1.9, 1.9, 0.02, 0xffe066, [0, 0, 1.01], 0x000000, 0);          // highlighted TOP face (the face that is aimed at the Sun)
 { const gi = grp(rollG, 'imu'); bx(gi, 0.7, 0.7, 0.08, 0x1a3aa0, [0, 0, 0.55], 0x66ccff, 0.8); bx(gi, 0.22, 0.22, 0.05, 0x111118, [0, 0, 0.61]); }   // MPU9250 mounted INSIDE the cube, flat, just under the TOP face   // MPU9250 breakout
 tag(rollG, 'MPU9250 (อยู่ในกล่อง ใต้หน้า TOP)', [0, 0, 1.7], '#2ee6a0');
@@ -594,7 +594,7 @@ function updateCables(dynVisible) {
     cable([...pwr(TP(k), front[2], sp, true), F(sp), floorClip(0.2), armClip(0.08), cn(0.07)], 0xe02020, { dyn: true, r: 0.065 });
     cable([...pwr(TN(k), front[3], sn, true), F(sn), floorClip(0.25), armClip(0.16), cn(-0.07)], 0x1d1d22, { dyn: true, r: 0.065 }); }
   // ---- Servo 1 (roll, on the carrier's back wall): from the floor clip up the back of the carrier
-  { const g = sv('sv1'), s1 = slot(), s2 = slot(), s3 = slot(), up = (y, z) => [LOC(yawG, -0.0, y, -2.42), LOC(pitchG, -1.58, y, z)];
+  { const g = sv('sv1'), s1 = slot(), s2 = slot(), s3 = slot(), up = (y, z) => [LOC(yawG, -0.0, y, -2.42), LOC(pitchG, 1.58, y, z)];
     cable([...lane('D25', sigLane.D25, s1), F(s1), ...up(0.0, -0.85), LOC(g, -0.62, 0, 0.15)], SC.sv1, { dyn: true });
     cable([...pwr(TP(0), front[0] - 0.35, s2, true), F(s2), ...up(0.1, -0.85), LOC(g, -0.62, 0.07, 0.15)], 0xe02020, { dyn: true, r: 0.065 });
     cable([...pwr(TN(0), front[1] - 0.35, s3, true), F(s3), ...up(-0.1, -0.85), LOC(g, -0.62, -0.07, 0.15)], 0x1d1d22, { dyn: true, r: 0.065 }); }
@@ -602,7 +602,7 @@ function updateCables(dynVisible) {
   { const gi = DEVOBJ.imu[0];
     [['3V3', 0xff9a1f, -0.15, 2.15], ['GNDR', 0x222228, -0.05, 2.3], ['D21', 0x3a7bff, 0.05, 2.45], ['D22', 0xffd24a, 0.15, 2.6]].forEach(([pin, col, dx], j) => {
       const s = slot(), y = (j - 1.5) * 0.12, Pp = ESP_PIN[pin];
-      cable([S(...Pp), S(Pp[0] + 0.15, Pp[1], -2.9), S(Pp[0] + 0.45, Pp[1] - 0.3, ZB + 0.1), S(Pp[0] + 0.5, -0.1, ZB + 0.2), SS(s), ...trunkPts(s), A(s), F(s), LOC(yawG, 0, y, -2.42), LOC(pitchG, -1.58, y, -0.6), LOC(rollG, -1.08, y, -0.55), LOC(rollG, -0.75, y, -0.15), LOC(gi, dx, -0.3, 0.52)], col, { dyn: true });
+      cable([S(...Pp), S(Pp[0] + 0.15, Pp[1], -2.9), S(Pp[0] + 0.45, Pp[1] - 0.3, ZB + 0.1), S(Pp[0] + 0.5, -0.1, ZB + 0.2), SS(s), ...trunkPts(s), A(s), F(s), LOC(yawG, 0, y, -2.42), LOC(pitchG, 1.58, y, -0.6), LOC(rollG, 1.08, y, -0.55), LOC(rollG, 0.75, y, -0.15), LOC(gi, dx, -0.3, 0.52)], col, { dyn: true });
     }); }
   // ---- static wires: PSU -> strip (along the front edge), GND common, capacitor, USB
   cable([P(4.6, -1.95, -2.8), P(4.6, -2.4, ZB), P(4.6, -4.0, ZB), P(-2.62, -4.0, ZB), P(-2.62, -3.9, -2.8), S(...TP(6))], 0xe02020, { r: 0.085 });

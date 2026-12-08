@@ -71,8 +71,8 @@ function G(step) { const g = new THREE.Group(); g.userData.step = step; g.userDa
   label(g, 'กรอบ U 196 มม. + horn Yaw', [0, 0.14, -2.9], '#bfe9ff'); label(g, 'ช่องสายลอด Ø16', [0, 1.4, -2.1], '#ffb27a'); }
 // step 5: carrier (4 walls, inner 148 x 136) — the cube corners (r = 70.7 mm) can sweep when it rolls
 { const g = G(5);
-  bx(g, 2.8, 0.06, 1.8, 0x48507a, [-0.1, 1.51, 0], 0x6a76a8, 0.7); bx(g, 2.8, 0.06, 1.8, 0x48507a, [-0.1, -1.51, 0], 0x6a76a8, 0.7);
-  bx(g, 0.06, 3.08, 1.8, 0x48507a, [-1.47, 0, 0], 0x6a76a8, 0.7);
+  bx(g, 2.8, 0.06, 1.8, 0x48507a, [0.1, 1.51, 0], 0x6a76a8, 0.7); bx(g, 2.8, 0.06, 1.8, 0x48507a, [0.1, -1.51, 0], 0x6a76a8, 0.7);
+  bx(g, 0.06, 3.08, 1.8, 0x48507a, [1.47, 0, 0], 0x6a76a8, 0.7);
   label(g, 'ตัวพา 3 ผนัง ใน 148 มม.', [0, 0, 1.6], '#bfe9ff'); }
 // step 6: the single pitch servo fixed on the +y arm (body outside) + horn onto the carrier wall, M5 pivot bolt on the -y side
 { const g = G(6);
@@ -81,11 +81,11 @@ function G(step) { const g = new THREE.Group(); g.userData.step = step; g.userDa
   label(g, 'Servo 2 · Pitch (ติดที่แขน U)', [0, 2.9, 0.9], '#ffb020'); label(g, 'สลักหมุนเปล่า M5', [0, -2.5, 0.7], '#9fb8d0'); }
 // step 7: roll servo behind the back wall (cube held from the back only)
 { const g = G(7);
-  servo(g, [-1.656, 0, 0.207], [0, Math.PI / 2, 0]); 
-  label(g, 'Servo 1 · Roll', [-2.2, 0, 1.5], '#ffb020'); }
+  servo(g, [1.656, 0, -0.207], [0, -Math.PI / 2, 0]); 
+  label(g, 'Servo 1 · Roll', [2.2, 0, 1.5], '#ffb020'); }
 // step 8: CubeSat 1U with the MPU9250 INSIDE (flat, under the TOP face)
 { const g = G(8);
-  { const c = bx(g, 2, 2, 2, 0xf2b830, [0, 0, 0]); c.material.opacity = 0.55; c.material.depthWrite = false; } bx(g, 0.06, 1.2, 1.2, 0xb8bcc7, [-1.04, 0, 0], 0x6a76a8, 0.6); bx(g, 1.9, 1.9, 0.02, 0xffe066, [0, 0, 1.01], 0x000000, 0); bx(g, 0.7, 0.7, 0.08, 0x1a3aa0, [0, 0, 0.55], 0x66ccff, 0.8);
+  { const c = bx(g, 2, 2, 2, 0xf2b830, [0, 0, 0]); c.material.opacity = 0.55; c.material.depthWrite = false; } bx(g, 0.06, 1.2, 1.2, 0xb8bcc7, [1.04, 0, 0], 0x6a76a8, 0.6); bx(g, 1.9, 1.9, 0.02, 0xffe066, [0, 0, 1.01], 0x000000, 0); bx(g, 0.7, 0.7, 0.08, 0x1a3aa0, [0, 0, 0.55], 0x66ccff, 0.8);
   label(g, 'CubeSat 1U', [0.9, 0, 1.9], '#ffd34d'); label(g, 'MPU9250 (อยู่ในกล่อง)', [0, 1.2, 1.5], '#66ccff'); }
 // step 9: wiring overview (simple coloured bundle hints)
 { const g = G(9);
