@@ -420,7 +420,7 @@ const scene = new THREE.Scene(); scene.background = new THREE.Color(0x050a14);
 const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200); camera.up.set(0, 0, 1);
 const controls = new OrbitControls(camera, cv); controls.enableDamping = true;
 const MOUNT = Math.PI / 2;      // the whole gimbal (and its attitude frame, Sun, rings, axes) is mounted turned +90 deg so that at yaw 0 the open front faces the viewer / laptop side
-function resetCamera() { camera.position.set(11.5, -14, 8); controls.target.set(-1.5, 0, -1); controls.update(); }
+function resetCamera() { camera.position.set(0.5, -26, 8.5); controls.target.set(-1, 0, -1); controls.update(); }
 resetCamera();
 scene.add(new THREE.AmbientLight(0xffffff, 0.75)); const dl = new THREE.DirectionalLight(0xffffff, 1.1); dl.position.set(6, -8, 10); scene.add(dl);
 const grid = new THREE.GridHelper(12, 12, 0x2a5a80, 0x15304a); grid.rotation.x = Math.PI / 2; grid.position.z = -3.45; scene.add(grid);
