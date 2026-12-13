@@ -1,17 +1,11 @@
 // Viewer shared by napa3.html and napa4.html (body data-napa = "3" | "4").
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { buildNapa, makeEnv, makeBackdrop } from './napa_model.js';
+import { buildNapa, makeEnv, makeBackdrop, VARIANTS } from './napa_model.js';
 
 const $ = (id) => document.getElementById(id);
 fetch('version.json', { cache: 'no-store' }).then((r) => r.json()).then((v) => { $('ver').textContent = `v${v.version} · รอบที่ ${v.build} · ${String(v.sha || '').slice(0, 7)}`; }).catch(() => { $('ver').textContent = 'v?'; });
 
-const VARIANTS = {
-  3: { name: 'NAPA-3', ref: 'ภาพที่ 1', H: 4.0, ring: 'spokes', cube: { face: '+z', u: 0.45 }, patches: '+x', ports: { face: '+z', at: [[-0.55, 0.55], [0, 0.55], [0.55, 0.55]] }, panelL: 1.6, panelW: 1.7,
-    notes: ['ตัวถังสูงยาว สัดส่วนกว้าง : ลึก : สูง ≈ 1 : 1 : 2', 'วงแหวนด้านบนมีซี่ 3 ก้าน และดุมกลางสีเงิน', 'กล่องเซนเซอร์เล็กยื่นออกจากผนังใกล้ขอบบน', 'แผงสี่เหลี่ยมสีเทา 4 แผ่นเรียงในแนวนอนที่ช่องล่าง พร้อมแสงฟ้าด้านล่าง', 'ช่องกลม 3 ช่องบนผนังด้านหน้า', 'แผงโซลาร์เซลล์ 2 ข้าง ข้างละ 2 แผ่น'] },
-  4: { name: 'NAPA-4', ref: 'ภาพที่ 2', H: 3.3, ring: 'disc', cube: { face: '+z', u: -0.45 }, patches: '+x', ports: { face: '+x', at: [[0.82, 1.05], [0.82, 1.5], [0.82, 1.95]] }, panelL: 1.5, panelW: 1.7,
-    notes: ['ตัวถังเตี้ยกว่า NAPA-3 สัดส่วนกว้าง : ลึก : สูง ≈ 1 : 1 : 1.65', 'วงแหวนด้านบนเป็นจานเรียบมีร่องวงกลมซ้อน (ไม่มีซี่)', 'กล่องเซนเซอร์เล็กอยู่ฝั่งซ้ายใกล้ขอบบน', 'แผงสี่เหลี่ยมสีเทา 4 แผ่นที่ช่องล่างของผนังขวา', 'ช่องกลมเรียงแนวตั้งที่ขอบผนังขวา', 'แผงโซลาร์เซลล์ 2 ข้าง ข้างละ 2 แผ่น'] },
-};
 const key = document.body.dataset.napa === '4' ? 4 : 3, cfg = VARIANTS[key];
 $('badge').textContent = `${cfg.name} · 3D MODEL`;
 $('notes').innerHTML = cfg.notes.map((t) => `<li>${t}</li>`).join('');

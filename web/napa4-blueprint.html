@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAPA-4 Blueprint</title>
+<meta name="description" content="Blueprint of NAPA-4 with display stand">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a1a33">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="napa.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.js",
+  "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body data-napa="4">
+<header id="topbar">
+  <div class="brand"><b>SAT-ADCS</b><span>Special pages</span></div>
+  <nav class="navtabs"><a href="./">🎛 Ground Rig</a><a href="wiring.html">🔌 Wiring</a><a href="assemble.html">🧰 Assembly</a><a href="orbit.html">🌍 Orbit</a></nav>
+  <nav class="navtabs"><a href="napa3.html">🛰 NAPA-3</a><a href="napa3-blueprint.html">📐 NAPA-3 พิมพ์เขียว</a><a href="napa4.html">🛰 NAPA-4</a><a class="active" href="napa4-blueprint.html">📐 NAPA-4 พิมพ์เขียว</a></nav>
+  <span class="specialpill">หน้าพิเศษ</span>
+  <div class="grow"></div>
+  <span id="ver" class="verpill" title="เวอร์ชัน/จำนวนรอบการพัฒนา"></span>
+</header>
+<main class="napaMain bpMain">
+  <section class="col">
+    <div class="card">
+      <h3>NAPA-4 Blueprint <small>พิมพ์เขียว + ฐานตั้ง</small></h3>
+      <div class="dim">โมเดลวางบนฐานสีดำพร้อมแป้นชื่อและก้านโลหะโค้ง แบบเดียวกับโมเดล NAPA-1 ในภาพ ลากเพื่อหมุนดูได้</div>
+    </div>
+    <div class="card">
+      <h3>View <small>การแสดงผล</small></h3>
+      <label class="chk"><input type="checkbox" id="optSpin"> หมุนฐาน + โมเดลอัตโนมัติ</label>
+      <label class="chk"><input type="checkbox" id="optDeploy"> กางแผงโซลาร์เซลล์</label>
+      <label class="chk"><input type="checkbox" id="optGrid" checked> เส้นกริดพื้น</label>
+      <div class="row gap"><button id="btnReset" class="grow">มุมเริ่มต้น</button><button id="btnPrint" class="grow">พิมพ์แผ่นแบบ</button></div>
+    </div>
+    <div class="card">
+      <h3>Scale <small>ขนาดที่ใช้แสดงบนแบบ</small></h3>
+      <label class="row gap">ความกว้างตัวถัง <input id="optWidth" class="num" type="number" min="10" max="2000" step="5" value="100"> มม.</label>
+      <div class="dim small">ขนาดจริงของดาวเทียมไม่ทราบ จึงสมมติความกว้างตัวถัง แล้วคำนวณขนาดอื่นตามสัดส่วนในภาพ แก้ตัวเลขนี้แล้วตัวเลขบนแบบเปลี่ยนตาม</div>
+    </div>
+  </section>
+  <section class="col">
+    <div id="viewWrap" class="napaView bpView">
+      <canvas id="view3d"></canvas>
+      <div class="badge">NAPA-4 · BLUEPRINT 3D</div>
+      <div class="viewHint">ลาก = หมุนกล้อง · ล้อ = ซูม · คลิกขวาลาก = เลื่อน</div>
+      <button id="btnFs" class="small viewFs">⛶ เต็มจอ</button>
+    </div>
+    <div class="sheet" id="sheet">
+      <div class="sheetHead"><b>NAPA-4 · แผ่นแบบ (DRAWING SHEET)</b><span id="tbScale" class="dim"></span></div>
+      <div class="views"><canvas id="vFront"></canvas><canvas id="vSide"></canvas><canvas id="vTop"></canvas><canvas id="vStand"></canvas></div>
+      <table class="partsTbl"><thead><tr><th>รายการ</th><th>ขนาด (ประมาณ)</th><th>จำนวน</th></tr></thead><tbody id="partsBody"></tbody></table>
+      <div class="dim small">แผ่นแบบเชิงแนวคิดสร้างจากสัดส่วนในภาพที่ให้มา ใช้เพื่อการศึกษาและแสดงผล ไม่ใช่แบบสำหรับผลิต</div>
+    </div>
+  </section>
+</main>
+<script type="module" src="napa_bp.js"></script>
+</body>
+</html>

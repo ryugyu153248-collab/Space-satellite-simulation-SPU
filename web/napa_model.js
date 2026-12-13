@@ -178,3 +178,65 @@ export function buildNapa(cfg) {
 
   return { group: root, setDeploy, glow: root.userData.glow, labels, height: H };
 }
+
+export const VARIANTS = {
+  3: { name: 'NAPA-3', ref: 'ภาพที่ 1', H: 4.0, ring: 'spokes', cube: { face: '+z', u: 0.45 }, patches: '+x', ports: { face: '+z', at: [[-0.55, 0.55], [0, 0.55], [0.55, 0.55]] }, panelL: 1.6, panelW: 1.7,
+    notes: ['ตัวถังสูงยาว สัดส่วนกว้าง : ลึก : สูง ≈ 1 : 1 : 2', 'วงแหวนด้านบนมีซี่ 3 ก้าน และดุมกลางสีเงิน', 'กล่องเซนเซอร์เล็กยื่นออกจากผนังใกล้ขอบบน', 'แผงสี่เหลี่ยมสีเทา 4 แผ่นเรียงในแนวนอนที่ช่องล่าง พร้อมแสงฟ้าด้านล่าง', 'ช่องกลม 3 ช่องบนผนังด้านหน้า', 'แผงโซลาร์เซลล์ 2 ข้าง ข้างละ 2 แผ่น'] },
+  4: { name: 'NAPA-4', ref: 'ภาพที่ 2', H: 3.3, ring: 'disc', cube: { face: '+z', u: -0.45 }, patches: '+x', ports: { face: '+x', at: [[0.82, 1.05], [0.82, 1.5], [0.82, 1.95]] }, panelL: 1.5, panelW: 1.7,
+    notes: ['ตัวถังเตี้ยกว่า NAPA-3 สัดส่วนกว้าง : ลึก : สูง ≈ 1 : 1 : 1.65', 'วงแหวนด้านบนเป็นจานเรียบมีร่องวงกลมซ้อน (ไม่มีซี่)', 'กล่องเซนเซอร์เล็กอยู่ฝั่งซ้ายใกล้ขอบบน', 'แผงสี่เหลี่ยมสีเทา 4 แผ่นที่ช่องล่างของผนังขวา', 'ช่องกลมเรียงแนวตั้งที่ขอบผนังขวา', 'แผงโซลาร์เซลล์ 2 ข้าง ข้างละ 2 แผ่น'] },
+};
+
+// ---------------------------------------------------------------- display stand (like the NAPA-1 model on its black base)
+// Puts sat.group on a black base with a nameplate and a curved metal rod; returns { group, m } (m = key dimensions, model units).
+export function buildStand(sat, name) {
+  const g = new THREE.Group(), bw = 6.4, bd = 3.6, bt = 0.38;
+  const baseM = new THREE.MeshStandardMaterial({ color: 0x07080b, metalness: 0.6, roughness: 0.18 });
+  const base = new THREE.Mesh(new THREE.BoxGeometry(bw, bt, bd), baseM); base.position.y = bt / 2; g.add(base);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(bw - 0.5, 0.05, bd - 0.5), new THREE.MeshStandardMaterial({ color: 0x14161c, metalness: 0.7, roughness: 0.12 })); top.position.y = bt + 0.025; g.add(top);
+  const pl = { w: 2.7, h: 0.3, d: 0.62 };                                       // mirror nameplate in front
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(pl.w, pl.h, pl.d), new THREE.MeshStandardMaterial({ color: 0xe8ebf2, metalness: 1, roughness: 0.08 }));
+  plate.position.set(0.3, bt + 0.05 + pl.h / 2, bd / 2 - 0.55); g.add(plate);
+  { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
+    x.fillStyle = '#d9dde6'; x.fillRect(0, 0, 512, 128); x.strokeStyle = '#2a2d36'; x.lineWidth = 4; x.strokeRect(10, 10, 492, 108);
+    x.fillStyle = '#1a1c22'; x.font = "bold 70px 'Segoe UI',Arial,sans-serif"; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(name, 256, 68);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const lab = new THREE.Mesh(new THREE.PlaneGeometry(pl.w - 0.16, pl.d - 0.12), new THREE.MeshStandardMaterial({ map: t, metalness: 0.6, roughness: 0.2 })); lab.userData.bpText = name; lab.rotation.x = -Math.PI / 2; lab.position.set(0.3, bt + 0.05 + pl.h + 0.002, bd / 2 - 0.55); g.add(lab); }
+  // satellite leaning on the rod
+  const s = sat.group; s.rotation.order = 'YXZ'; s.rotation.set(0, 0.35, -0.2); s.position.set(0.5, 0, -0.35); s.updateMatrixWorld(true);
+  const lo = new THREE.Box3().setFromObject(s.children[0]); s.position.y += (bt + 1.25) - lo.min.y; s.updateMatrixWorld(true);
+  g.add(s);
+  const A = s.localToWorld(new THREE.Vector3(0, -sat.height / 2, 0));
+  const pts = [new THREE.Vector3(A.x - 2.5, bt, A.z - 0.7), new THREE.Vector3(A.x - 2.5, bt + (A.y - bt) * 0.55, A.z - 0.7), new THREE.Vector3(A.x - 2.2, A.y - 0.05, A.z - 0.55), new THREE.Vector3(A.x - 1.3, A.y - 0.38, A.z - 0.3), new THREE.Vector3(A.x - 0.5, A.y - 0.3, A.z - 0.12), new THREE.Vector3(A.x, A.y + 0.05, A.z)];
+  const rod = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.4), 64, 0.085, 8, false), new THREE.MeshStandardMaterial({ color: 0xc9ced8, metalness: 1, roughness: 0.25 })); g.add(rod);
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.06, 24), new THREE.MeshStandardMaterial({ color: 0xc9ced8, metalness: 1, roughness: 0.25 })); foot.position.set(pts[0].x, bt + 0.03, pts[0].z); g.add(foot);
+  return { group: g, m: { bw, bd, bt, plate: pl } };
+}
+
+// ---------------------------------------------------------------- blueprint look (white lines on blue, hidden lines removed)
+export const BP = { bg: 0x0d3c8f, line: 0xdcebff, grid1: 0x2f68c4, grid2: 0x1d52a6 };
+function bpGridTex() {
+  const c = document.createElement('canvas'); c.width = 384; c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#0d3c8f'; g.fillRect(0, 0, 384, 256); g.strokeStyle = '#dcebff'; g.lineWidth = 2; g.strokeRect(5, 5, 374, 246);
+  g.lineWidth = 1; g.strokeStyle = 'rgba(220,235,255,.8)';
+  for (let i = 1; i < 12; i++) { g.beginPath(); g.moveTo(5 + i * 31.2, 5); g.lineTo(5 + i * 31.2, 251); g.stroke(); }
+  for (let j = 1; j < 8; j++) { g.beginPath(); g.moveTo(5, 5 + j * 30.75); g.lineTo(379, 5 + j * 30.75); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+export function toBlueprint(root) {
+  const po = { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };
+  const fill = new THREE.MeshBasicMaterial({ color: BP.bg, ...po }), cellFill = new THREE.MeshBasicMaterial({ map: bpGridTex(), ...po });
+  const lineM = new THREE.LineBasicMaterial({ color: BP.line }), dotM = new THREE.MeshBasicMaterial({ color: BP.line });
+  const meshes = []; root.traverse((o) => { if (o.isSprite) o.visible = false; else if (o.isMesh) meshes.push(o); });
+  for (const m of meshes) {
+    if (m.isInstancedMesh) { m.material = dotM; continue; }
+    if (m.material.alphaMap) { m.visible = false; continue; }           // light plume
+    const g = m.geometry, textured = !!m.material.map;
+    if (m.userData.bpText) { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#0d3c8f'; x.fillRect(0, 0, 512, 128); x.strokeStyle = '#dcebff'; x.lineWidth = 3; x.strokeRect(10, 10, 492, 108); x.fillStyle = '#dcebff'; x.font = "bold 70px 'Segoe UI',Arial,sans-serif"; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(m.userData.bpText, 256, 68); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; m.material = new THREE.MeshBasicMaterial({ map: t, ...po }); continue; }
+    m.material = textured ? cellFill : fill;
+    if (g.type === 'TorusGeometry') {
+      const R = g.parameters.radius, r = g.parameters.tube, mk = (rad, z) => { const p = []; for (let i = 0; i <= 96; i++) { const a = i / 96 * Math.PI * 2; p.push(Math.cos(a) * rad, Math.sin(a) * rad, z); } const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); return new THREE.Line(bg, lineM); };
+      m.add(mk(R + r, 0), mk(R - r, 0), mk(R, r), mk(R, -r));
+    } else m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 20), lineM));
+  }
+  return root;
+}

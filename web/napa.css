@@ -9,3 +9,17 @@
 .chk{display:flex;gap:8px;align-items:center;cursor:pointer}
 .specialpill{font:700 11px 'Segoe UI',sans-serif;color:#ffd27a;border:1px solid #6b4a0b;background:#2a1d05;border-radius:12px;padding:3px 10px;letter-spacing:1px}
 @media(max-width:900px){.napaMain{grid-template-columns:1fr}.napaView{height:70vh;min-height:360px}}
+/* blueprint pages */
+.bpView{height:62vh;min-height:420px;background:#0d3c8f;border-color:#2f68c4}
+.sheet{background:#0d3c8f;border:1px solid #2f68c4;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px;color:#dcebff}
+.sheetHead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px}
+.sheet .dim{color:#a9c3ee}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.views canvas{width:100%;aspect-ratio:560/420;display:block;background:#0d3c8f;border-radius:4px}
+.partsTbl{width:100%;border-collapse:collapse;font-size:12px}
+.partsTbl th,.partsTbl td{border:1px solid #5b86d6;padding:4px 8px;text-align:left}
+.partsTbl th{background:#12479f}.partsTbl td.num{font-family:Consolas,'DejaVu Sans Mono',monospace;white-space:nowrap}
+.bpMain .col{min-width:0}
+@media(max-width:900px){.views{grid-template-columns:1fr}}
+@media print{#topbar,.bpMain>.col:first-child,.bpView,footer{display:none!important}.napaMain{display:block;padding:0}.sheet{border:none}body{background:#0d3c8f}}
+#topbar{flex-wrap:wrap}.brand{white-space:nowrap}.specialpill{white-space:nowrap}
