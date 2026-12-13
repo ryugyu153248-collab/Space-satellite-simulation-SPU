@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAPA-3 Model</title>
+<meta name="description" content="3D model of NAPA-3 built from the reference picture">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a1a33">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="napa.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.js",
+  "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body data-napa="3">
+<header id="topbar">
+  <div class="brand"><b>SAT-ADCS</b><span>Special pages</span></div>
+  <nav class="navtabs"><a href="./">🎛 Ground Rig</a><a href="wiring.html">🔌 Wiring</a><a href="assemble.html">🧰 Assembly</a><a href="orbit.html">🌍 Orbit</a></nav>
+  <nav class="navtabs"><a class="active" href="napa3.html">🛰 NAPA-3</a><a href="napa4.html">🛰 NAPA-4</a></nav>
+  <span class="specialpill">หน้าพิเศษ</span>
+  <div class="grow"></div>
+  <span id="ver" class="verpill" title="เวอร์ชัน/จำนวนรอบการพัฒนา"></span>
+</header>
+<main class="napaMain">
+  <section class="col">
+    <div class="card">
+      <h3>NAPA-3 <small id="ref"></small></h3>
+      <ul id="notes" class="napaNotes"></ul>
+    </div>
+    <div class="card">
+      <h3>View <small>การแสดงผล</small></h3>
+      <label class="chk"><input type="checkbox" id="optSpin" checked> หมุนโมเดลอัตโนมัติ</label>
+      <label class="chk"><input type="checkbox" id="optGlow" checked> แสงฟ้าใต้แผงสี่เหลี่ยม</label>
+      <label class="chk"><input type="checkbox" id="optLabels"> ชื่อส่วนต่าง ๆ</label>
+      <div class="dim small">การกางแผงโซลาร์เซลล์</div>
+      <input type="range" id="optDeploy" min="0" max="1" step="0.01" value="1">
+      <button id="btnFold" class="full">พับแผงโซลาร์</button>
+      <div class="row gap"><button id="btnReset" class="grow">มุมเริ่มต้น</button><button id="btnTop" class="grow">มองจากบน</button><button id="btnSide" class="grow">มองหน้า</button></div>
+    </div>
+  </section>
+  <section class="col">
+    <div id="viewWrap" class="napaView">
+      <canvas id="view3d"></canvas>
+      <div id="badge" class="badge">NAPA-3</div>
+      <div class="viewHint">ลาก = หมุนกล้อง · ล้อ = ซูม · คลิกขวาลาก = เลื่อน</div>
+      <button id="btnFs" class="small viewFs">⛶ เต็มจอ</button>
+    </div>
+  </section>
+</main>
+<footer class="dim small" style="padding:0 14px 10px">โมเดลสร้างจากภาพประกอบที่ให้มา เป็นภาพเชิงแนวคิด สัดส่วนและรายละเอียดประมาณจากภาพ ไม่ใช่ข้อมูลจำเพาะจริงของดาวเทียม</footer>
+<script type="module" src="napa_view.js"></script>
+</body>
+</html>

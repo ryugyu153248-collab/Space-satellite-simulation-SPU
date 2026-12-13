@@ -1,0 +1,11 @@
+.napaMain{display:grid;grid-template-columns:minmax(260px,310px) minmax(0,1fr);gap:10px;padding:10px}
+.napaView{position:relative;height:calc(100vh - 92px);min-height:520px;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:#02040a}
+.napaView:fullscreen{height:100vh}
+.napaView canvas{width:100%;height:100%;display:block;touch-action:none}
+.napaView .badge{position:absolute;left:10px;top:10px}
+.napaView .viewHint{position:absolute;left:10px;bottom:8px}
+.napaView .viewFs{position:absolute;right:10px;top:10px}
+.napaNotes{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.chk{display:flex;gap:8px;align-items:center;cursor:pointer}
+.specialpill{font:700 11px 'Segoe UI',sans-serif;color:#ffd27a;border:1px solid #6b4a0b;background:#2a1d05;border-radius:12px;padding:3px 10px;letter-spacing:1px}
+@media(max-width:900px){.napaMain{grid-template-columns:1fr}.napaView{height:70vh;min-height:360px}}
