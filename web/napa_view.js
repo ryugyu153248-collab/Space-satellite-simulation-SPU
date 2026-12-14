@@ -11,7 +11,7 @@ const key = document.body.dataset.napa === '4' ? 4 : 3;
 const q = new URLSearchParams(location.search), sizeKey = SIZES[q.get('size')] ? q.get('size') : 'A';
 const cfg = sized(VARIANTS[key], sizeKey), cm = cfg.cm, env = cfg.env, f1 = (v) => (Math.round(v * 10) / 10);
 $('badge').textContent = `${cfg.name} · 3D MODEL · รวมฐาน ${env.w}×${env.d}×${env.h} cm`;
-$('notes').innerHTML = [`ขนาดรวมฐาน ${env.w} × ${env.d} × ${env.h} ซม. (กว้าง × ลึก × สูง) ตัวถังประมาณ ${f1(cm.w)} × ${f1(cm.d)} × ${f1(cm.h)} ซม.`, ...cfg.notes.slice(1)].map((t) => `<li>${t}</li>`).join('');
+$('notes').innerHTML = [`ขนาดรวมฐาน ${env.w} × ${env.d} × ${env.h} ซม. (กว้าง × ลึก × สูง) ตัวถัง ${f1(cm.w)} × ${f1(cm.d)} × ${f1(cm.h)} ซม.`, ...cfg.notes.slice(1)].map((t) => `<li>${t}</li>`).join('');
 $('ref').textContent = `สร้างตาม${cfg.ref} (ภาพอ้างอิงที่ให้มา)`;
 $('optSize').value = sizeKey;
 $('optSize').addEventListener('change', (e) => { const u = new URL(location.href); u.searchParams.set('size', e.target.value); location.href = u.toString(); });
@@ -30,8 +30,8 @@ const rim = new THREE.DirectionalLight(0x5f8bff, 1.1); rim.position.set(8, -3, -
 scene.add(new THREE.HemisphereLight(0x8fb4ff, 0x10172b, 0.5));
 
 // the model, optionally standing on its display stand; the whole display group spins
-const sat = buildNapa(cfg), stand = buildStand(sat, cfg.name, cfg.standB), display = stand.group; scene.add(display);
-const refs = buildRefs({ unitCm: cfg.unitCm, mode: 'color', rulerCm: env.h, half: [cfg.standB / 2, cfg.standB / 2] }); scene.add(refs.group);
+const sat = buildNapa(cfg), stand = buildStand(sat, cfg.name, cfg.stand), display = stand.group; scene.add(display);
+const refs = buildRefs({ unitCm: cfg.unitCm, mode: 'color', rulerCm: env.h, half: [cfg.stand.side / 2, cfg.stand.side / 2] }); scene.add(refs.group);
 
 const DIR0 = new THREE.Vector3(0.55, 0.32, 0.78);
 function content() { const b = visibleBox(display); for (const n of ['ruler', 'a4', 'bottle', 'person']) if (refs.items[n].visible) b.union(visibleBox(refs.items[n])); return b; }

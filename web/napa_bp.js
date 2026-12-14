@@ -25,9 +25,9 @@ const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 400);
 const controls = new OrbitControls(camera, cv); controls.enableDamping = true; controls.minDistance = 4; controls.maxDistance = 50;
 const clean = (o) => { o.labels.removeFromParent(); o.glow.removeFromParent(); return o; };   // keep only real geometry for the drawing
 const sat = clean(buildNapa(cfg)); sat.setDeploy(0);
-const stand = buildStand(sat, NAME, cfg.standB); const display = stand.group; scene.add(display);
+const stand = buildStand(sat, NAME, cfg.stand); const display = stand.group; scene.add(display);
 toBlueprint(display);
-const refs = buildRefs({ unitCm: cfg.unitCm, mode: 'bp', rulerCm: ENV.h, floor: false, half: [cfg.standB / 2, cfg.standB / 2] }); scene.add(refs.group);
+const refs = buildRefs({ unitCm: cfg.unitCm, mode: 'bp', rulerCm: ENV.h, floor: false, half: [cfg.stand.side / 2, cfg.stand.side / 2] }); scene.add(refs.group);
 for (const n of ['ruler', 'a4', 'bottle', 'person']) refs.setVisible(n, false);
 const HOME = { pos: new THREE.Vector3(10.5, H * 0.6 + 3.4, 13.5), tgt: new THREE.Vector3(0, H * 0.38, 0) };
 const home = () => { camera.position.copy(HOME.pos); controls.target.copy(HOME.tgt); controls.update(); };
@@ -59,7 +59,7 @@ renderer.setAnimationLoop((t) => {
 const VW = 560, VH = 420, DPR = 2;
 const off = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); off.setPixelRatio(1); off.setSize(VW * DPR, VH * DPR, false);
 const sheetSat = clean(buildNapa(cfg)); sheetSat.setDeploy(1); const satScene = new THREE.Scene(); satScene.background = new THREE.Color(BP.bg); satScene.add(toBlueprint(sheetSat.group));
-const standSat = clean(buildNapa(cfg)); standSat.setDeploy(0); const standObj = buildStand(standSat, NAME, cfg.standB); const standScene = new THREE.Scene(); standScene.background = new THREE.Color(BP.bg); standScene.add(toBlueprint(standObj.group));
+const standSat = clean(buildNapa(cfg)); standSat.setDeploy(0); const standObj = buildStand(standSat, NAME, cfg.stand); const standScene = new THREE.Scene(); standScene.background = new THREE.Color(BP.bg); standScene.add(toBlueprint(standObj.group));
 standScene.updateMatrixWorld(true);
 const standBox = new THREE.Box3().setFromObject(standObj.group);
 
@@ -96,7 +96,7 @@ function label(g, txt, x, y, rot) {
   g.fillStyle = '#0d3c8f'; g.fillRect(-w / 2, -12, w, 24); g.fillStyle = '#ffd27a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 1); g.restore();
 }
 function paint() {
-  const wmm = CM.w * 10, u2mm = wmm / W, n = (u) => Math.round(u * u2mm * 10) / 10, mm = (u) => `${n(u)} mm`;
+  const wmm = CM.w * 10, u2mm = wmm / W, n = (u) => { const v = u * u2mm; return v >= 20 ? Math.round(v / 5) * 5 : Math.round(v); }, mm = (u) => `${n(u)} mm`;   // round numbers: nearest 5 mm (nearest 1 mm below 20 mm)
   for (const v of views) {
     const cvs = $(v.id); cvs.width = VW * DPR; cvs.height = VH * DPR; const g = cvs.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(cache[v.id], 0, 0); g.scale(DPR, DPR);
     g.strokeStyle = 'rgba(220,235,255,.9)'; g.lineWidth = 1.5; g.strokeRect(6, 6, VW - 12, VH - 12);
@@ -158,7 +158,7 @@ function sheetCanvas() {
     y += RH;
   }
   g.fillStyle = '#ffd27a'; fitText(g, `ขนาดรวมฐาน ${ENV.w} × ${ENV.d} × ${ENV.h} ซม. (ตามที่กำหนด)`, X, y + 80, Wt, 40);
-  g.fillStyle = '#a9c3ee'; fitText(g, 'ขนาดชิ้นส่วนอื่นเป็นค่าประมาณจากสัดส่วนในภาพ', X, y + 136, Wt, 38);
+  g.fillStyle = '#a9c3ee'; fitText(g, 'ตัวเลขปัดเป็นเลขกลม (ทุก 5 มม.)', X, y + 136, Wt, 38);
   fitText(g, 'ก = กว้าง · ล = ลึก · ส = สูง · ห = หนา · ย = ยาว · Ø = เส้นผ่านศูนย์กลาง', X, y + 192, Wt, 36);
   // title block
   const ty = 2090, th = 300; g.strokeStyle = '#dcebff'; g.lineWidth = 4; g.strokeRect(90, ty, Wt + 2560 - 90, th);
