@@ -3,12 +3,15 @@
 // All sizes are model units scaled by an ASSUMED body width (default 100 mm) — concept drawing, not a manufacturing drawing.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { buildNapa, buildStand, toBlueprint, BP, VARIANTS } from './napa_model.js';
+import { buildNapa, buildStand, toBlueprint, BP, VARIANTS, SIZES, sized } from './napa_model.js';
+import { buildRefs, visibleBox, frameBox } from './napa_scale.js';
 
 const $ = (id) => document.getElementById(id);
 fetch('version.json', { cache: 'no-store' }).then((r) => r.json()).then((v) => { $('ver').textContent = `v${v.version} · รอบที่ ${v.build} · ${String(v.sha || '').slice(0, 7)}`; }).catch(() => { $('ver').textContent = 'v?'; });
 
-const key = document.body.dataset.napa === '4' ? 4 : 3, cfg = VARIANTS[key], NAME = cfg.name;
+const key = document.body.dataset.napa === '4' ? 4 : 3, sizeKey = SIZES[new URLSearchParams(location.search).get('size')] ? new URLSearchParams(location.search).get('size') : 'A', cfg = sized(VARIANTS[key], sizeKey), NAME = cfg.name, CM = cfg.cm;
+$('optSize').value = sizeKey;
+$('optSize').addEventListener('change', (e) => { const u = new URL(location.href); u.searchParams.set('size', e.target.value); location.href = u.toString(); });
 const W = 2, D = 2, H = cfg.H, L = cfg.panelL, PW = cfg.panelW;
 const SPAN = W + 2 * (0.24 + L + 0.07 + L), TOP = H + 0.23, RING = 2 * (0.72 + 0.075);
 
@@ -24,9 +27,18 @@ const clean = (o) => { o.labels.removeFromParent(); o.glow.removeFromParent(); r
 const sat = clean(buildNapa(cfg)); sat.setDeploy(0);
 const stand = buildStand(sat, NAME); const display = stand.group; scene.add(display);
 toBlueprint(display);
+const refs = buildRefs({ unitCm: cfg.unitCm, mode: 'bp', rulerCm: CM.h, floor: false }); scene.add(refs.group);
+for (const n of ['ruler', 'a4', 'bottle', 'person']) refs.setVisible(n, false);
 const HOME = { pos: new THREE.Vector3(10.5, H * 0.6 + 3.4, 13.5), tgt: new THREE.Vector3(0, H * 0.38, 0) };
 const home = () => { camera.position.copy(HOME.pos); controls.target.copy(HOME.tgt); controls.update(); };
 home();
+function refit() {                                          // zoom out to include the comparison objects that are switched on
+  const names = ['ruler', 'a4', 'bottle', 'person'].filter((n) => refs.items[n].visible);
+  if (!names.length) { home(); return; }
+  const b = visibleBox(display); for (const n of names) b.union(visibleBox(refs.items[n]));
+  frameBox(camera, controls, b, camera.position.clone().sub(controls.target));
+}
+for (const [id, n] of [['optRuler', 'ruler'], ['optA4', 'a4'], ['optBottle', 'bottle'], ['optPerson', 'person']]) $(id).addEventListener('change', (e) => { refs.setVisible(n, e.target.checked); refit(); });
 const st = { spin: false, goal: 0, dep: 0 };
 $('optSpin').addEventListener('change', (e) => { st.spin = e.target.checked; });
 $('optDeploy').addEventListener('change', (e) => { st.goal = e.target.checked ? 1 : 0; });
@@ -84,7 +96,7 @@ function label(g, txt, x, y, rot) {
   g.fillStyle = '#0d3c8f'; g.fillRect(-w / 2, -12, w, 24); g.fillStyle = '#ffd27a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 1); g.restore();
 }
 function paint() {
-  const wmm = Math.max(10, +$('optWidth').value || 100), u2mm = wmm / W, n = (u) => Math.round(u * u2mm * 10) / 10, mm = (u) => `${n(u)} mm`;
+  const wmm = CM.w * 10, u2mm = wmm / W, n = (u) => Math.round(u * u2mm * 10) / 10, mm = (u) => `${n(u)} mm`;
   for (const v of views) {
     const cvs = $(v.id); cvs.width = VW * DPR; cvs.height = VH * DPR; const g = cvs.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(cache[v.id], 0, 0); g.scale(DPR, DPR);
     g.strokeStyle = 'rgba(220,235,255,.9)'; g.lineWidth = 1.5; g.strokeRect(6, 6, VW - 12, VH - 12);
@@ -114,12 +126,13 @@ function paint() {
     ['ฐานตั้ง (ก × ล × ห)', `${n(stand.m.bw)} × ${n(stand.m.bd)} × ${n(stand.m.bt)} mm`, '1'],
     ['แป้นชื่อ (ก × ล × ห)', `${n(stand.m.plate.w)} × ${n(stand.m.plate.d)} × ${n(stand.m.plate.h)} mm`, '1'],
     ['สูงรวมบนฐาน', mm(standBox.max.y), '—'],
+    ['ขนาดรวมฐาน (ก × ล × ส)', `${n(standBox.max.x - standBox.min.x)} × ${n(standBox.max.z - standBox.min.z)} × ${n(standBox.max.y - standBox.min.y)} mm`, '—'],
   ];
   sheetState.rows = rows; sheetState.wmm = wmm;
   $('partsBody').innerHTML = rows.map((r) => `<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td></tr>`).join('');
-  $('tbScale').textContent = `ความกว้างตัวถัง = ${wmm} มม. (ค่าสมมติ)`;
+  $('tbScale').textContent = `ตัวถัง ${CM.w} × ${CM.d} × ${CM.h} ซม. (กว้าง × ลึก × สูง)`;
 }
-$('optWidth').addEventListener('input', paint); paint();
+paint();
 
 // ---------------------------------------------------------------- save the drawing sheet (blueprint only, no 3D view) as an A4-landscape PDF
 function fitText(g, txt, x, y, maxW, px, weight = '') {
@@ -144,12 +157,12 @@ function sheetCanvas() {
     g.fillStyle = '#dcebff'; fitText(g, r[0], X + 12, y + 59, cw[0] - 22, 38); fitText(g, r[1], X + cw[0] + 14, y + 59, cw[1] - 24, 40); fitText(g, r[2], X + cw[0] + cw[1] + 16, y + 59, cw[2] - 20, 40);
     y += RH;
   }
-  g.fillStyle = '#ffd27a'; fitText(g, `ขนาดคำนวณโดยสมมติความกว้างตัวถัง = ${sheetState.wmm} มม.`, X, y + 80, Wt, 40);
-  g.fillStyle = '#a9c3ee'; fitText(g, 'ตัวเลขทั้งหมดเป็นค่าประมาณจากสัดส่วนในภาพ ไม่ใช่ขนาดจริง', X, y + 136, Wt, 38);
+  g.fillStyle = '#ffd27a'; fitText(g, `ขนาดตัวถัง ${CM.w} × ${CM.d} × ${CM.h} ซม. (ตามที่กำหนด)`, X, y + 80, Wt, 40);
+  g.fillStyle = '#a9c3ee'; fitText(g, 'ขนาดชิ้นส่วนอื่นเป็นค่าประมาณจากสัดส่วนในภาพ', X, y + 136, Wt, 38);
   fitText(g, 'ก = กว้าง · ล = ลึก · ส = สูง · ห = หนา · ย = ยาว · Ø = เส้นผ่านศูนย์กลาง', X, y + 192, Wt, 36);
   // title block
   const ty = 2090, th = 300; g.strokeStyle = '#dcebff'; g.lineWidth = 4; g.strokeRect(90, ty, Wt + 2560 - 90, th);
-  const cells = [['ชื่อแบบ', `${NAME} Blueprint`, 90, 1000], ['โครงการ', 'SAT-ADCS · 3-Axis Satellite Attitude Simulator', 1090, 1200], ['มาตราส่วน', `ความกว้างตัวถัง ${sheetState.wmm} มม. (สมมติ)`, 2290, 760], ['วันที่', new Date().toISOString().slice(0, 10), 3050, 368]];
+  const cells = [['ชื่อแบบ', `${NAME} Blueprint`, 90, 1000], ['โครงการ', 'SAT-ADCS · 3-Axis Satellite Attitude Simulator', 1090, 1200], ['ขนาดตัวถัง', `${CM.w} × ${CM.d} × ${CM.h} ซม.`, 2290, 760], ['วันที่', new Date().toISOString().slice(0, 10), 3050, 368]];
   for (const [k, v, x, w] of cells) {
     g.strokeStyle = '#dcebff'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, ty); g.lineTo(x, ty + th); g.stroke();
     g.fillStyle = '#a9c3ee'; fitText(g, k, x + 20, ty + 76, w - 40, 44); g.fillStyle = '#dcebff'; fitText(g, v, x + 20, ty + 200, w - 40, 70, 'bold');
@@ -178,7 +191,7 @@ async function savePdf(btn) {
     paint(); const c = sheetCanvas();
     const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.93)); const bytes = new Uint8Array(await blob.arrayBuffer());
     const pdf = new Blob([makePdf(bytes, c.width, c.height)], { type: 'application/pdf' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(pdf); a.download = `${NAME}-blueprint.pdf`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(pdf); a.download = `${NAME}-blueprint-${CM.w}x${CM.d}x${CM.h}cm.pdf`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   } finally { btn.disabled = false; btn.textContent = old; }
 }
 for (const id of ['btnPdf', 'btnPdf2']) $(id).addEventListener('click', (e) => savePdf(e.currentTarget));

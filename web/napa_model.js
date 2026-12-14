@@ -64,7 +64,7 @@ export function makeBackdrop() {                           // stars + a large Ea
   return g;
 }
 
-function label(text, color = '#9fd8ff') {
+export function label(text, color = '#9fd8ff') {
   const c = document.createElement('canvas'); c.width = 640; c.height = 72; const g = c.getContext('2d');
   g.fillStyle = 'rgba(5,12,24,.85)'; g.fillRect(0, 8, 640, 56); g.strokeStyle = color; g.lineWidth = 2; g.strokeRect(1, 9, 638, 54);
   g.font = "bold 30px 'Segoe UI','Noto Sans Thai',sans-serif"; g.fillStyle = color; g.textAlign = 'center'; g.fillText(text, 320, 46);
@@ -186,30 +186,41 @@ export const VARIANTS = {
     notes: ['ตัวถังเตี้ยกว่า NAPA-3 สัดส่วนกว้าง : ลึก : สูง ≈ 1 : 1 : 1.65', 'วงแหวนด้านบนเป็นจานเรียบมีร่องวงกลมซ้อน (ไม่มีซี่)', 'กล่องเซนเซอร์เล็กอยู่ฝั่งซ้ายใกล้ขอบบน', 'แผงสี่เหลี่ยมสีเทา 4 แผ่นที่ช่องล่างของผนังขวา', 'ช่องกลมเรียงแนวตั้งที่ขอบผนังขวา', 'แผงโซลาร์เซลล์ 2 ข้าง ข้างละ 2 แผ่น'] },
 };
 
+// ---------------------------------------------------------------- model sizes (body width x depth x height, cm) chosen by the user
+export const SIZES = { A: { w: 30, d: 30, h: 60 }, B: { w: 20, d: 20, h: 30 } };
+export function sized(cfg, key) {                          // body width = 2 model units, so unitCm = w / 2 and H = 2 * h / w
+  const s = SIZES[key] || SIZES.A, H = 2 * s.h / s.w;
+  return { ...cfg, H, panelL: Math.min(cfg.panelL, H / 2 - 0.1), size: SIZES[key] ? key : 'A', cm: s, unitCm: s.w / 2 };
+}
+
 // ---------------------------------------------------------------- display stand (like the NAPA-1 model on its black base)
-// Puts sat.group on a black base with a nameplate and a curved metal rod; returns { group, m } (m = key dimensions, model units).
+// Puts sat.group on a black base with a nameplate and a curved metal rod. Returns { group, parts, pose, m } (m = key dimensions, model units).
 export function buildStand(sat, name) {
-  const g = new THREE.Group(), bw = 6.4, bd = 3.6, bt = 0.38;
+  const g = new THREE.Group(), bw = 3.4, bd = 2.5, bt = 0.2, parts = [], add = (o) => { g.add(o); parts.push(o); return o; };
   const baseM = new THREE.MeshStandardMaterial({ color: 0x07080b, metalness: 0.6, roughness: 0.18 });
-  const base = new THREE.Mesh(new THREE.BoxGeometry(bw, bt, bd), baseM); base.position.y = bt / 2; g.add(base);
-  const top = new THREE.Mesh(new THREE.BoxGeometry(bw - 0.5, 0.05, bd - 0.5), new THREE.MeshStandardMaterial({ color: 0x14161c, metalness: 0.7, roughness: 0.12 })); top.position.y = bt + 0.025; g.add(top);
-  const pl = { w: 2.7, h: 0.3, d: 0.62 };                                       // mirror nameplate in front
-  const plate = new THREE.Mesh(new THREE.BoxGeometry(pl.w, pl.h, pl.d), new THREE.MeshStandardMaterial({ color: 0xe8ebf2, metalness: 1, roughness: 0.08 }));
-  plate.position.set(0.3, bt + 0.05 + pl.h / 2, bd / 2 - 0.55); g.add(plate);
+  const base = add(new THREE.Mesh(new THREE.BoxGeometry(bw, bt, bd), baseM)); base.position.y = bt / 2;
+  const top = add(new THREE.Mesh(new THREE.BoxGeometry(bw - 0.3, 0.03, bd - 0.3), new THREE.MeshStandardMaterial({ color: 0x14161c, metalness: 0.7, roughness: 0.12 }))); top.position.y = bt + 0.015;
+  const pl = { w: 1.6, h: 0.16, d: 0.44 };                                       // mirror nameplate in front
+  const plate = add(new THREE.Mesh(new THREE.BoxGeometry(pl.w, pl.h, pl.d), new THREE.MeshStandardMaterial({ color: 0xe8ebf2, metalness: 1, roughness: 0.08 })));
+  plate.position.set(0.1, bt + 0.03 + pl.h / 2, bd / 2 - 0.42);
   { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
     x.fillStyle = '#d9dde6'; x.fillRect(0, 0, 512, 128); x.strokeStyle = '#2a2d36'; x.lineWidth = 4; x.strokeRect(10, 10, 492, 108);
     x.fillStyle = '#1a1c22'; x.font = "bold 70px 'Segoe UI',Arial,sans-serif"; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(name, 256, 68);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-    const lab = new THREE.Mesh(new THREE.PlaneGeometry(pl.w - 0.16, pl.d - 0.12), new THREE.MeshStandardMaterial({ map: t, metalness: 0.6, roughness: 0.2 })); lab.userData.bpText = name; lab.rotation.x = -Math.PI / 2; lab.position.set(0.3, bt + 0.05 + pl.h + 0.002, bd / 2 - 0.55); g.add(lab); }
-  // satellite leaning on the rod
-  const s = sat.group; s.rotation.order = 'YXZ'; s.rotation.set(0, 0.35, -0.2); s.position.set(0.5, 0, -0.35); s.updateMatrixWorld(true);
-  const lo = new THREE.Box3().setFromObject(s.children[0]); s.position.y += (bt + 1.25) - lo.min.y; s.updateMatrixWorld(true);
+    const lab = add(new THREE.Mesh(new THREE.PlaneGeometry(pl.w - 0.1, pl.d - 0.08), new THREE.MeshStandardMaterial({ map: t, metalness: 0.6, roughness: 0.2 }))); lab.userData.bpText = name; lab.rotation.x = -Math.PI / 2; lab.position.set(0.1, bt + 0.03 + pl.h + 0.002, bd / 2 - 0.42); }
+  // satellite leaning on the rod (the light plume is left out of the height measurement)
+  const s = sat.group; s.rotation.order = 'YXZ'; s.rotation.set(0, 0.35, -0.2); s.position.set(0.25, 0, -0.2); s.updateMatrixWorld(true);
+  const gp = sat.glow && sat.glow.parent; if (gp) gp.remove(sat.glow);
+  const lo = new THREE.Box3().setFromObject(s.children[0]); if (gp) gp.add(sat.glow);
+  s.position.y += (bt + 0.9) - lo.min.y; s.updateMatrixWorld(true);
   g.add(s);
+  const pose = { pos: s.position.clone(), rot: s.rotation.clone() };
   const A = s.localToWorld(new THREE.Vector3(0, -sat.height / 2, 0));
-  const pts = [new THREE.Vector3(A.x - 2.5, bt, A.z - 0.7), new THREE.Vector3(A.x - 2.5, bt + (A.y - bt) * 0.55, A.z - 0.7), new THREE.Vector3(A.x - 2.2, A.y - 0.05, A.z - 0.55), new THREE.Vector3(A.x - 1.3, A.y - 0.38, A.z - 0.3), new THREE.Vector3(A.x - 0.5, A.y - 0.3, A.z - 0.12), new THREE.Vector3(A.x, A.y + 0.05, A.z)];
-  const rod = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.4), 64, 0.085, 8, false), new THREE.MeshStandardMaterial({ color: 0xc9ced8, metalness: 1, roughness: 0.25 })); g.add(rod);
-  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.06, 24), new THREE.MeshStandardMaterial({ color: 0xc9ced8, metalness: 1, roughness: 0.25 })); foot.position.set(pts[0].x, bt + 0.03, pts[0].z); g.add(foot);
-  return { group: g, m: { bw, bd, bt, plate: pl } };
+  const pts = [new THREE.Vector3(A.x - 1.35, bt, A.z - 0.45), new THREE.Vector3(A.x - 1.35, bt + (A.y - bt) * 0.55, A.z - 0.45), new THREE.Vector3(A.x - 1.2, A.y - 0.05, A.z - 0.35), new THREE.Vector3(A.x - 0.75, A.y - 0.3, A.z - 0.2), new THREE.Vector3(A.x - 0.3, A.y - 0.25, A.z - 0.08), new THREE.Vector3(A.x, A.y + 0.05, A.z)];
+  const rodM = new THREE.MeshStandardMaterial({ color: 0xc9ced8, metalness: 1, roughness: 0.25 });
+  add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.4), 64, 0.07, 8, false), rodM));
+  const foot = add(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.05, 24), rodM)); foot.position.set(pts[0].x, bt + 0.025, pts[0].z);
+  return { group: g, parts, pose, m: { bw, bd, bt, plate: pl } };
 }
 
 // ---------------------------------------------------------------- blueprint look (white lines on blue, hidden lines removed)
