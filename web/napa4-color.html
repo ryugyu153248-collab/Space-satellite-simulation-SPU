@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAPA-4 Color Blueprint</title>
+<meta name="description" content="Colour blueprint of NAPA-4 with display stand">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a1a33">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="napa.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.js",
+  "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body data-napa="4" data-style="color">
+<header id="topbar">
+  <div class="brand"><b>SAT-ADCS</b><span>Special pages</span></div>
+  <nav class="navtabs"><a href="./">🎛 Ground Rig</a><a href="wiring.html">🔌 Wiring</a><a href="assemble.html">🧰 Assembly</a><a href="orbit.html">🌍 Orbit</a></nav>
+  <nav class="navtabs"><span class="navlbl">NAPA-3</span><a href="napa3.html">🛰 โมเดล</a><a href="napa3-blueprint.html">📐 พิมพ์เขียว</a><a href="napa3-color.html">🎨 แบบสี</a></nav><nav class="navtabs"><span class="navlbl">NAPA-4</span><a href="napa4.html">🛰 โมเดล</a><a href="napa4-blueprint.html">📐 พิมพ์เขียว</a><a class="active" href="napa4-color.html">🎨 แบบสี</a></nav>
+  <span class="specialpill">หน้าพิเศษ</span>
+  <div class="grow"></div>
+  <span id="ver" class="verpill" title="เวอร์ชัน/จำนวนรอบการพัฒนา"></span>
+</header>
+<main class="napaMain bpMain">
+  <section class="col">
+    <div class="card">
+      <h3>NAPA-4 Color Blueprint <small>พิมพ์เขียวแบบใส่สี + ฐานตั้ง</small></h3>
+      <div class="dim">โมเดลวางบนฐานสีดำพร้อมแป้นชื่อและก้านโลหะโค้ง แบบเดียวกับโมเดล NAPA-1 ในภาพ ลากเพื่อหมุนดูได้</div>
+    </div>
+    <div class="card">
+      <h3>View <small>การแสดงผล</small></h3>
+      <label class="chk"><input type="checkbox" id="optSpin"> หมุนฐาน + โมเดลอัตโนมัติ</label>
+      <label class="chk"><input type="checkbox" id="optDeploy"> กางแผงโซลาร์เซลล์</label>
+      <label class="chk"><input type="checkbox" id="optGrid" checked> เส้นกริดพื้น</label>
+      <div class="row gap"><button id="btnReset" class="grow">มุมเริ่มต้น</button><button id="btnPdf" class="grow primary">⬇ บันทึก PDF</button></div>
+    </div>
+    <div class="card">
+      <h3>Size <small>ขนาดโมเดล (รวมฐานตั้ง)</small></h3>
+      <select id="optSize" class="full"><option value="A">แบบ A · รวมฐาน 30 × 30 × 60 ซม.</option><option value="B">แบบ B · รวมฐาน 20 × 20 × 30 ซม.</option></select>
+      <div class="dim small">ขนาดที่เลือกคือขนาดรวมทั้งชุด (โมเดลบนฐานตั้ง) ส่วนขนาดตัวถังและชิ้นส่วนอื่นคำนวณตามสัดส่วนในภาพ ดูได้ในตารางด้านล่าง</div>
+    </div>
+    <div class="card">
+      <h3>Compare <small>เทียบกับขนาดจริง</small></h3>
+      <label class="chk"><input type="checkbox" id="optRuler"> ไม้บรรทัด (ยาวเท่าความสูงโมเดล)</label>
+      <label class="chk"><input type="checkbox" id="optA4"> กระดาษ A4 (21 × 29.7 ซม.)</label>
+      <label class="chk"><input type="checkbox" id="optBottle"> ขวดน้ำ 600 มล. (สูง 20 ซม.)</label>
+      <label class="chk"><input type="checkbox" id="optPerson"> คนสูง 170 ซม.</label>
+      <div class="dim small">แสดงในโมเดล 3D ด้านขวา (ไม่อยู่ใน PDF)</div>
+    </div>
+  </section>
+  <section class="col">
+    <div id="viewWrap" class="napaView bpView">
+      <canvas id="view3d"></canvas>
+      <div class="badge">NAPA-4 · COLOR BLUEPRINT 3D</div>
+      <div class="viewHint">ลาก = หมุนกล้อง · ล้อ = ซูม · คลิกขวาลาก = เลื่อน</div>
+      <button id="btnFs" class="small viewFs">⛶ เต็มจอ</button>
+    </div>
+    <div class="sheet" id="sheet">
+      <div class="sheetHead"><b>NAPA-4 · แผ่นแบบสี (COLOR DRAWING SHEET)</b><span id="tbScale" class="dim"></span><button id="btnPdf2" class="primary small">⬇ บันทึกแผ่นแบบเป็น PDF</button></div>
+      <div class="views"><canvas id="vFront"></canvas><canvas id="vSide"></canvas><canvas id="vTop"></canvas><canvas id="vStand"></canvas></div>
+      <table class="partsTbl"><thead><tr><th>รายการ</th><th>ขนาด (ประมาณ)</th><th>จำนวน</th></tr></thead><tbody id="partsBody"></tbody></table>
+      <div class="dim">ก = กว้าง · ล = ลึก · ส = สูง · ห = หนา · ย = ยาว · Ø = เส้นผ่านศูนย์กลาง</div>
+      <div class="dim small">แผ่นแบบเชิงแนวคิดสร้างจากสัดส่วนในภาพที่ให้มา ใช้เพื่อการศึกษาและแสดงผล ไม่ใช่แบบสำหรับผลิต</div>
+    </div>
+  </section>
+</main>
+<script type="module" src="napa_bp.js"></script>
+</body>
+</html>

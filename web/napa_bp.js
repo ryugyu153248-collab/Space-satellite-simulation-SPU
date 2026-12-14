@@ -3,10 +3,16 @@
 // All sizes are model units scaled by an ASSUMED body width (default 100 mm) — concept drawing, not a manufacturing drawing.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { buildNapa, buildStand, toBlueprint, BP, VARIANTS, SIZES, sized } from './napa_model.js';
+import { buildNapa, buildStand, toBlueprint, BP, VARIANTS, SIZES, sized, makeEnv } from './napa_model.js';
 import { buildRefs, visibleBox, frameBox } from './napa_scale.js';
 
 const $ = (id) => document.getElementById(id);
+// data-style="color": same drawing sheet, but the model keeps its real colours on a paper-coloured sheet (white-ish, prints with little ink)
+const COLOR = document.body.dataset.style === 'color'; document.body.classList.toggle('colorbp', COLOR);
+const PAL = COLOR
+  ? { bg: '#f3efe4', view3d: 0xe6ebf2, grid1: 0x9aa6b8, grid2: 0xc3ccd9, frame: '#1d2a44', title: '#1d2a44', text: '#1d2a44', sub: '#5b6577', dim: '#c0392b', head: '#dcd5c2', line: '#8a8577' }
+  : { bg: '#0d3c8f', view3d: BP.bg, grid1: BP.grid1, grid2: BP.grid2, frame: '#dcebff', title: '#dcebff', text: '#dcebff', sub: '#a9c3ee', dim: '#ffd27a', head: '#12479f', line: '#5b86d6' };
+const lights = (sc) => { const k = new THREE.DirectionalLight(0xfff4e6, 2.4); k.position.set(-8, 12, 9); const f = new THREE.DirectionalLight(0xbcd0ff, 0.9); f.position.set(9, 3, 7); const b = new THREE.DirectionalLight(0xffffff, 0.8); b.position.set(2, 6, -9); sc.add(k, f, b, new THREE.HemisphereLight(0xdfe8ff, 0x8a8f9c, 0.7)); };
 fetch('version.json', { cache: 'no-store' }).then((r) => r.json()).then((v) => { $('ver').textContent = `v${v.version} · รอบที่ ${v.build} · ${String(v.sha || '').slice(0, 7)}`; }).catch(() => { $('ver').textContent = 'v?'; });
 
 const key = document.body.dataset.napa === '4' ? 4 : 3, sizeKey = SIZES[new URLSearchParams(location.search).get('size')] ? new URLSearchParams(location.search).get('size') : 'A', cfg = sized(VARIANTS[key], sizeKey), NAME = cfg.name, CM = cfg.cm, ENV = cfg.env;
@@ -19,15 +25,16 @@ const SPAN = W + 2 * (0.24 + L + 0.07 + L), TOP = H + 0.23, RING = 2 * (0.72 + 0
 const wrap = $('viewWrap'), cv = $('view3d');
 const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-const scene = new THREE.Scene(); scene.background = new THREE.Color(BP.bg);
-const grid = new THREE.GridHelper(24, 48, BP.grid1, BP.grid2); scene.add(grid);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(PAL.view3d);
+if (COLOR) { scene.environment = makeEnv(renderer); scene.environmentIntensity = 1.0; lights(scene); }
+const grid = new THREE.GridHelper(24, 48, PAL.grid1, PAL.grid2); scene.add(grid);
 const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 400);
 const controls = new OrbitControls(camera, cv); controls.enableDamping = true; controls.minDistance = 4; controls.maxDistance = 50;
 const clean = (o) => { o.labels.removeFromParent(); o.glow.removeFromParent(); return o; };   // keep only real geometry for the drawing
 const sat = clean(buildNapa(cfg)); sat.setDeploy(0);
 const stand = buildStand(sat, NAME, cfg.stand); const display = stand.group; scene.add(display);
-toBlueprint(display);
-const refs = buildRefs({ unitCm: cfg.unitCm, mode: 'bp', rulerCm: ENV.h, floor: false, half: [cfg.stand.side / 2, cfg.stand.side / 2] }); scene.add(refs.group);
+if (!COLOR) toBlueprint(display);
+const refs = buildRefs({ unitCm: cfg.unitCm, mode: COLOR ? 'color' : 'bp', rulerCm: ENV.h, floor: false, half: [cfg.stand.side / 2, cfg.stand.side / 2] }); scene.add(refs.group);
 for (const n of ['ruler', 'a4', 'bottle', 'person']) refs.setVisible(n, false);
 const HOME = { pos: new THREE.Vector3(10.5, H * 0.6 + 3.4, 13.5), tgt: new THREE.Vector3(0, H * 0.38, 0) };
 const home = () => { camera.position.copy(HOME.pos); controls.target.copy(HOME.tgt); controls.update(); };
@@ -58,8 +65,9 @@ renderer.setAnimationLoop((t) => {
 // ---------------------------------------------------------------- drawing sheet (orthographic, rendered once, dimensions painted on top)
 const VW = 560, VH = 420, DPR = 2;
 const off = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); off.setPixelRatio(1); off.setSize(VW * DPR, VH * DPR, false);
-const sheetSat = clean(buildNapa(cfg)); sheetSat.setDeploy(1); const satScene = new THREE.Scene(); satScene.background = new THREE.Color(BP.bg); satScene.add(toBlueprint(sheetSat.group));
-const standSat = clean(buildNapa(cfg)); standSat.setDeploy(0); const standObj = buildStand(standSat, NAME, cfg.stand); const standScene = new THREE.Scene(); standScene.background = new THREE.Color(BP.bg); standScene.add(toBlueprint(standObj.group));
+const envOff = COLOR ? makeEnv(off) : null, dress = (sc) => { sc.background = new THREE.Color(PAL.bg); if (COLOR) { sc.environment = envOff; sc.environmentIntensity = 1.0; lights(sc); } return sc; };
+const sheetSat = clean(buildNapa(cfg)); sheetSat.setDeploy(1); const satScene = dress(new THREE.Scene()); satScene.add(COLOR ? sheetSat.group : toBlueprint(sheetSat.group));
+const standSat = clean(buildNapa(cfg)); standSat.setDeploy(0); const standObj = buildStand(standSat, NAME, cfg.stand); const standScene = dress(new THREE.Scene()); standScene.add(COLOR ? standObj.group : toBlueprint(standObj.group));
 standScene.updateMatrixWorld(true);
 const standBox = new THREE.Box3().setFromObject(standObj.group);
 
@@ -93,19 +101,19 @@ for (const v of views) {
 function arrow(g, x, y, dx, dy) { g.beginPath(); g.moveTo(x, y); g.lineTo(x - dx * 12 + dy * 4.5, y - dy * 12 - dx * 4.5); g.lineTo(x - dx * 12 - dy * 4.5, y - dy * 12 + dx * 4.5); g.closePath(); g.fill(); }
 function label(g, txt, x, y, rot) {
   g.save(); g.translate(x, y); if (rot) g.rotate(-Math.PI / 2); g.font = "bold 18px 'Segoe UI',Consolas,monospace"; const w = g.measureText(txt).width + 12;
-  g.fillStyle = '#0d3c8f'; g.fillRect(-w / 2, -12, w, 24); g.fillStyle = '#ffd27a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 1); g.restore();
+  g.fillStyle = PAL.bg; g.fillRect(-w / 2, -12, w, 24); g.fillStyle = PAL.dim; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 1); g.restore();
 }
 function paint() {
   const wmm = CM.w * 10, u2mm = wmm / W, n = (u) => { const v = u * u2mm; return v >= 20 ? Math.round(v / 5) * 5 : Math.round(v); }, mm = (u) => `${n(u)} mm`;   // round numbers: nearest 5 mm (nearest 1 mm below 20 mm)
   for (const v of views) {
     const cvs = $(v.id); cvs.width = VW * DPR; cvs.height = VH * DPR; const g = cvs.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(cache[v.id], 0, 0); g.scale(DPR, DPR);
-    g.strokeStyle = 'rgba(220,235,255,.9)'; g.lineWidth = 1.5; g.strokeRect(6, 6, VW - 12, VH - 12);
-    g.fillStyle = '#dcebff'; g.font = "bold 20px 'Segoe UI','Noto Sans Thai',sans-serif"; g.textAlign = 'left'; g.fillText(`${NAME} · ${v.title}`, 16, 32);
-    g.font = "15px 'Segoe UI',monospace"; g.fillStyle = 'rgba(220,235,255,.85)'; g.fillText(`1 px = ${(u2mm / v.m.k).toFixed(2)} mm (โดยประมาณ)`, 16, VH - 16);
-    g.strokeStyle = g.fillStyle = '#ffd27a'; g.lineWidth = 1;
+    g.strokeStyle = PAL.frame; g.lineWidth = 1.5; g.strokeRect(6, 6, VW - 12, VH - 12);
+    g.fillStyle = PAL.title; g.font = "bold 20px 'Segoe UI','Noto Sans Thai',sans-serif"; g.textAlign = 'left'; g.fillText(`${NAME} · ${v.title}`, 16, 32);
+    g.font = "15px 'Segoe UI',monospace"; g.fillStyle = PAL.sub; g.fillText(`1 px = ${(u2mm / v.m.k).toFixed(2)} mm (โดยประมาณ)`, 16, VH - 16);
+    g.strokeStyle = g.fillStyle = PAL.dim; g.lineWidth = 1;
     for (const d of v.dims(mm)) {
       const [t, a, b, ref, o, txt] = d;
-      if (t === 'R') { if (v.id === 'vTop') { const [cx, cy] = v.m.px(0, 0), r = ref * 0 + o * v.m.k; g.strokeStyle = '#ffd27a'; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(cx - r, cy); g.lineTo(cx + r, cy); g.stroke(); g.setLineDash([]); label(g, 'Ø' + mm(o * 2), cx, cy - 12); } continue; }
+      if (t === 'R') { if (v.id === 'vTop') { const [cx, cy] = v.m.px(0, 0), r = ref * 0 + o * v.m.k; g.strokeStyle = PAL.dim; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(cx - r, cy); g.lineTo(cx + r, cy); g.stroke(); g.setLineDash([]); label(g, 'Ø' + mm(o * 2), cx, cy - 12); } continue; }
       if (txt == null) continue;
       if (t === 'H') { const [x1, y1] = v.m.px(a, ref), [x2] = v.m.px(b, ref), yy = y1 + o; if (o) { g.beginPath(); g.moveTo(x1, y1 + 3); g.lineTo(x1, yy + 5); g.moveTo(x2, y1 + 3); g.lineTo(x2, yy + 5); g.stroke(); }
         g.beginPath(); g.moveTo(x1, yy); g.lineTo(x2, yy); g.stroke(); arrow(g, x1, yy, -1, 0); arrow(g, x2, yy, 1, 0); label(g, txt, (x1 + x2) / 2, yy - 0.01); }
@@ -141,31 +149,31 @@ function fitText(g, txt, x, y, maxW, px, weight = '') {
 }
 function sheetCanvas() {
   const Wp = 3508, Hp = 2480, c = document.createElement('canvas'); c.width = Wp; c.height = Hp; const g = c.getContext('2d');
-  g.fillStyle = '#0d3c8f'; g.fillRect(0, 0, Wp, Hp);
-  g.strokeStyle = '#dcebff'; g.lineWidth = 6; g.strokeRect(40, 40, Wp - 80, Hp - 80);
-  g.fillStyle = '#dcebff'; g.textBaseline = 'alphabetic'; fitText(g, `${NAME} · BLUEPRINT (แผ่นแบบ)`, 90, 165, 2300, 110, 'bold');
-  g.fillStyle = '#a9c3ee'; fitText(g, 'แผ่นแบบเชิงแนวคิดสร้างจากสัดส่วนในภาพที่ให้มา ใช้เพื่อการศึกษาและแสดงผล ไม่ใช่แบบสำหรับผลิต', 90, 222, 2400, 48);
+  g.fillStyle = PAL.bg; g.fillRect(0, 0, Wp, Hp);
+  g.strokeStyle = PAL.frame; g.lineWidth = 6; g.strokeRect(40, 40, Wp - 80, Hp - 80);
+  g.fillStyle = PAL.title; g.textBaseline = 'alphabetic'; fitText(g, `${NAME} · ${COLOR ? 'COLOR BLUEPRINT (แผ่นแบบสี)' : 'BLUEPRINT (แผ่นแบบ)'}`, 90, 165, 2300, 110, 'bold');
+  g.fillStyle = PAL.sub; fitText(g, 'แผ่นแบบเชิงแนวคิดสร้างจากสัดส่วนในภาพที่ให้มา ใช้เพื่อการศึกษาและแสดงผล ไม่ใช่แบบสำหรับผลิต', 90, 222, 2400, 48);
   const pos = [['vFront', 90, 250], ['vSide', 1290, 250], ['vTop', 90, 1160], ['vStand', 1290, 1160]];
   for (const [id, x, y] of pos) g.drawImage($(id), x, y, 1160, 870);
   // parts table (right column)
   const X = 2560, Wt = 858, cw = [380, 378, 100], RH = 92; let y = 250;
-  g.fillStyle = '#12479f'; g.fillRect(X, y, Wt, RH); g.strokeStyle = '#5b86d6'; g.lineWidth = 2; g.strokeRect(X, y, Wt, RH);
-  g.fillStyle = '#dcebff'; fitText(g, 'รายการ', X + 14, y + 60, cw[0] - 20, 40, 'bold'); fitText(g, 'ขนาด (ประมาณ)', X + cw[0] + 14, y + 60, cw[1] - 20, 40, 'bold'); fitText(g, 'จำนวน', X + cw[0] + cw[1] + 8, y + 60, cw[2] - 12, 36, 'bold');
+  g.fillStyle = PAL.head; g.fillRect(X, y, Wt, RH); g.strokeStyle = PAL.line; g.lineWidth = 2; g.strokeRect(X, y, Wt, RH);
+  g.fillStyle = PAL.text; fitText(g, 'รายการ', X + 14, y + 60, cw[0] - 20, 40, 'bold'); fitText(g, 'ขนาด (ประมาณ)', X + cw[0] + 14, y + 60, cw[1] - 20, 40, 'bold'); fitText(g, 'จำนวน', X + cw[0] + cw[1] + 8, y + 60, cw[2] - 12, 36, 'bold');
   y += RH;
   for (const r of sheetState.rows) {
-    g.strokeStyle = '#5b86d6'; g.strokeRect(X, y, Wt, RH); g.beginPath(); g.moveTo(X + cw[0], y); g.lineTo(X + cw[0], y + RH); g.moveTo(X + cw[0] + cw[1], y); g.lineTo(X + cw[0] + cw[1], y + RH); g.stroke();
-    g.fillStyle = '#dcebff'; fitText(g, r[0], X + 12, y + 59, cw[0] - 22, 38); fitText(g, r[1], X + cw[0] + 14, y + 59, cw[1] - 24, 40); fitText(g, r[2], X + cw[0] + cw[1] + 16, y + 59, cw[2] - 20, 40);
+    g.strokeStyle = PAL.line; g.strokeRect(X, y, Wt, RH); g.beginPath(); g.moveTo(X + cw[0], y); g.lineTo(X + cw[0], y + RH); g.moveTo(X + cw[0] + cw[1], y); g.lineTo(X + cw[0] + cw[1], y + RH); g.stroke();
+    g.fillStyle = PAL.text; fitText(g, r[0], X + 12, y + 59, cw[0] - 22, 38); fitText(g, r[1], X + cw[0] + 14, y + 59, cw[1] - 24, 40); fitText(g, r[2], X + cw[0] + cw[1] + 16, y + 59, cw[2] - 20, 40);
     y += RH;
   }
-  g.fillStyle = '#ffd27a'; fitText(g, `ขนาดรวมฐาน ${ENV.w} × ${ENV.d} × ${ENV.h} ซม. (ตามที่กำหนด)`, X, y + 80, Wt, 40);
-  g.fillStyle = '#a9c3ee'; fitText(g, 'ตัวเลขปัดเป็นเลขกลม (ทุก 5 มม.)', X, y + 136, Wt, 38);
+  g.fillStyle = PAL.dim; fitText(g, `ขนาดรวมฐาน ${ENV.w} × ${ENV.d} × ${ENV.h} ซม. (ตามที่กำหนด)`, X, y + 80, Wt, 40);
+  g.fillStyle = PAL.sub; fitText(g, 'ตัวเลขปัดเป็นเลขกลม (ทุก 5 มม.)', X, y + 136, Wt, 38);
   fitText(g, 'ก = กว้าง · ล = ลึก · ส = สูง · ห = หนา · ย = ยาว · Ø = เส้นผ่านศูนย์กลาง', X, y + 192, Wt, 36);
   // title block
-  const ty = 2090, th = 300; g.strokeStyle = '#dcebff'; g.lineWidth = 4; g.strokeRect(90, ty, Wt + 2560 - 90, th);
-  const cells = [['ชื่อแบบ', `${NAME} Blueprint`, 90, 1000], ['โครงการ', 'SAT-ADCS · 3-Axis Satellite Attitude Simulator', 1090, 1200], ['ขนาดรวมฐาน', `${ENV.w} × ${ENV.d} × ${ENV.h} ซม.`, 2290, 760], ['วันที่', new Date().toISOString().slice(0, 10), 3050, 368]];
+  const ty = 2090, th = 300; g.strokeStyle = PAL.text; g.lineWidth = 4; g.strokeRect(90, ty, Wt + 2560 - 90, th);
+  const cells = [['ชื่อแบบ', `${NAME} ${COLOR ? 'Color ' : ''}Blueprint`, 90, 1000], ['โครงการ', 'SAT-ADCS · 3-Axis Satellite Attitude Simulator', 1090, 1200], ['ขนาดรวมฐาน', `${ENV.w} × ${ENV.d} × ${ENV.h} ซม.`, 2290, 760], ['วันที่', new Date().toISOString().slice(0, 10), 3050, 368]];
   for (const [k, v, x, w] of cells) {
-    g.strokeStyle = '#dcebff'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, ty); g.lineTo(x, ty + th); g.stroke();
-    g.fillStyle = '#a9c3ee'; fitText(g, k, x + 20, ty + 76, w - 40, 44); g.fillStyle = '#dcebff'; fitText(g, v, x + 20, ty + 200, w - 40, 70, 'bold');
+    g.strokeStyle = PAL.text; g.lineWidth = 3; g.beginPath(); g.moveTo(x, ty); g.lineTo(x, ty + th); g.stroke();
+    g.fillStyle = PAL.sub; fitText(g, k, x + 20, ty + 76, w - 40, 44); g.fillStyle = PAL.text; fitText(g, v, x + 20, ty + 200, w - 40, 70, 'bold');
   }
   return c;
 }
@@ -191,7 +199,7 @@ async function savePdf(btn) {
     paint(); const c = sheetCanvas();
     const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.93)); const bytes = new Uint8Array(await blob.arrayBuffer());
     const pdf = new Blob([makePdf(bytes, c.width, c.height)], { type: 'application/pdf' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(pdf); a.download = `${NAME}-blueprint-${ENV.w}x${ENV.d}x${ENV.h}cm.pdf`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(pdf); a.download = `${NAME}-${COLOR ? 'color-' : ''}blueprint-${ENV.w}x${ENV.d}x${ENV.h}cm.pdf`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   } finally { btn.disabled = false; btn.textContent = old; }
 }
 for (const id of ['btnPdf', 'btnPdf2']) $(id).addEventListener('click', (e) => savePdf(e.currentTarget));

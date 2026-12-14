@@ -23,3 +23,12 @@
 @media(max-width:900px){.views{grid-template-columns:1fr}}
 @media print{#topbar,.bpMain>.col:first-child,.bpView,footer{display:none!important}.napaMain{display:block;padding:0}.sheet{border:none}body{background:#0d3c8f}}
 #topbar{flex-wrap:wrap}.brand{white-space:nowrap}.specialpill{white-space:nowrap}
+.navlbl{padding:6px 8px;color:#7fd6ff;font-weight:800;letter-spacing:1px;white-space:nowrap}
+/* colour blueprint pages: paper-coloured sheet */
+.colorbp .bpView{background:#e6ebf2;border-color:#8a96a8}
+.colorbp .sheet{background:#f3efe4;border-color:#8a8577;color:#1d2a44}
+.colorbp .sheet .dim{color:#5b6577}
+.colorbp .views canvas{background:#f3efe4}
+.colorbp .partsTbl th,.colorbp .partsTbl td{border-color:#8a8577}
+.colorbp .partsTbl th{background:#dcd5c2}
+@media print{.colorbp body,body.colorbp{background:#f3efe4}}
