@@ -63,7 +63,7 @@ const views = [
   { id: 'vStand', title: 'ฐานตั้ง + ตัวโมเดล (STAND, FRONT)', scene: standScene, dir: V(0, 0, 1), right: V(1, 0, 0), up: V(0, 1, 0), box: standBox,
     dims: (mm) => [['H', -stand.m.bw / 2, stand.m.bw / 2, 0, 20, mm(stand.m.bw)], ['V', 0, standBox.max.y, -stand.m.bw / 2, -26, mm(standBox.max.y)], ['V', 0, stand.m.bt, stand.m.bw / 2, 22, mm(stand.m.bt)]] },
 ];
-const cache = {};
+const cache = {}, sheetState = { rows: [], wmm: 100 };
 function mapper(v) {                                         // world(u,v) -> pixel; also gives the ortho camera
   const c = v.box.getCenter(new THREE.Vector3()), s = v.box.getSize(new THREE.Vector3());
   const eu = Math.abs(s.x * v.right.x) + Math.abs(s.y * v.right.y) + Math.abs(s.z * v.right.z), ev = Math.abs(s.x * v.up.x) + Math.abs(s.y * v.up.y) + Math.abs(s.z * v.up.z);
@@ -84,7 +84,7 @@ function label(g, txt, x, y, rot) {
   g.fillStyle = '#0d3c8f'; g.fillRect(-w / 2, -8, w, 16); g.fillStyle = '#ffd27a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 1); g.restore();
 }
 function paint() {
-  const wmm = Math.max(10, +$('optWidth').value || 100), u2mm = wmm / W, mm = (u) => `${Math.round(u * u2mm * 10) / 10} mm`;
+  const wmm = Math.max(10, +$('optWidth').value || 100), u2mm = wmm / W, n = (u) => Math.round(u * u2mm * 10) / 10, mm = (u) => `${n(u)} mm`;
   for (const v of views) {
     const cvs = $(v.id); cvs.width = VW * DPR; cvs.height = VH * DPR; const g = cvs.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(cache[v.id], 0, 0); g.scale(DPR, DPR);
     g.strokeStyle = 'rgba(220,235,255,.9)'; g.lineWidth = 1.5; g.strokeRect(6, 6, VW - 12, VH - 12);
@@ -103,21 +103,83 @@ function paint() {
   }
   // parts table
   const rows = [
-    ['ตัวถัง (กว้าง × ลึก × สูง)', `${mm(W)} × ${mm(D)} × ${mm(H)}`, '1'],
+    ['ตัวถัง (กว้าง × ลึก × สูง)', `${n(W)} × ${n(D)} × ${n(H)} mm`, '1'],
     ['ความสูงรวมวงแหวนด้านบน', mm(TOP), '1'],
     ['วงแหวนด้านบน (เส้นผ่านศูนย์กลางนอก)', 'Ø ' + mm(RING), '1'],
-    ['แผ่นโซลาร์เซลล์ (ยาว × กว้าง)', `${mm(L)} × ${mm(PW)}`, '4'],
+    ['แผ่นโซลาร์เซลล์ (ยาว × กว้าง)', `${n(L)} × ${n(PW)} mm`, '4'],
     ['ความกว้างรวมเมื่อกางแผงโซลาร์', mm(SPAN), '—'],
     ['กล่องเซนเซอร์เล็ก', `${mm(0.42)} ลูกบาศก์`, '1'],
-    ['แผงสี่เหลี่ยมสีเทา', `${mm(0.34)} × ${mm(0.34)}`, '4'],
+    ['แผงสี่เหลี่ยมสีเทา', `${n(0.34)} × ${n(0.34)} mm`, '4'],
     ['ช่องกลม (เส้นผ่านศูนย์กลางนอก)', 'Ø ' + mm(0.23), '3'],
-    ['ฐานตั้ง (กว้าง × ลึก × หนา)', `${mm(stand.m.bw)} × ${mm(stand.m.bd)} × ${mm(stand.m.bt)}`, '1'],
-    ['แป้นชื่อ (กว้าง × ลึก × หนา)', `${mm(stand.m.plate.w)} × ${mm(stand.m.plate.d)} × ${mm(stand.m.plate.h)}`, '1'],
+    ['ฐานตั้ง (กว้าง × ลึก × หนา)', `${n(stand.m.bw)} × ${n(stand.m.bd)} × ${n(stand.m.bt)} mm`, '1'],
+    ['แป้นชื่อ (กว้าง × ลึก × หนา)', `${n(stand.m.plate.w)} × ${n(stand.m.plate.d)} × ${n(stand.m.plate.h)} mm`, '1'],
     ['ความสูงรวมบนฐาน', mm(standBox.max.y), '—'],
   ];
+  sheetState.rows = rows; sheetState.wmm = wmm;
   $('partsBody').innerHTML = rows.map((r) => `<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td></tr>`).join('');
   $('tbScale').textContent = `ความกว้างตัวถัง = ${wmm} มม. (ค่าสมมติ)`;
 }
 $('optWidth').addEventListener('input', paint); paint();
-$('btnPrint').addEventListener('click', () => window.print());
+
+// ---------------------------------------------------------------- save the drawing sheet (blueprint only, no 3D view) as an A4-landscape PDF
+function fitText(g, txt, x, y, maxW, px, weight = '') {
+  let f = px; do { g.font = `${weight} ${f}px 'Segoe UI','Noto Sans Thai',sans-serif`; f -= 1; } while (g.measureText(txt).width > maxW && f > 14);
+  g.fillText(txt, x, y);
+}
+function sheetCanvas() {
+  const Wp = 3508, Hp = 2480, c = document.createElement('canvas'); c.width = Wp; c.height = Hp; const g = c.getContext('2d');
+  g.fillStyle = '#0d3c8f'; g.fillRect(0, 0, Wp, Hp);
+  g.strokeStyle = '#dcebff'; g.lineWidth = 6; g.strokeRect(40, 40, Wp - 80, Hp - 80);
+  g.fillStyle = '#dcebff'; g.textBaseline = 'alphabetic'; fitText(g, `${NAME} · BLUEPRINT (แผ่นแบบ)`, 90, 160, 2200, 88, 'bold');
+  g.fillStyle = '#a9c3ee'; fitText(g, 'แผ่นแบบเชิงแนวคิดสร้างจากสัดส่วนในภาพที่ให้มา ใช้เพื่อการศึกษาและแสดงผล ไม่ใช่แบบสำหรับผลิต', 90, 212, 2300, 38);
+  const pos = [['vFront', 90, 250], ['vSide', 1290, 250], ['vTop', 90, 1160], ['vStand', 1290, 1160]];
+  for (const [id, x, y] of pos) g.drawImage($(id), x, y, 1160, 870);
+  // parts table (right column)
+  const X = 2560, Wt = 858, cw = [430, 328, 100]; let y = 250;
+  g.fillStyle = '#12479f'; g.fillRect(X, y, Wt, 72); g.strokeStyle = '#5b86d6'; g.lineWidth = 2; g.strokeRect(X, y, Wt, 72);
+  g.fillStyle = '#dcebff'; fitText(g, 'รายการ', X + 14, y + 49, cw[0] - 20, 30, 'bold'); fitText(g, 'ขนาด (ประมาณ)', X + cw[0] + 14, y + 49, cw[1] - 20, 30, 'bold'); fitText(g, 'จำนวน', X + cw[0] + cw[1] + 10, y + 49, cw[2] - 14, 28, 'bold');
+  y += 72;
+  for (const r of sheetState.rows) {
+    g.strokeStyle = '#5b86d6'; g.strokeRect(X, y, Wt, 72); g.beginPath(); g.moveTo(X + cw[0], y); g.lineTo(X + cw[0], y + 72); g.moveTo(X + cw[0] + cw[1], y); g.lineTo(X + cw[0] + cw[1], y + 72); g.stroke();
+    g.fillStyle = '#dcebff'; fitText(g, r[0], X + 14, y + 47, cw[0] - 24, 28); fitText(g, r[1], X + cw[0] + 14, y + 47, cw[1] - 24, 28); fitText(g, r[2], X + cw[0] + cw[1] + 14, y + 47, cw[2] - 20, 28);
+    y += 72;
+  }
+  g.fillStyle = '#ffd27a'; fitText(g, `ขนาดคำนวณโดยสมมติความกว้างตัวถัง = ${sheetState.wmm} มม.`, X, y + 70, Wt, 32);
+  g.fillStyle = '#a9c3ee'; fitText(g, 'ตัวเลขทั้งหมดเป็นค่าประมาณจากสัดส่วนในภาพ ไม่ใช่ขนาดจริง', X, y + 118, Wt, 30);
+  // title block
+  const ty = 2090, th = 300; g.strokeStyle = '#dcebff'; g.lineWidth = 4; g.strokeRect(90, ty, Wt + 2560 - 90, th);
+  const cells = [['ชื่อแบบ', `${NAME} Blueprint`, 90, 1000], ['โครงการ', 'SAT-ADCS · 3-Axis Satellite Attitude Simulator', 1090, 1200], ['มาตราส่วน', `ความกว้างตัวถัง ${sheetState.wmm} มม. (สมมติ)`, 2290, 760], ['วันที่', new Date().toISOString().slice(0, 10), 3050, 368]];
+  for (const [k, v, x, w] of cells) {
+    g.strokeStyle = '#dcebff'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, ty); g.lineTo(x, ty + th); g.stroke();
+    g.fillStyle = '#a9c3ee'; fitText(g, k, x + 20, ty + 70, w - 40, 34); g.fillStyle = '#dcebff'; fitText(g, v, x + 20, ty + 190, w - 40, 56, 'bold');
+  }
+  return c;
+}
+function makePdf(jpeg, w, h) {                                   // minimal single-page PDF (A4 landscape) with one JPEG image
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const push = (x) => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  push('%PDF-1.4\n');
+  const obj = (n, f) => { offs[n] = len; push(`${n} 0 obj\n`); f(); push('endobj\n'); };
+  obj(1, () => push('<</Type/Catalog/Pages 2 0 R>>\n'));
+  obj(2, () => push('<</Type/Pages/Kids[3 0 R]/Count 1>>\n'));
+  obj(3, () => push('<</Type/Page/Parent 2 0 R/MediaBox[0 0 841.89 595.28]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>\n'));
+  obj(4, () => { push(`<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpeg.length}>>\nstream\n`); push(jpeg); push('\nendstream\n'); });
+  const content = 'q 841.89 0 0 595.28 0 0 cm /Im0 Do Q\n';
+  obj(5, () => push(`<</Length ${content.length}>>\nstream\n${content}endstream\n`));
+  const xref = len; push('xref\n0 6\n0000000000 65535 f \n');
+  for (let i = 1; i <= 5; i++) push(`${String(offs[i]).padStart(10, '0')} 00000 n \n`);
+  push(`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF\n`);
+  const out = new Uint8Array(len); let p = 0; for (const b of parts) { out.set(b, p); p += b.length; } return out;
+}
+async function savePdf(btn) {
+  const old = btn.textContent; btn.disabled = true; btn.textContent = 'กำลังสร้าง PDF…';
+  try {
+    paint(); const c = sheetCanvas();
+    const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.93)); const bytes = new Uint8Array(await blob.arrayBuffer());
+    const pdf = new Blob([makePdf(bytes, c.width, c.height)], { type: 'application/pdf' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(pdf); a.download = `${NAME}-blueprint.pdf`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } finally { btn.disabled = false; btn.textContent = old; }
+}
+for (const id of ['btnPdf', 'btnPdf2']) $(id).addEventListener('click', (e) => savePdf(e.currentTarget));
+
 window.__bp = { views, cache, display };
