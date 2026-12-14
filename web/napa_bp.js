@@ -55,19 +55,19 @@ const standBox = new THREE.Box3().setFromObject(standObj.group);
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const views = [
   { id: 'vFront', title: 'ด้านหน้า (FRONT)', scene: satScene, dir: V(0, 0, 1), right: V(1, 0, 0), up: V(0, 1, 0), box: new THREE.Box3(V(-SPAN / 2, -H / 2, -D / 2), V(SPAN / 2, TOP - H / 2, D / 2)),
-    dims: (mm) => [['H', -W / 2, W / 2, -H / 2, 18, mm(W)], ['H', -SPAN / 2, SPAN / 2, -H / 2, 42, mm(SPAN)], ['V', -H / 2, H / 2, SPAN / 2, 24, mm(H)], ['V', -H / 2, TOP - H / 2, SPAN / 2, 50, mm(TOP)]] },
+    dims: (mm) => [['H', -W / 2, W / 2, -H / 2, 24, mm(W)], ['H', -SPAN / 2, SPAN / 2, -H / 2, 54, mm(SPAN)], ['V', -H / 2, H / 2, SPAN / 2, 30, mm(H)], ['V', -H / 2, TOP - H / 2, SPAN / 2, 62, mm(TOP)]] },
   { id: 'vSide', title: 'ด้านข้าง (SIDE)', scene: satScene, dir: V(1, 0, 0), right: V(0, 0, -1), up: V(0, 1, 0), box: new THREE.Box3(V(-W / 2, -H / 2, -D / 2), V(W / 2, TOP - H / 2, D / 2 + 0.5)),
-    dims: (mm) => [['H', -D / 2, D / 2, -H / 2, 24, mm(D)], ['V', -H / 2, H / 2, D / 2 + 0.5, 24, mm(H)], ['V', -H / 2, TOP - H / 2, D / 2 + 0.5, 50, mm(TOP)]] },
+    dims: (mm) => [['H', -D / 2, D / 2, -H / 2, 30, mm(D)], ['V', -H / 2, H / 2, D / 2 + 0.5, 30, mm(H)], ['V', -H / 2, TOP - H / 2, D / 2 + 0.5, 62, mm(TOP)]] },
   { id: 'vTop', title: 'ด้านบน (TOP)', scene: satScene, dir: V(0, 1, 0), right: V(1, 0, 0), up: V(0, 0, -1), box: new THREE.Box3(V(-SPAN / 2, 0, -D / 2), V(SPAN / 2, 0, D / 2)),
-    dims: (mm) => [['H', -SPAN / 2, SPAN / 2, -D / 2, 24, mm(SPAN)], ['H', -W / 2, W / 2, -D / 2, 0, null], ['V', -D / 2, D / 2, SPAN / 2, 26, mm(D)], ['R', 0, 0, 0, RING / 2, 'Ø' + '{ring}']] },
+    dims: (mm) => [['H', -SPAN / 2, SPAN / 2, -D / 2, 30, mm(SPAN)], ['H', -W / 2, W / 2, -D / 2, 0, null], ['V', -D / 2, D / 2, SPAN / 2, 34, mm(D)], ['R', 0, 0, 0, RING / 2, 'Ø' + '{ring}']] },
   { id: 'vStand', title: 'ฐานตั้ง + ตัวโมเดล (STAND, FRONT)', scene: standScene, dir: V(0, 0, 1), right: V(1, 0, 0), up: V(0, 1, 0), box: standBox,
-    dims: (mm) => [['H', -stand.m.bw / 2, stand.m.bw / 2, 0, 20, mm(stand.m.bw)], ['V', 0, standBox.max.y, -stand.m.bw / 2, -26, mm(standBox.max.y)], ['V', 0, stand.m.bt, stand.m.bw / 2, 22, mm(stand.m.bt)]] },
+    dims: (mm) => [['H', -stand.m.bw / 2, stand.m.bw / 2, 0, 26, mm(stand.m.bw)], ['V', 0, standBox.max.y, -stand.m.bw / 2, -34, mm(standBox.max.y)], ['V', 0, stand.m.bt, stand.m.bw / 2, 30, mm(stand.m.bt)]] },
 ];
 const cache = {}, sheetState = { rows: [], wmm: 100 };
 function mapper(v) {                                         // world(u,v) -> pixel; also gives the ortho camera
   const c = v.box.getCenter(new THREE.Vector3()), s = v.box.getSize(new THREE.Vector3());
   const eu = Math.abs(s.x * v.right.x) + Math.abs(s.y * v.right.y) + Math.abs(s.z * v.right.z), ev = Math.abs(s.x * v.up.x) + Math.abs(s.y * v.up.y) + Math.abs(s.z * v.up.z);
-  const k = Math.min((VW - 150) / eu, (VH - 150) / ev), cu = c.dot(v.right), cv2 = c.dot(v.up);
+  const k = Math.min((VW - 190) / eu, (VH - 180) / ev), cu = c.dot(v.right), cv2 = c.dot(v.up);
   return { k, cu, cv: cv2, c, px: (u, w) => [VW / 2 + (u - cu) * k, VH / 2 + 8 - (w - cv2) * k] };
 }
 for (const v of views) {
@@ -78,18 +78,18 @@ for (const v of views) {
   const b = document.createElement('canvas'); b.width = VW * DPR; b.height = VH * DPR; b.getContext('2d').drawImage(off.domElement, 0, 0); cache[v.id] = b;
 }
 
-function arrow(g, x, y, dx, dy) { g.beginPath(); g.moveTo(x, y); g.lineTo(x - dx * 9 + dy * 3.5, y - dy * 9 - dx * 3.5); g.lineTo(x - dx * 9 - dy * 3.5, y - dy * 9 + dx * 3.5); g.closePath(); g.fill(); }
+function arrow(g, x, y, dx, dy) { g.beginPath(); g.moveTo(x, y); g.lineTo(x - dx * 12 + dy * 4.5, y - dy * 12 - dx * 4.5); g.lineTo(x - dx * 12 - dy * 4.5, y - dy * 12 + dx * 4.5); g.closePath(); g.fill(); }
 function label(g, txt, x, y, rot) {
-  g.save(); g.translate(x, y); if (rot) g.rotate(-Math.PI / 2); g.font = "12px 'Segoe UI',Consolas,monospace"; const w = g.measureText(txt).width + 8;
-  g.fillStyle = '#0d3c8f'; g.fillRect(-w / 2, -8, w, 16); g.fillStyle = '#ffd27a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 1); g.restore();
+  g.save(); g.translate(x, y); if (rot) g.rotate(-Math.PI / 2); g.font = "bold 18px 'Segoe UI',Consolas,monospace"; const w = g.measureText(txt).width + 12;
+  g.fillStyle = '#0d3c8f'; g.fillRect(-w / 2, -12, w, 24); g.fillStyle = '#ffd27a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 1); g.restore();
 }
 function paint() {
   const wmm = Math.max(10, +$('optWidth').value || 100), u2mm = wmm / W, n = (u) => Math.round(u * u2mm * 10) / 10, mm = (u) => `${n(u)} mm`;
   for (const v of views) {
     const cvs = $(v.id); cvs.width = VW * DPR; cvs.height = VH * DPR; const g = cvs.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(cache[v.id], 0, 0); g.scale(DPR, DPR);
     g.strokeStyle = 'rgba(220,235,255,.9)'; g.lineWidth = 1.5; g.strokeRect(6, 6, VW - 12, VH - 12);
-    g.fillStyle = '#dcebff'; g.font = "bold 13px 'Segoe UI','Noto Sans Thai',sans-serif"; g.textAlign = 'left'; g.fillText(`${NAME} · ${v.title}`, 16, 26);
-    g.font = "11px 'Segoe UI',monospace"; g.fillStyle = 'rgba(220,235,255,.75)'; g.fillText(`1 px = ${(u2mm / v.m.k).toFixed(2)} mm (โดยประมาณ)`, 16, VH - 14);
+    g.fillStyle = '#dcebff'; g.font = "bold 20px 'Segoe UI','Noto Sans Thai',sans-serif"; g.textAlign = 'left'; g.fillText(`${NAME} · ${v.title}`, 16, 32);
+    g.font = "15px 'Segoe UI',monospace"; g.fillStyle = 'rgba(220,235,255,.85)'; g.fillText(`1 px = ${(u2mm / v.m.k).toFixed(2)} mm (โดยประมาณ)`, 16, VH - 16);
     g.strokeStyle = g.fillStyle = '#ffd27a'; g.lineWidth = 1;
     for (const d of v.dims(mm)) {
       const [t, a, b, ref, o, txt] = d;
@@ -103,17 +103,17 @@ function paint() {
   }
   // parts table
   const rows = [
-    ['ตัวถัง (กว้าง × ลึก × สูง)', `${n(W)} × ${n(D)} × ${n(H)} mm`, '1'],
-    ['ความสูงรวมวงแหวนด้านบน', mm(TOP), '1'],
-    ['วงแหวนด้านบน (เส้นผ่านศูนย์กลางนอก)', 'Ø ' + mm(RING), '1'],
-    ['แผ่นโซลาร์เซลล์ (ยาว × กว้าง)', `${n(L)} × ${n(PW)} mm`, '4'],
-    ['ความกว้างรวมเมื่อกางแผงโซลาร์', mm(SPAN), '—'],
+    ['ตัวถัง (ก × ล × ส)', `${n(W)} × ${n(D)} × ${n(H)} mm`, '1'],
+    ['สูงรวมวงแหวน', mm(TOP), '1'],
+    ['วงแหวนบน (Ø นอก)', 'Ø ' + mm(RING), '1'],
+    ['แผ่นโซลาร์ (ย × ก)', `${n(L)} × ${n(PW)} mm`, '4'],
+    ['กว้างรวมเมื่อกางแผง', mm(SPAN), '—'],
     ['กล่องเซนเซอร์เล็ก', `${mm(0.42)} ลูกบาศก์`, '1'],
     ['แผงสี่เหลี่ยมสีเทา', `${n(0.34)} × ${n(0.34)} mm`, '4'],
-    ['ช่องกลม (เส้นผ่านศูนย์กลางนอก)', 'Ø ' + mm(0.23), '3'],
-    ['ฐานตั้ง (กว้าง × ลึก × หนา)', `${n(stand.m.bw)} × ${n(stand.m.bd)} × ${n(stand.m.bt)} mm`, '1'],
-    ['แป้นชื่อ (กว้าง × ลึก × หนา)', `${n(stand.m.plate.w)} × ${n(stand.m.plate.d)} × ${n(stand.m.plate.h)} mm`, '1'],
-    ['ความสูงรวมบนฐาน', mm(standBox.max.y), '—'],
+    ['ช่องกลม (Ø นอก)', 'Ø ' + mm(0.23), '3'],
+    ['ฐานตั้ง (ก × ล × ห)', `${n(stand.m.bw)} × ${n(stand.m.bd)} × ${n(stand.m.bt)} mm`, '1'],
+    ['แป้นชื่อ (ก × ล × ห)', `${n(stand.m.plate.w)} × ${n(stand.m.plate.d)} × ${n(stand.m.plate.h)} mm`, '1'],
+    ['สูงรวมบนฐาน', mm(standBox.max.y), '—'],
   ];
   sheetState.rows = rows; sheetState.wmm = wmm;
   $('partsBody').innerHTML = rows.map((r) => `<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td></tr>`).join('');
@@ -130,28 +130,29 @@ function sheetCanvas() {
   const Wp = 3508, Hp = 2480, c = document.createElement('canvas'); c.width = Wp; c.height = Hp; const g = c.getContext('2d');
   g.fillStyle = '#0d3c8f'; g.fillRect(0, 0, Wp, Hp);
   g.strokeStyle = '#dcebff'; g.lineWidth = 6; g.strokeRect(40, 40, Wp - 80, Hp - 80);
-  g.fillStyle = '#dcebff'; g.textBaseline = 'alphabetic'; fitText(g, `${NAME} · BLUEPRINT (แผ่นแบบ)`, 90, 160, 2200, 88, 'bold');
-  g.fillStyle = '#a9c3ee'; fitText(g, 'แผ่นแบบเชิงแนวคิดสร้างจากสัดส่วนในภาพที่ให้มา ใช้เพื่อการศึกษาและแสดงผล ไม่ใช่แบบสำหรับผลิต', 90, 212, 2300, 38);
+  g.fillStyle = '#dcebff'; g.textBaseline = 'alphabetic'; fitText(g, `${NAME} · BLUEPRINT (แผ่นแบบ)`, 90, 165, 2300, 110, 'bold');
+  g.fillStyle = '#a9c3ee'; fitText(g, 'แผ่นแบบเชิงแนวคิดสร้างจากสัดส่วนในภาพที่ให้มา ใช้เพื่อการศึกษาและแสดงผล ไม่ใช่แบบสำหรับผลิต', 90, 222, 2400, 48);
   const pos = [['vFront', 90, 250], ['vSide', 1290, 250], ['vTop', 90, 1160], ['vStand', 1290, 1160]];
   for (const [id, x, y] of pos) g.drawImage($(id), x, y, 1160, 870);
   // parts table (right column)
-  const X = 2560, Wt = 858, cw = [430, 328, 100]; let y = 250;
-  g.fillStyle = '#12479f'; g.fillRect(X, y, Wt, 72); g.strokeStyle = '#5b86d6'; g.lineWidth = 2; g.strokeRect(X, y, Wt, 72);
-  g.fillStyle = '#dcebff'; fitText(g, 'รายการ', X + 14, y + 49, cw[0] - 20, 30, 'bold'); fitText(g, 'ขนาด (ประมาณ)', X + cw[0] + 14, y + 49, cw[1] - 20, 30, 'bold'); fitText(g, 'จำนวน', X + cw[0] + cw[1] + 10, y + 49, cw[2] - 14, 28, 'bold');
-  y += 72;
+  const X = 2560, Wt = 858, cw = [380, 378, 100], RH = 92; let y = 250;
+  g.fillStyle = '#12479f'; g.fillRect(X, y, Wt, RH); g.strokeStyle = '#5b86d6'; g.lineWidth = 2; g.strokeRect(X, y, Wt, RH);
+  g.fillStyle = '#dcebff'; fitText(g, 'รายการ', X + 14, y + 60, cw[0] - 20, 40, 'bold'); fitText(g, 'ขนาด (ประมาณ)', X + cw[0] + 14, y + 60, cw[1] - 20, 40, 'bold'); fitText(g, 'จำนวน', X + cw[0] + cw[1] + 8, y + 60, cw[2] - 12, 36, 'bold');
+  y += RH;
   for (const r of sheetState.rows) {
-    g.strokeStyle = '#5b86d6'; g.strokeRect(X, y, Wt, 72); g.beginPath(); g.moveTo(X + cw[0], y); g.lineTo(X + cw[0], y + 72); g.moveTo(X + cw[0] + cw[1], y); g.lineTo(X + cw[0] + cw[1], y + 72); g.stroke();
-    g.fillStyle = '#dcebff'; fitText(g, r[0], X + 14, y + 47, cw[0] - 24, 28); fitText(g, r[1], X + cw[0] + 14, y + 47, cw[1] - 24, 28); fitText(g, r[2], X + cw[0] + cw[1] + 14, y + 47, cw[2] - 20, 28);
-    y += 72;
+    g.strokeStyle = '#5b86d6'; g.strokeRect(X, y, Wt, RH); g.beginPath(); g.moveTo(X + cw[0], y); g.lineTo(X + cw[0], y + RH); g.moveTo(X + cw[0] + cw[1], y); g.lineTo(X + cw[0] + cw[1], y + RH); g.stroke();
+    g.fillStyle = '#dcebff'; fitText(g, r[0], X + 12, y + 59, cw[0] - 22, 38); fitText(g, r[1], X + cw[0] + 14, y + 59, cw[1] - 24, 40); fitText(g, r[2], X + cw[0] + cw[1] + 16, y + 59, cw[2] - 20, 40);
+    y += RH;
   }
-  g.fillStyle = '#ffd27a'; fitText(g, `ขนาดคำนวณโดยสมมติความกว้างตัวถัง = ${sheetState.wmm} มม.`, X, y + 70, Wt, 32);
-  g.fillStyle = '#a9c3ee'; fitText(g, 'ตัวเลขทั้งหมดเป็นค่าประมาณจากสัดส่วนในภาพ ไม่ใช่ขนาดจริง', X, y + 118, Wt, 30);
+  g.fillStyle = '#ffd27a'; fitText(g, `ขนาดคำนวณโดยสมมติความกว้างตัวถัง = ${sheetState.wmm} มม.`, X, y + 80, Wt, 40);
+  g.fillStyle = '#a9c3ee'; fitText(g, 'ตัวเลขทั้งหมดเป็นค่าประมาณจากสัดส่วนในภาพ ไม่ใช่ขนาดจริง', X, y + 136, Wt, 38);
+  fitText(g, 'ก = กว้าง · ล = ลึก · ส = สูง · ห = หนา · ย = ยาว · Ø = เส้นผ่านศูนย์กลาง', X, y + 192, Wt, 36);
   // title block
   const ty = 2090, th = 300; g.strokeStyle = '#dcebff'; g.lineWidth = 4; g.strokeRect(90, ty, Wt + 2560 - 90, th);
   const cells = [['ชื่อแบบ', `${NAME} Blueprint`, 90, 1000], ['โครงการ', 'SAT-ADCS · 3-Axis Satellite Attitude Simulator', 1090, 1200], ['มาตราส่วน', `ความกว้างตัวถัง ${sheetState.wmm} มม. (สมมติ)`, 2290, 760], ['วันที่', new Date().toISOString().slice(0, 10), 3050, 368]];
   for (const [k, v, x, w] of cells) {
     g.strokeStyle = '#dcebff'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, ty); g.lineTo(x, ty + th); g.stroke();
-    g.fillStyle = '#a9c3ee'; fitText(g, k, x + 20, ty + 70, w - 40, 34); g.fillStyle = '#dcebff'; fitText(g, v, x + 20, ty + 190, w - 40, 56, 'bold');
+    g.fillStyle = '#a9c3ee'; fitText(g, k, x + 20, ty + 76, w - 40, 44); g.fillStyle = '#dcebff'; fitText(g, v, x + 20, ty + 200, w - 40, 70, 'bold');
   }
   return c;
 }
