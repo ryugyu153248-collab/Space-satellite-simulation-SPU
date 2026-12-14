@@ -186,17 +186,33 @@ export const VARIANTS = {
     notes: ['ตัวถังเตี้ยกว่า NAPA-3 สัดส่วนกว้าง : ลึก : สูง ≈ 1 : 1 : 1.65', 'วงแหวนด้านบนเป็นจานเรียบมีร่องวงกลมซ้อน (ไม่มีซี่)', 'กล่องเซนเซอร์เล็กอยู่ฝั่งซ้ายใกล้ขอบบน', 'แผงสี่เหลี่ยมสีเทา 4 แผ่นที่ช่องล่างของผนังขวา', 'ช่องกลมเรียงแนวตั้งที่ขอบผนังขวา', 'แผงโซลาร์เซลล์ 2 ข้าง ข้างละ 2 แผ่น'] },
 };
 
-// ---------------------------------------------------------------- model sizes (body width x depth x height, cm) chosen by the user
+// ---------------------------------------------------------------- model sizes
+// SIZES = overall envelope of the whole display (model on its stand): width x depth x height in cm.
+// sized() finds the body height H (body width is fixed at 2 model units) and the scale (cm per unit) so that the model on its stand
+// measures exactly that envelope; cfg.cm = resulting body size in cm, cfg.env = the envelope.
 export const SIZES = { A: { w: 30, d: 30, h: 60 }, B: { w: 20, d: 20, h: 30 } };
-export function sized(cfg, key) {                          // body width = 2 model units, so unitCm = w / 2 and H = 2 * h / w
-  const s = SIZES[key] || SIZES.A, H = 2 * s.h / s.w;
-  return { ...cfg, H, panelL: Math.min(cfg.panelL, H / 2 - 0.1), size: SIZES[key] ? key : 'A', cm: s, unitCm: s.w / 2 };
+const sizedCache = {};
+export function sized(cfg, key) {
+  const k = SIZES[key] ? key : 'A', env = SIZES[k], ck = cfg.name + '|' + k;
+  if (sizedCache[ck]) return sizedCache[ck];
+  let H = 2 * env.h / env.w * 0.8, B = 3.4, out = null;                          // B = side of the square base (model units)
+  for (let it = 0; it < 14; it++) {
+    const c = { ...cfg, H, panelL: Math.min(cfg.panelL, H / 2 - 0.1), standB: B }, sat = buildNapa(c);
+    sat.setDeploy(0); sat.labels.removeFromParent(); sat.glow.removeFromParent();
+    const st = buildStand(sat, 'X', B), content = new THREE.Box3().setFromObject(sat.group).union(new THREE.Box3().setFromObject(st.parts[4])), sz = new THREE.Box3().setFromObject(st.group).getSize(new THREE.Vector3());
+    const Bn = Math.max(3.0, content.max.x - content.min.x, content.max.z - content.min.z) + 0.04;   // base just wide enough to hold the model
+    const u = env.w / Math.max(B, sz.x, sz.z), err = env.h / u - sz.y;
+    out = { ...c, size: k, env, unitCm: u, cm: { w: 2 * u, d: 2 * u, h: H * u } };
+    if (Math.abs(err) < 0.002 && Math.abs(Bn - B) < 0.002) break;
+    B = Bn; H = Math.min(9, Math.max(2.2, H + err));
+  }
+  return (sizedCache[ck] = out);
 }
 
 // ---------------------------------------------------------------- display stand (like the NAPA-1 model on its black base)
 // Puts sat.group on a black base with a nameplate and a curved metal rod. Returns { group, parts, pose, m } (m = key dimensions, model units).
-export function buildStand(sat, name) {
-  const g = new THREE.Group(), bw = 3.4, bd = 2.5, bt = 0.2, parts = [], add = (o) => { g.add(o); parts.push(o); return o; };
+export function buildStand(sat, name, side = 3.4) {
+  const g = new THREE.Group(), bw = side, bd = side, bt = 0.2, parts = [], add = (o) => { g.add(o); parts.push(o); return o; };
   const baseM = new THREE.MeshStandardMaterial({ color: 0x07080b, metalness: 0.6, roughness: 0.18 });
   const base = add(new THREE.Mesh(new THREE.BoxGeometry(bw, bt, bd), baseM)); base.position.y = bt / 2;
   const top = add(new THREE.Mesh(new THREE.BoxGeometry(bw - 0.3, 0.03, bd - 0.3), new THREE.MeshStandardMaterial({ color: 0x14161c, metalness: 0.7, roughness: 0.12 }))); top.position.y = bt + 0.015;
@@ -209,14 +225,17 @@ export function buildStand(sat, name) {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     const lab = add(new THREE.Mesh(new THREE.PlaneGeometry(pl.w - 0.1, pl.d - 0.08), new THREE.MeshStandardMaterial({ map: t, metalness: 0.6, roughness: 0.2 }))); lab.userData.bpText = name; lab.rotation.x = -Math.PI / 2; lab.position.set(0.1, bt + 0.03 + pl.h + 0.002, bd / 2 - 0.42); }
   // satellite leaning on the rod (the light plume is left out of the height measurement)
-  const s = sat.group; s.rotation.order = 'YXZ'; s.rotation.set(0, 0.35, -0.2); s.position.set(0.25, 0, -0.2); s.updateMatrixWorld(true);
-  const gp = sat.glow && sat.glow.parent; if (gp) gp.remove(sat.glow);
-  const lo = new THREE.Box3().setFromObject(s.children[0]); if (gp) gp.add(sat.glow);
-  s.position.y += (bt + 0.9) - lo.min.y; s.updateMatrixWorld(true);
+  const s = sat.group; s.rotation.order = 'YXZ'; s.rotation.set(0, 0.15, -0.12); s.position.set(0.1, 0, -0.1); s.updateMatrixWorld(true);
+  const gp = sat.glow && sat.glow.parent, lp = sat.labels && sat.labels.parent; if (gp) gp.remove(sat.glow); if (lp) lp.remove(sat.labels);
+  const lo = new THREE.Box3().setFromObject(s);                                 // whole model (body + wings), without plume / name labels
+  const c0 = lo.getCenter(new THREE.Vector3());
+  s.position.x -= c0.x; s.position.z -= c0.z; s.position.y += (bt + 0.9) - lo.min.y;    // centred on the base
+  if (gp) gp.add(sat.glow); if (lp) lp.add(sat.labels); s.updateMatrixWorld(true);
   g.add(s);
   const pose = { pos: s.position.clone(), rot: s.rotation.clone() };
   const A = s.localToWorld(new THREE.Vector3(0, -sat.height / 2, 0));
-  const pts = [new THREE.Vector3(A.x - 1.35, bt, A.z - 0.45), new THREE.Vector3(A.x - 1.35, bt + (A.y - bt) * 0.55, A.z - 0.45), new THREE.Vector3(A.x - 1.2, A.y - 0.05, A.z - 0.35), new THREE.Vector3(A.x - 0.75, A.y - 0.3, A.z - 0.2), new THREE.Vector3(A.x - 0.3, A.y - 0.25, A.z - 0.08), new THREE.Vector3(A.x, A.y + 0.05, A.z)];
+  const cl = (v) => Math.max(-side / 2 + 0.22, Math.min(side / 2 - 0.22, v)), rx = cl(A.x - 1.35), rz = cl(A.z - 0.45);   // rod foot stays on the base
+  const pts = [new THREE.Vector3(rx, bt, rz), new THREE.Vector3(rx, bt + (A.y - bt) * 0.55, rz), new THREE.Vector3(A.x - 1.2, A.y - 0.05, A.z - 0.35), new THREE.Vector3(A.x - 0.75, A.y - 0.3, A.z - 0.2), new THREE.Vector3(A.x - 0.3, A.y - 0.25, A.z - 0.08), new THREE.Vector3(A.x, A.y + 0.05, A.z)];
   const rodM = new THREE.MeshStandardMaterial({ color: 0xc9ced8, metalness: 1, roughness: 0.25 });
   add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.4), 64, 0.07, 8, false), rodM));
   const foot = add(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.05, 24), rodM)); foot.position.set(pts[0].x, bt + 0.025, pts[0].z);

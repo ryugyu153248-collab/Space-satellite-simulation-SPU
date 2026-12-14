@@ -20,7 +20,7 @@ function a4Tex(bp) {
 
 // opts: { unitCm, mode: 'color' | 'bp', rulerCm, floor: bool, half: [x, z] half footprint of the display in model units }
 export function buildRefs(opts) {
-  const { unitCm, mode = 'color', rulerCm = 60, floor = true, half = [1.7, 1.25] } = opts, u = 1 / unitCm, bp = mode === 'bp';
+  const { unitCm, mode = 'color', rulerCm = 60, floor = true, half = [1.6, 1.6] } = opts, u = 1 / unitCm, bp = mode === 'bp';
   const root = new THREE.Group(), items = {};
   const fillM = new THREE.MeshBasicMaterial({ color: BP.bg, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }), lineM = new THREE.LineBasicMaterial({ color: BP.line });
   const mat = (color, o = {}) => (bp ? fillM : new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0.05, ...o }));

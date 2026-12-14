@@ -9,7 +9,7 @@ import { buildRefs, visibleBox, frameBox } from './napa_scale.js';
 const $ = (id) => document.getElementById(id);
 fetch('version.json', { cache: 'no-store' }).then((r) => r.json()).then((v) => { $('ver').textContent = `v${v.version} · รอบที่ ${v.build} · ${String(v.sha || '').slice(0, 7)}`; }).catch(() => { $('ver').textContent = 'v?'; });
 
-const key = document.body.dataset.napa === '4' ? 4 : 3, sizeKey = SIZES[new URLSearchParams(location.search).get('size')] ? new URLSearchParams(location.search).get('size') : 'A', cfg = sized(VARIANTS[key], sizeKey), NAME = cfg.name, CM = cfg.cm;
+const key = document.body.dataset.napa === '4' ? 4 : 3, sizeKey = SIZES[new URLSearchParams(location.search).get('size')] ? new URLSearchParams(location.search).get('size') : 'A', cfg = sized(VARIANTS[key], sizeKey), NAME = cfg.name, CM = cfg.cm, ENV = cfg.env;
 $('optSize').value = sizeKey;
 $('optSize').addEventListener('change', (e) => { const u = new URL(location.href); u.searchParams.set('size', e.target.value); location.href = u.toString(); });
 const W = 2, D = 2, H = cfg.H, L = cfg.panelL, PW = cfg.panelW;
@@ -25,9 +25,9 @@ const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 400);
 const controls = new OrbitControls(camera, cv); controls.enableDamping = true; controls.minDistance = 4; controls.maxDistance = 50;
 const clean = (o) => { o.labels.removeFromParent(); o.glow.removeFromParent(); return o; };   // keep only real geometry for the drawing
 const sat = clean(buildNapa(cfg)); sat.setDeploy(0);
-const stand = buildStand(sat, NAME); const display = stand.group; scene.add(display);
+const stand = buildStand(sat, NAME, cfg.standB); const display = stand.group; scene.add(display);
 toBlueprint(display);
-const refs = buildRefs({ unitCm: cfg.unitCm, mode: 'bp', rulerCm: CM.h, floor: false }); scene.add(refs.group);
+const refs = buildRefs({ unitCm: cfg.unitCm, mode: 'bp', rulerCm: ENV.h, floor: false, half: [cfg.standB / 2, cfg.standB / 2] }); scene.add(refs.group);
 for (const n of ['ruler', 'a4', 'bottle', 'person']) refs.setVisible(n, false);
 const HOME = { pos: new THREE.Vector3(10.5, H * 0.6 + 3.4, 13.5), tgt: new THREE.Vector3(0, H * 0.38, 0) };
 const home = () => { camera.position.copy(HOME.pos); controls.target.copy(HOME.tgt); controls.update(); };
@@ -59,7 +59,7 @@ renderer.setAnimationLoop((t) => {
 const VW = 560, VH = 420, DPR = 2;
 const off = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); off.setPixelRatio(1); off.setSize(VW * DPR, VH * DPR, false);
 const sheetSat = clean(buildNapa(cfg)); sheetSat.setDeploy(1); const satScene = new THREE.Scene(); satScene.background = new THREE.Color(BP.bg); satScene.add(toBlueprint(sheetSat.group));
-const standSat = clean(buildNapa(cfg)); standSat.setDeploy(0); const standObj = buildStand(standSat, NAME); const standScene = new THREE.Scene(); standScene.background = new THREE.Color(BP.bg); standScene.add(toBlueprint(standObj.group));
+const standSat = clean(buildNapa(cfg)); standSat.setDeploy(0); const standObj = buildStand(standSat, NAME, cfg.standB); const standScene = new THREE.Scene(); standScene.background = new THREE.Color(BP.bg); standScene.add(toBlueprint(standObj.group));
 standScene.updateMatrixWorld(true);
 const standBox = new THREE.Box3().setFromObject(standObj.group);
 
@@ -130,7 +130,7 @@ function paint() {
   ];
   sheetState.rows = rows; sheetState.wmm = wmm;
   $('partsBody').innerHTML = rows.map((r) => `<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td></tr>`).join('');
-  $('tbScale').textContent = `ตัวถัง ${CM.w} × ${CM.d} × ${CM.h} ซม. (กว้าง × ลึก × สูง)`;
+  $('tbScale').textContent = `ขนาดรวมฐาน ${ENV.w} × ${ENV.d} × ${ENV.h} ซม. (กว้าง × ลึก × สูง)`;
 }
 paint();
 
@@ -157,12 +157,12 @@ function sheetCanvas() {
     g.fillStyle = '#dcebff'; fitText(g, r[0], X + 12, y + 59, cw[0] - 22, 38); fitText(g, r[1], X + cw[0] + 14, y + 59, cw[1] - 24, 40); fitText(g, r[2], X + cw[0] + cw[1] + 16, y + 59, cw[2] - 20, 40);
     y += RH;
   }
-  g.fillStyle = '#ffd27a'; fitText(g, `ขนาดตัวถัง ${CM.w} × ${CM.d} × ${CM.h} ซม. (ตามที่กำหนด)`, X, y + 80, Wt, 40);
+  g.fillStyle = '#ffd27a'; fitText(g, `ขนาดรวมฐาน ${ENV.w} × ${ENV.d} × ${ENV.h} ซม. (ตามที่กำหนด)`, X, y + 80, Wt, 40);
   g.fillStyle = '#a9c3ee'; fitText(g, 'ขนาดชิ้นส่วนอื่นเป็นค่าประมาณจากสัดส่วนในภาพ', X, y + 136, Wt, 38);
   fitText(g, 'ก = กว้าง · ล = ลึก · ส = สูง · ห = หนา · ย = ยาว · Ø = เส้นผ่านศูนย์กลาง', X, y + 192, Wt, 36);
   // title block
   const ty = 2090, th = 300; g.strokeStyle = '#dcebff'; g.lineWidth = 4; g.strokeRect(90, ty, Wt + 2560 - 90, th);
-  const cells = [['ชื่อแบบ', `${NAME} Blueprint`, 90, 1000], ['โครงการ', 'SAT-ADCS · 3-Axis Satellite Attitude Simulator', 1090, 1200], ['ขนาดตัวถัง', `${CM.w} × ${CM.d} × ${CM.h} ซม.`, 2290, 760], ['วันที่', new Date().toISOString().slice(0, 10), 3050, 368]];
+  const cells = [['ชื่อแบบ', `${NAME} Blueprint`, 90, 1000], ['โครงการ', 'SAT-ADCS · 3-Axis Satellite Attitude Simulator', 1090, 1200], ['ขนาดรวมฐาน', `${ENV.w} × ${ENV.d} × ${ENV.h} ซม.`, 2290, 760], ['วันที่', new Date().toISOString().slice(0, 10), 3050, 368]];
   for (const [k, v, x, w] of cells) {
     g.strokeStyle = '#dcebff'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, ty); g.lineTo(x, ty + th); g.stroke();
     g.fillStyle = '#a9c3ee'; fitText(g, k, x + 20, ty + 76, w - 40, 44); g.fillStyle = '#dcebff'; fitText(g, v, x + 20, ty + 200, w - 40, 70, 'bold');
@@ -191,7 +191,7 @@ async function savePdf(btn) {
     paint(); const c = sheetCanvas();
     const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.93)); const bytes = new Uint8Array(await blob.arrayBuffer());
     const pdf = new Blob([makePdf(bytes, c.width, c.height)], { type: 'application/pdf' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(pdf); a.download = `${NAME}-blueprint-${CM.w}x${CM.d}x${CM.h}cm.pdf`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(pdf); a.download = `${NAME}-blueprint-${ENV.w}x${ENV.d}x${ENV.h}cm.pdf`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   } finally { btn.disabled = false; btn.textContent = old; }
 }
 for (const id of ['btnPdf', 'btnPdf2']) $(id).addEventListener('click', (e) => savePdf(e.currentTarget));
